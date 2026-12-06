@@ -11,7 +11,7 @@ pyyaml>=6.0.1
 
 # Simulation & Telemetry
 sumolib>=1.19.0
-traci>=1.19.0
+traci>=1.29.0
 
 # Development and Testing
 pytest>=8.0.0
