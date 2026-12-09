@@ -1,0 +1,191 @@
+"""ClearWayAI V2 Coordinate-Based Dispatch Mission Router (T62)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Header, HTTPException, status
+from pydantic import BaseModel, Field
+
+from controller.mission.dispatch_mission import (
+    DispatchConflictError,
+    DispatchExpiredError,
+    DispatchMissionManagerV2,
+    DispatchMissionStatus,
+    DispatchNotFoundError,
+    DispatchPermissionError,
+    DispatchValidationError,
+    GeoCoordinate,
+)
+
+router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
+
+dispatch_manager_v2 = DispatchMissionManagerV2()
+
+
+class GeoPointSchema(BaseModel):
+    lat: float = Field(..., description="WGS84 latitude")
+    lon: float = Field(..., description="WGS84 longitude")
+    label: str = Field(default="", description="Human-readable location label")
+
+
+class DispatchMissionCreateV2(BaseModel):
+    vehicle_id: str = Field(default="AMB-339", description="Authorized vehicle ID")
+    origin: GeoPointSchema
+    scene: GeoPointSchema
+    hospital: GeoPointSchema | None = None
+    mode: str = Field(default="SIMULATION")
+    source: str = Field(default="SIMULATED_DISPATCH")
+    ttl_sec: float = Field(default=3600.0)
+    grant_real_priority: bool = Field(
+        default=False,
+        description="Must remain false; clients cannot grant real public infrastructure priority.",
+    )
+
+
+class TransitionRequestV2(BaseModel):
+    target_status: DispatchMissionStatus
+    actor: str = Field(default="operator")
+    reason: str = Field(default="")
+
+
+class ConfirmPickupRequestV2(BaseModel):
+    operator_id: str = Field(..., min_length=2)
+    hospital: GeoPointSchema | None = None
+
+
+class CancelRequestV2(BaseModel):
+    actor: str = Field(default="operator")
+    reason: str = Field(default="Cancelled by operator")
+
+
+class GPSUpdateRequestV2(BaseModel):
+    lat: float
+    lon: float
+    speed_kmh: float = Field(default=0.0, ge=0.0)
+    heading_deg: float = Field(default=0.0)
+    source: str = Field(default="SIMULATED_GPS")
+
+
+def _handle_domain_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, DispatchPermissionError):
+        return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    if isinstance(exc, DispatchNotFoundError):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    if isinstance(exc, (DispatchConflictError, DispatchExpiredError)):
+        return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    if isinstance(exc, DispatchValidationError):
+        return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc))
+    return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.post("/missions", status_code=status.HTTP_201_CREATED)
+def create_dispatch_mission(
+    req: DispatchMissionCreateV2,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> dict[str, Any]:
+    """Create a V2 two-stage dispatch mission from WGS84 origin and scene coordinates."""
+    try:
+        origin = GeoCoordinate(lat=req.origin.lat, lon=req.origin.lon, label=req.origin.label)
+        scene = GeoCoordinate(lat=req.scene.lat, lon=req.scene.lon, label=req.scene.label)
+        hospital = (
+            GeoCoordinate(lat=req.hospital.lat, lon=req.hospital.lon, label=req.hospital.label)
+            if req.hospital
+            else None
+        )
+        mission, created = dispatch_manager_v2.create_mission(
+            vehicle_id=req.vehicle_id,
+            origin=origin,
+            scene=scene,
+            hospital=hospital,
+            mode=req.mode,
+            source=req.source,
+            ttl_sec=req.ttl_sec,
+            idempotency_key=idempotency_key,
+            grant_real_priority=req.grant_real_priority,
+        )
+        res = mission.to_dict()
+        res["idempotent_replay"] = not created
+        return res
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.get("/missions")
+def list_dispatch_missions() -> list[dict[str, Any]]:
+    """List all V2 dispatch missions."""
+    return [m.to_dict() for m in dispatch_manager_v2.list_missions()]
+
+
+@router.get("/missions/{mission_id}")
+def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
+    """Retrieve a V2 dispatch mission and its full audit history."""
+    try:
+        return dispatch_manager_v2.get_mission(mission_id).to_dict()
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/transition")
+def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> dict[str, Any]:
+    """Transition a V2 mission through its validated state machine."""
+    try:
+        mission = dispatch_manager_v2.transition_status(
+            mission_id=mission_id,
+            target_status=req.target_status,
+            actor=req.actor,
+            reason=req.reason,
+        )
+        return mission.to_dict()
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/confirm-patient-pickup")
+def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict[str, Any]:
+    """Operator confirmation to initiate Stage 2 (SCENE_TO_HOSPITAL) from ON_SCENE."""
+    try:
+        hospital = (
+            GeoCoordinate(lat=req.hospital.lat, lon=req.hospital.lon, label=req.hospital.label)
+            if req.hospital
+            else None
+        )
+        mission = dispatch_manager_v2.confirm_patient_pickup(
+            mission_id=mission_id,
+            operator_id=req.operator_id,
+            hospital=hospital,
+        )
+        return mission.to_dict()
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/cancel")
+def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, Any]:
+    """Cancel a V2 dispatch mission with audit reason."""
+    try:
+        mission = dispatch_manager_v2.cancel_mission(
+            mission_id=mission_id,
+            actor=req.actor,
+            reason=req.reason,
+        )
+        return mission.to_dict()
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/gps")
+def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, Any]:
+    """Ingest simulated/authorized GPS coordinates for an active V2 mission."""
+    try:
+        mission = dispatch_manager_v2.update_gps(
+            mission_id=mission_id,
+            lat=req.lat,
+            lon=req.lon,
+            speed_kmh=req.speed_kmh,
+            heading_deg=req.heading_deg,
+            source=req.source,
+        )
+        return mission.to_dict()
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc

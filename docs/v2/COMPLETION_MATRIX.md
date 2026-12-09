@@ -6,7 +6,7 @@
 | Task | Title | Phase | Dependencies | Status | Evidence Report |
 |---|---|---|---|---|---|
 | **T61** | AUDIT & V2 UPGRADE FOUNDATION | A | T01–T60 | **PASS** | [T61.md](task-reports/T61.md) |
-| **T62** | DISPATCH MISSION DOMAIN & API | A | T61 | PENDING | — |
+| **T62** | DISPATCH MISSION DOMAIN & API | A | T61 | **PASS** | [T62.md](task-reports/T62.md) |
 | **T63** | GIS ROUTING & MAP MATCHING | A | T62 | PENDING | — |
 | **T64** | CORRIDOR GRAPH & SCENE BUFFER | A | T63 | PENDING | — |
 | **T65** | HCMC CAMERA SOURCE AUDIT & RIGHTS | B | T61 | PENDING | — |

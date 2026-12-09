@@ -124,3 +124,71 @@ export interface TrafficAnalytics {
   provenance: DataProvenance;
 }
 
+// ============================================================================
+// ClearWayAI 2.0 Shared Dispatch Mission Schemas (T62)
+// ============================================================================
+
+export type DispatchMissionStatusV2 =
+  | 'RECEIVED'
+  | 'PLANNED'
+  | 'PREPARING'
+  | 'READY'
+  | 'PARTIAL'
+  | 'PASSING'
+  | 'ON_SCENE'
+  | 'RECOVERY'
+  | 'CLOSED'
+  | 'CANCELLED'
+  | 'BLOCKED';
+
+export type MissionLegV2 = 'DISPATCH_TO_SCENE' | 'SCENE_TO_HOSPITAL';
+
+export interface GeoPointV2 {
+  lat: number;
+  lon: number;
+  label?: string;
+}
+
+export interface MissionAuditEventV2 {
+  timestamp: number;
+  actor: string;
+  event_type: string;
+  from_status: string | null;
+  to_status: string;
+  leg: MissionLegV2;
+  reason: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface SimulatedGPSPointV2 {
+  lat: number;
+  lon: number;
+  speed_kmh: number;
+  heading_deg: number;
+  timestamp: number;
+  source: string;
+  mode: string;
+}
+
+export interface DispatchMissionV2 {
+  mission_id: string;
+  vehicle_id: string;
+  origin: GeoPointV2;
+  scene: GeoPointV2;
+  hospital: GeoPointV2 | null;
+  status: DispatchMissionStatusV2;
+  current_leg: MissionLegV2;
+  route_version: number;
+  mode: OperationalMode | string;
+  source: string;
+  created_at: number;
+  updated_at: number;
+  expires_at: number;
+  is_expired: boolean;
+  patient_picked_up: boolean;
+  real_actuator_permitted: false;
+  idempotency_key: string | null;
+  current_gps: SimulatedGPSPointV2 | null;
+  audit_trail: MissionAuditEventV2[];
+}
+
