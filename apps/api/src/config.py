@@ -43,6 +43,24 @@ class Settings(BaseModel):
         default_factory=lambda: os.getenv("DEMO_MODE", "true").lower() == "true"
     )
 
+    # ClearWayAI V2 Feature Flags (Strictly disabled by default; real actuator permanently off)
+    V2_DISPATCH_ENABLED: bool = Field(
+        default_factory=lambda: os.getenv("V2_DISPATCH_ENABLED", "false").lower() == "true"
+    )
+    V2_GIS_ROUTING_ENABLED: bool = Field(
+        default_factory=lambda: os.getenv("V2_GIS_ROUTING_ENABLED", "false").lower() == "true"
+    )
+    V2_CAMERA_INGESTION_ENABLED: bool = Field(
+        default_factory=lambda: os.getenv("V2_CAMERA_INGESTION_ENABLED", "false").lower() == "true"
+    )
+    V2_ROLLING_SCHEDULER_ENABLED: bool = Field(
+        default_factory=lambda: os.getenv("V2_ROLLING_SCHEDULER_ENABLED", "false").lower() == "true"
+    )
+    V2_DRAIN_GATE_ENABLED: bool = Field(
+        default_factory=lambda: os.getenv("V2_DRAIN_GATE_ENABLED", "false").lower() == "true"
+    )
+    V2_REAL_ACTUATOR_ENABLED: bool = False
+
     # Server settings
     API_HOST: str = Field(default_factory=lambda: os.getenv("API_HOST", "0.0.0.0"))
     API_PORT: int = Field(default_factory=lambda: int(os.getenv("API_PORT", "8000")))
