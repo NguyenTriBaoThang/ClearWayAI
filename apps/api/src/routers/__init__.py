@@ -7,6 +7,7 @@ from apps.api.src.routers.dispatch import router as dispatch_router
 from apps.api.src.routers.hardware import router as hardware_router
 from apps.api.src.routers.missions import router as missions_router
 from apps.api.src.routers.replay import router as replay_router
+from apps.api.src.routers.routing import router as routing_router
 from apps.api.src.routers.simulations import router as simulations_router
 
 __all__ = [
@@ -17,5 +18,6 @@ __all__ = [
     "hardware_router",
     "missions_router",
     "replay_router",
+    "routing_router",
     "simulations_router",
 ]

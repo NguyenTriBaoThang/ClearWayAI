@@ -12,6 +12,7 @@ from apps.api.src.routers import (
     hardware_router,
     missions_router,
     replay_router,
+    routing_router,
     simulations_router,
 )
 from apps.api.src.schemas import HealthResponse, ModuleStatus, SystemStatusResponse, utc_now
@@ -43,6 +44,7 @@ app.include_router(replay_router)
 app.include_router(audit_router)
 app.include_router(hardware_router)
 app.include_router(dispatch_router)
+app.include_router(routing_router)
 
 
 # Mount WebSocket Realtime Streaming Endpoints

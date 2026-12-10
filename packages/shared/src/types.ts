@@ -192,3 +192,62 @@ export interface DispatchMissionV2 {
   audit_trail: MissionAuditEventV2[];
 }
 
+// ============================================================================
+// ClearWayAI 2.0 Shared GIS Routing & Map Matching Schemas (T63)
+// ============================================================================
+
+export interface RouteStepV2 {
+  step_index: number;
+  edge_id: string;
+  sumo_edge_id: string | null;
+  street_name: string;
+  distance_m: number;
+  duration_sec: number;
+  instruction: string;
+  has_traffic_signal: boolean;
+  has_camera: boolean;
+}
+
+export interface RouteResultV2 {
+  route_id: string;
+  route_version: number;
+  route_source: string;
+  attribution: string;
+  timestamp: number;
+  quality: 'HIGH' | 'DEGRADED' | 'UNAVAILABLE';
+  distance_m: number;
+  free_flow_eta_sec: number;
+  edge_ids: string[];
+  sumo_edge_ids: string[];
+  steps: RouteStepV2[];
+  geojson: {
+    type: 'FeatureCollection';
+    features: Array<{
+      type: 'Feature';
+      properties: Record<string, unknown>;
+      geometry: {
+        type: 'LineString';
+        coordinates: Array<[number, number]>;
+      };
+    }>;
+  };
+  alternatives: Array<{
+    edge_ids: string[];
+    distance_m: number;
+    free_flow_eta_sec: number;
+  }>;
+  warnings: string[];
+}
+
+export interface MapMatchPointResultV2 {
+  raw_lat: number;
+  raw_lon: number;
+  snapped_lat: number;
+  snapped_lon: number;
+  matched_edge_id: string;
+  matched_street_name: string;
+  offset_m: number;
+  on_route: boolean;
+  heading_aligned: boolean;
+}
+
