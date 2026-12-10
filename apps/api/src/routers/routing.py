@@ -8,11 +8,13 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 from controller.mission.dispatch_mission import DispatchValidationError
+from controller.routing.corridor_graph import build_corridor
 from controller.routing.gis_router import (
     OSM_ODBL_ATTRIBUTION,
     HCMCRoadGraph,
     RouteReservationManager,
     RouteUnavailableError,
+    haversine_meters,
 )
 
 router = APIRouter(prefix="/api/v2/routing", tags=["Routing V2"])
@@ -29,6 +31,10 @@ class RouteRequestV2(BaseModel):
     vehicle_width_m: float = Field(default=2.1, gt=0.0)
     vehicle_height_m: float = Field(default=2.8, gt=0.0)
     route_version: int = Field(default=1, ge=1)
+
+
+class CorridorRequestV2(RouteRequestV2):
+    buffer_m: float = Field(default=250.0, gt=0, le=10000)
 
 
 class MapMatchRequestV2(BaseModel):
@@ -69,6 +75,33 @@ def compute_gis_route(req: RouteRequestV2) -> dict[str, Any]:
         ) from exc
     except RouteUnavailableError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post("/corridor")
+def get_route_corridor(req: CorridorRequestV2) -> dict[str, Any]:
+    """Export a read-only corridor, with the scene at the route's snapped destination."""
+    try:
+        route = hcmc_graph.compute_route(**req.model_dump(exclude={"buffer_m"}))
+        scene = hcmc_graph.nearest_node(req.dest_lat, req.dest_lon)
+        corridor = build_corridor(
+            hcmc_graph,
+            route,
+            scene.node_id,
+            req.buffer_m,
+            req.vehicle_width_m,
+            req.vehicle_height_m,
+        )
+        offset = haversine_meters(req.dest_lat, req.dest_lon, scene.lat, scene.lon)
+        corridor["scene_snap_distance_m"] = offset
+        if offset > 50:
+            corridor["manual_review"].append(
+                {"node_id": scene.node_id, "reason": "SCENE_SNAP_UNKNOWN"}
+            )
+        return corridor
+    except DispatchValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RouteUnavailableError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/match")

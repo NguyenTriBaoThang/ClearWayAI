@@ -100,7 +100,7 @@ const DashboardContent: React.FC = () => {
         {viewportMode === '3D' ? (
           <DigitalTwinCanvas intersectionId="INT-0457" />
         ) : (
-          <div style={{ flex: 1, padding: '4px 0', overflowY: 'auto' }}>
+          <div style={{ flex: 1, padding: '48px 0 64px', overflowY: 'auto' }}>
             <CorridorOperationsView />
           </div>
         )}

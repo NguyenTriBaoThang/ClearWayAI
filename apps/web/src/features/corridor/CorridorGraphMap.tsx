@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { API_BASE_URL } from '../../services/api';
+import './corridorGraph.css';
+
+type Point = [number, number];
+type Feature = {
+  geometry: { type: 'Point'; coordinates: Point } | { type: 'LineString'; coordinates: Point[] };
+  properties: {
+    layer: string; edge_id?: string; node_id?: string; name?: string; roles?: string[];
+    signalized?: boolean; camera_coverage?: string; state?: string; storage_estimate_vehicles?: number;
+    exit_status?: string;
+  };
+};
+type Corridor = {
+  features: Feature[]; source: string; timestamp: number; mode: string; attribution: string;
+  manual_review: { node_id: string; reason: string }[];
+};
+
+const routes = [
+  { title: 'Bến Thành → Lý Thường Kiệt', dest_lat: 10.762622, dest_lon: 106.660172 },
+  { title: 'Bến Thành → Chợ Rẫy', dest_lat: 10.757766, dest_lon: 106.659632 },
+];
+const styles = [
+  { role: 'alternative', label: 'Alternative', color: '#9c91cc', width: 2, dash: '3 5' },
+  { role: 'exit', label: 'Downstream exit', color: '#edb86a', width: 4, dash: undefined },
+  { role: 'feeder', label: 'Upstream feeder', color: '#73c897', width: 3, dash: '7 5' },
+  { role: 'route', label: 'Main route', color: '#66dcff', width: 3, dash: undefined },
+  { role: 'approach', label: 'Scene approach', color: '#f0a6f1', width: 8, dash: undefined },
+  { role: 'egress', label: 'Scene exit', color: '#ffd768', width: 4, dash: '4 2' },
+];
+
+function NetworkMap({ data }: { data: Corridor }) {
+  const points = data.features.flatMap(f => f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates);
+  const west = Math.min(...points.map(p => p[0]));
+  const north = Math.max(...points.map(p => p[1]));
+  const lonScale = Math.cos(north * Math.PI / 180);
+  const scale = Math.min(580 / Math.max(1e-8, (Math.max(...points.map(p => p[0])) - west) * lonScale),
+    220 / Math.max(1e-8, north - Math.min(...points.map(p => p[1]))));
+  const project = ([lon, lat]: Point) => [30 + (lon - west) * lonScale * scale, 25 + (north - lat) * scale];
+  const scene = data.features.find(f => f.properties.layer === 'scene');
+  return <>
+    <svg viewBox="0 0 640 275" role="img" aria-label="Directed corridor and pickup zone">
+      {styles.map(s => <g key={s.role} fill="none" stroke={s.color} strokeWidth={s.width} strokeDasharray={s.dash}>
+        {data.features.map(f => {
+          if (f.geometry.type !== 'LineString') return null;
+          const p = f.properties;
+          const applies = ['approach', 'egress'].includes(s.role) ? p.layer === s.role : p.layer === 'edge' && p.roles?.includes(s.role);
+          return applies && <polyline key={p.edge_id} points={f.geometry.coordinates.map(pt => project(pt).join(',')).join(' ')}>
+            <title>{p.name || p.edge_id} · {s.label}</title>
+          </polyline>;
+        })}
+      </g>)}
+      {data.features.map((f, i) => {
+        if (f.geometry.type !== 'Point') return null;
+        const [x, y] = project(f.geometry.coordinates);
+        const p = f.properties;
+        const pickup = p.layer === 'scene';
+        return <circle key={i} cx={x} cy={y} r={pickup ? 8 : 3} stroke={pickup ? '#fff' : '#8ca1b8'}
+          fill={pickup ? '#ad54b9' : p.layer === 'crossing' ? '#ffcc66' : p.signalized ? '#a5bfd5' : '#131f32'}>
+          <title>{p.name || p.node_id} · {pickup ? 'Pickup' : p.layer}</title>
+        </circle>;
+      })}
+    </svg>
+    <div className="corridor-legend">{styles.map(s => <span key={s.role}><i style={{ background: s.color }} />{s.label}</span>)}</div>
+    <p>Pickup · {scene?.properties.name} · Exit {scene?.properties.exit_status}</p>
+    <details><summary>Road segments and manual review</summary>
+      <ul>{data.features.filter(f => f.properties.layer === 'edge').map(({ properties: p }) =>
+        <li key={p.edge_id}>{p.edge_id} · {p.name} · {p.roles?.join(', ')} · traffic {p.state} · camera {p.camera_coverage} · estimated storage {p.storage_estimate_vehicles} vehicles</li>)}</ul>
+      {data.manual_review.map(item => <div key={item.node_id + item.reason}>{item.node_id} · {item.reason}</div>)}
+    </details>
+    <small>{data.mode} · {data.source} · {new Date(data.timestamp * 1000).toISOString()} · {data.attribution}</small>
+  </>;
+}
+
+export function CorridorGraphMap() {
+  const [selected, select] = useState(0);
+  const [buffer, setBuffer] = useState(250);
+  const [data, setData] = useState<Corridor | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { dest_lat, dest_lon } = routes[selected];
+    setData(null);
+    setError('');
+    async function load() {
+      const response = await fetch(`${API_BASE_URL}/api/v2/routing/corridor`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({ origin_lat: 10.776889, origin_lon: 106.700806, dest_lat, dest_lon, buffer_m: buffer }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const corridor: Corridor = await response.json();
+      if (!controller.signal.aborted) setData(corridor);
+    }
+    load().catch(err => { if (!controller.signal.aborted) setError(String(err)); });
+    return () => controller.abort();
+  }, [selected, buffer, attempt]);
+  return <section className="corridor-graph">
+    <div className="corridor-graph-controls">{routes.map((route, i) => <button className="corridor-route-button" key={route.title}
+      aria-pressed={i === selected} onClick={() => select(i)}>{route.title}</button>)}
+      <label>Scene buffer <select value={buffer} onChange={e => setBuffer(Number(e.target.value))}>
+        {[100, 250, 500, 1500].map(n => <option key={n} value={n}>{n} m</option>)}
+      </select></label>
+    </div>
+    {error ? <p role="alert">Corridor unavailable ({error}). <button onClick={() => retry(attempt + 1)}>Retry</button></p>
+      : data ? <NetworkMap data={data} /> : <p role="status">Loading corridor…</p>}
+  </section>;
+}

@@ -9,8 +9,9 @@ import React, { useState } from 'react';
 import { Route, Clock, Maximize2, Minimize2, MapPin } from 'lucide-react';
 import { CorridorRouteMap2D } from './CorridorRouteMap2D';
 import { CorridorTimeline } from './CorridorTimeline';
+import { CorridorGraphMap } from './CorridorGraphMap';
 
-export type CorridorViewTab = 'all' | 'map' | 'timeline';
+export type CorridorViewTab = 'all' | 'map' | 'timeline' | 'graph';
 
 export interface CorridorOperationsViewProps {
   onClose?: () => void;
@@ -120,6 +121,9 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
             <span>Timeline</span>
           </button>
 
+          <button className="corridor-route-button" aria-pressed={activeTab === 'graph'} onClick={() => setActiveTab('graph')}>
+            HCMC routes
+          </button>
           {onClose && (
             <button
               onClick={onClose}
@@ -141,6 +145,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
       {/* Conditional Rendering of Map and Timeline */}
       {(activeTab === 'all' || activeTab === 'map') && <CorridorRouteMap2D />}
       {(activeTab === 'all' || activeTab === 'timeline') && <CorridorTimeline />}
+      {activeTab === 'graph' && <CorridorGraphMap />}
     </div>
   );
 };

@@ -161,6 +161,27 @@ Managed via `controller/audit/decision_audit.py`:
   - Zero-Trust MMU verification stamp.
 - **REST Endpoints:** `/api/v1/audit/decisions`, `/api/v1/audit/summary`, `/api/v1/audit/explain`.
 
+### Offline HCMC corridor graph (T64)
+
+`POST /api/v2/routing/corridor` accepts the T63 route coordinates, vehicle dimensions,
+route version and optional `buffer_m` (default 250, range greater than 0 through 10,000 m).
+The scene is the snapped destination of the selected leg. The dashboard exposes two
+fixture legs under **2D Corridor Map & Timeline → HCMC routes**.
+
+The GeoJSON FeatureCollection includes directed edges, junctions, known crossings, the pickup
+point and clipped approach/egress lines. Edge roles can overlap. Route order is zero-based.
+The approach search runs backward through feasible turns and the exit search runs forward
+from the arriving edge. Both accumulate road distance and exclude immediate same-way U-turns.
+The response includes complete alternative edge paths, legal fixture movements and a
+directed GIS-to-SUMO lookup (`null` for unmapped roads). A controllable movement requires
+a signal in both the road fixture and the bundled SUMO connection.
+
+Storage is a static estimate of queued passenger cars using 7.5 m of road per car per lane.
+Traffic state is `UNKNOWN`. Camera flags describe fixture coverage. Missing crossing
+inventories and scenes without a feasible exit are recorded in `manual_review`.
+Scene snaps over 50 m are flagged for review. Each export carries its build timestamp,
+fixture mode, graph version and attribution.
+
 ---
 
 ## 10. V2X Cryptographic Security & Anti-Replay

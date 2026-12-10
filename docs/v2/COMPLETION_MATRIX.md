@@ -8,7 +8,7 @@
 | **T61** | AUDIT & V2 UPGRADE FOUNDATION | A | T01–T60 | **PASS** | [T61.md](task-reports/T61.md) |
 | **T62** | DISPATCH MISSION DOMAIN & API | A | T61 | **PASS** | [T62.md](task-reports/T62.md) |
 | **T63** | GIS ROUTING & MAP MATCHING | A | T62 | **PASS** | [T63.md](task-reports/T63.md) |
-| **T64** | CORRIDOR GRAPH & SCENE BUFFER | A | T63 | PENDING | — |
+| **T64** | CORRIDOR GRAPH & SCENE BUFFER | A | T63 | **PASS** | [T64.md](task-reports/T64.md) |
 | **T65** | HCMC CAMERA SOURCE AUDIT & RIGHTS | B | T61 | PENDING | — |
 | **T66** | CAMERA ADAPTERS & INGESTION | B | T65 | PENDING | — |
 | **T67** | CAMERA GEO-CALIBRATION & ROI | B | T64, T66 | PENDING | — |

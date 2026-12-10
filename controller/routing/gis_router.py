@@ -77,6 +77,8 @@ class RoadNode:
     lon: float
     name: str
     signalized: bool = False
+    # Surveyed crossing locations in (longitude, latitude) order. None = unrecorded.
+    crossings: list[tuple[float, float]] | None = None
 
 
 @dataclass
@@ -216,9 +218,12 @@ class HCMCRoadGraph:
         self.adjacency.setdefault(node.node_id, [])
 
     def _add_edge(self, edge: RoadEdge, bidirectional: bool = False) -> None:
+        creates_reverse = bidirectional and not edge.one_way
+        if edge.edge_id in self.edges or (creates_reverse and f"{edge.edge_id}_rev" in self.edges):
+            raise DispatchValidationError(f"Duplicate directed edge ID: {edge.edge_id}")
         self.edges[edge.edge_id] = edge
         self.adjacency.setdefault(edge.from_node, []).append(edge.edge_id)
-        if bidirectional and not edge.one_way:
+        if creates_reverse:
             rev_id = f"{edge.edge_id}_rev"
             rev = RoadEdge(
                 edge_id=rev_id,
