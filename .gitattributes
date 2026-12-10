@@ -39,5 +39,6 @@
 *.jpg binary
 *.jpeg binary
 *.ico binary
+*.y4m binary
 *.svg text eol=lf
 

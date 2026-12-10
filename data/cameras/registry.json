@@ -1,0 +1,56 @@
+{
+  "reviewed_on": "2026-12-10",
+  "sources": [
+    {
+      "id": "CAM_ITS_HCMC_0104",
+      "name": "Nguyễn Thị Minh Khai – Pasteur (manifest candidate)",
+      "lat": 10.7769,
+      "lon": 106.6953,
+      "source_url": "https://giaothong.hochiminhcity.gov.vn/",
+      "source_type": "PORTAL_REFERENCE",
+      "provenance": "data/manifests/manifest_hcmc_d1_peak.json",
+      "rights_status": "BLOCKED_EXTERNAL",
+      "attribution": "Cổng thông tin giao thông TP.HCM (portal reference)",
+      "allowed_poll_interval": null,
+      "health": "UNKNOWN",
+      "observed_at": null,
+      "coverage_direction": null,
+      "license_notes": "Manifest metadata only. No written permission for ClearWayAI camera access or image reuse on file.",
+      "fallback_id": "clearway-road-replay"
+    },
+    {
+      "id": "CAM_ITS_HCMC_0522",
+      "name": "Nguyễn Tri Phương – An Dương Vương (manifest candidate)",
+      "lat": 10.7554,
+      "lon": 106.6672,
+      "source_url": "https://giaothong.hochiminhcity.gov.vn/",
+      "source_type": "PORTAL_REFERENCE",
+      "provenance": "data/manifests/manifest_hcmc_d5_rain.json",
+      "rights_status": "BLOCKED_EXTERNAL",
+      "attribution": "Cổng thông tin giao thông TP.HCM (portal reference)",
+      "allowed_poll_interval": null,
+      "health": "UNKNOWN",
+      "observed_at": null,
+      "coverage_direction": null,
+      "license_notes": "Manifest metadata only. No written permission for ClearWayAI camera access or image reuse on file.",
+      "fallback_id": "clearway-road-replay"
+    },
+    {
+      "id": "clearway-road-replay",
+      "name": "ClearWayAI two-lane synthetic replay",
+      "lat": null,
+      "lon": null,
+      "source_url": "traffic_replay.y4m",
+      "source_type": "LOCAL_VIDEO",
+      "provenance": "data/cameras/generate_fixture.py",
+      "rights_status": "PROJECT_FIXTURE",
+      "attribution": "ClearWayAI contributors",
+      "allowed_poll_interval": null,
+      "health": "AVAILABLE_OFFLINE",
+      "observed_at": null,
+      "coverage_direction": null,
+      "license_notes": "Original programmatic test clip bundled under the project MIT license. Contains no field imagery.",
+      "sha256": "39746c9ae998a3903846a49c4addb2ef0b6964a29e9b9b9c345a68771af38e04"
+    }
+  ]
+}

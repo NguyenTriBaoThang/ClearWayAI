@@ -1,0 +1,63 @@
+{
+  "checked_at": "2026-12-10T16:44:52.356404+00:00",
+  "sources": [
+    {
+      "source_id": "CAM_ITS_HCMC_0104",
+      "rights_status": "BLOCKED_EXTERNAL",
+      "selected_source_id": "clearway-road-replay",
+      "mode": "DEMO_FIXTURE",
+      "media_request_sent": false,
+      "http_status": null,
+      "content_type": null,
+      "observed_at": null,
+      "freshness_seconds": null,
+      "reason": "WRITTEN_PERMISSION_REQUIRED"
+    },
+    {
+      "source_id": "CAM_ITS_HCMC_0522",
+      "rights_status": "BLOCKED_EXTERNAL",
+      "selected_source_id": "clearway-road-replay",
+      "mode": "DEMO_FIXTURE",
+      "media_request_sent": false,
+      "http_status": null,
+      "content_type": null,
+      "observed_at": null,
+      "freshness_seconds": null,
+      "reason": "WRITTEN_PERMISSION_REQUIRED"
+    },
+    {
+      "source_id": "clearway-road-replay",
+      "rights_status": "PROJECT_FIXTURE",
+      "selected_source_id": "clearway-road-replay",
+      "mode": "DEMO_FIXTURE",
+      "media_request_sent": false,
+      "http_status": null,
+      "content_type": null,
+      "observed_at": null,
+      "freshness_seconds": null,
+      "reason": "LOCAL_DIGEST_VERIFIED"
+    }
+  ],
+  "documents": [
+    {
+      "source_url": "https://giaothong.hochiminhcity.gov.vn/TermOfUse/",
+      "method": "HEAD",
+      "mode": "DOCUMENT_REVIEW",
+      "checked_at": "2026-12-10T16:44:59.493644+00:00",
+      "http_status": null,
+      "content_type": null,
+      "error": "ReadTimeout",
+      "freshness_seconds": null
+    },
+    {
+      "source_url": "https://giaothong.hochiminhcity.gov.vn/Userguide/",
+      "method": "HEAD",
+      "mode": "DOCUMENT_REVIEW",
+      "checked_at": "2026-12-10T16:45:04.529382+00:00",
+      "http_status": null,
+      "content_type": null,
+      "error": "ReadTimeout",
+      "freshness_seconds": null
+    }
+  ]
+}

@@ -55,6 +55,12 @@ ClearWayAI operates under a strict **Zero-PII (Personally Identifiable Informati
 
 ## 3. Tooling & Validation Usage
 
+Run `python -m data.scripts.audit_camera_sources` from the repository root to validate the
+camera registry and check the selected local replay against its SHA-256 digest. The
+default command runs offline. Add `--check-documents` to check the two public documentation
+pages once each. The reviewed permissions and fallback selection are recorded in the
+[T65 source audit](../docs/v2/source_audit.md) and [sample registry](cameras/registry.json).
+
 ### 3.1 Validate All Video Ingestion Manifests
 ```bash
 python data/scripts/validate_manifests.py --manifest-dir data/manifests
