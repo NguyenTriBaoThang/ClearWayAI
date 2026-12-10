@@ -1,0 +1,154 @@
+"""On-demand camera reads, per-source sampling policy and short-lived safe previews."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import threading
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from PIL import Image, ImageFilter
+
+from apps.api.src.camera_providers import Frame, Provider, SourceError
+
+
+@dataclass(frozen=True)
+class SourceInfo:
+    id: str
+    name: str
+    source_type: str
+    rights_status: str
+    attribution: str
+    allow_preview: bool
+    fallback_id: str | None = None
+
+
+def safe_preview(frame: Frame, replay: bool) -> bytes:
+    image = frame.image
+    if not replay:
+        # Field imagery has no verified face/plate detector. Blur the entire
+        # frame at very low spatial resolution before encoding anything for display.
+        image = image.resize((8, 6), Image.Resampling.BOX).filter(ImageFilter.GaussianBlur(2))
+        image = image.resize((160, 120), Image.Resampling.BILINEAR)
+    image.info.clear()
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return output.getvalue()
+
+
+class CameraStream:
+    def __init__(
+        self,
+        info: SourceInfo,
+        provider: Provider,
+        slots: threading.BoundedSemaphore,
+        interval: float,
+        ttl: float,
+        stale_after: float,
+    ):
+        self.info, self.provider, self.slots = info, provider, slots
+        self.interval, self.ttl, self.stale_after = interval, ttl, stale_after
+        self.lock = threading.RLock()
+        self.next_read = 0.0
+        self.etag: str | None = None
+        self.digest: bytes | None = None
+        self.changed_at = 0.0
+        self.checked: datetime | None = None
+        self.ingested: datetime | None = None
+        self.capture: datetime | None = None
+        self.index: int | None = None
+        self.state = "UNOBSERVED"
+        self.preview: bytes | None = None
+        self.expiry = 0.0
+        self.timer: threading.Timer | None = None
+
+    def _expire(self, expiry: float) -> None:
+        with self.lock:
+            if self.expiry == expiry:
+                self.preview = None
+
+    def _metadata(self) -> dict:
+        stale = (
+            self.capture is not None
+            and (datetime.now(timezone.utc) - self.capture).total_seconds() >= self.stale_after
+        )
+        stuck = self.state == "DUPLICATE" and time.monotonic() - self.changed_at >= self.stale_after
+        status = "STALE" if (stale or stuck) and self.state in {"OK", "DUPLICATE"} else self.state
+        return {
+            "source_id": self.info.id,
+            "source_type": self.info.source_type,
+            "mode": "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY",
+            "status": status,
+            "duplicate": self.state == "DUPLICATE",
+            "captured_at": self.capture,
+            "ingested_at": self.ingested,
+            "checked_at": self.checked,
+            "freshness": "STALE"
+            if stale or stuck
+            else "UNKNOWN"
+            if self.capture is None
+            else "FRESH",
+            "replay_frame": self.index,
+            "preview_available": self.preview is not None and time.monotonic() < self.expiry,
+        }
+
+    def health(self) -> dict:
+        with self.lock:
+            return self._metadata()
+
+    def observe(self, include_preview: bool = False) -> tuple[dict, bytes | None]:
+        with self.lock:
+            now = time.monotonic()
+            if now >= self.next_read:
+                if not self.slots.acquire(blocking=False):
+                    raise SourceError("BUSY")
+                try:
+                    self._refresh(include_preview)
+                finally:
+                    self.slots.release()
+            meta = self._metadata()
+            return meta, self.preview if meta["preview_available"] else None
+
+    def _refresh(self, include_preview: bool) -> None:
+        for attempt in range(2):
+            try:
+                valid_preview = self.preview is not None and time.monotonic() < self.expiry
+                validator = self.etag
+                if include_preview and not valid_preview:
+                    validator = None
+                frame = self.provider.read(validator)
+            except SourceError as exc:
+                self.checked = datetime.now(timezone.utc)
+                delay = max(self.interval, exc.retry_after, min(2**attempt, 4))
+                self.next_read = time.monotonic() + delay
+                if exc.reason == "NOT_MODIFIED" and validator and self.digest is not None:
+                    self.state = "DUPLICATE"
+                    self.next_read = time.monotonic() + max(self.interval, self.ttl)
+                    return
+                if attempt == 0 and exc.reason in {"TIMEOUT", "OFFLINE"} and delay <= 1:
+                    time.sleep(delay)
+                    continue
+                self.state = exc.reason if exc.reason != "NOT_MODIFIED" else "INVALID_RESPONSE"
+                self.preview = self.etag = None
+                if self.state == "FORBIDDEN":
+                    self.next_read = float("inf")
+                return
+            self.checked = self.ingested = datetime.now(timezone.utc)
+            digest = hashlib.sha256(frame.image.tobytes() + str(frame.image.size).encode()).digest()
+            self.state = "DUPLICATE" if self.digest == digest else "OK"
+            if self.state == "OK":
+                self.changed_at = time.monotonic()
+            self.digest, self.capture, self.etag = digest, frame.captured_at, frame.etag
+            self.index = frame.replay_frame
+            self.next_read = time.monotonic() + max(self.interval, self.ttl)
+            if self.info.allow_preview:
+                self.preview = safe_preview(frame, self.info.source_type == "REPLAY")
+                if self.timer:
+                    self.timer.cancel()
+                self.expiry = time.monotonic() + self.ttl
+                self.timer = threading.Timer(self.ttl, self._expire, (self.expiry,))
+                self.timer.daemon = True
+                self.timer.start()
+            return

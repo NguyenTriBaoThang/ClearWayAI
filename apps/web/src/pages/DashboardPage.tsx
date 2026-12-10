@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CameraSources } from '../features/dashboard/CameraSources';
 import { V2XHardwareCard } from '../features/operations/V2XHardwareCard';
 import { PhaseTimingCard } from '../features/operations/PhaseTimingCard';
 import { AdaptiveSignalCard } from '../features/operations/AdaptiveSignalCard';
@@ -134,6 +135,7 @@ const DashboardContent: React.FC = () => {
       </div>
 
       {/* Interactive Operational Drawers */}
+      <CameraSources />
       <MissionDrawer
         isOpen={isMissionDrawerOpen}
         onClose={() => setIsMissionDrawerOpen(false)}

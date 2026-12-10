@@ -53,6 +53,8 @@ class Settings(BaseModel):
     V2_CAMERA_INGESTION_ENABLED: bool = Field(
         default_factory=lambda: os.getenv("V2_CAMERA_INGESTION_ENABLED", "false").lower() == "true"
     )
+    CAMERA_GRANTS_FILE: str = Field(default_factory=lambda: os.getenv("CAMERA_GRANTS_FILE", ""))
+    CAMERA_POLICY_JSON: str = Field(default_factory=lambda: os.getenv("CAMERA_POLICY_JSON", "{}"))
     V2_ROLLING_SCHEDULER_ENABLED: bool = Field(
         default_factory=lambda: os.getenv("V2_ROLLING_SCHEDULER_ENABLED", "false").lower() == "true"
     )

@@ -110,3 +110,53 @@ python -m uvicorn apps.api.src.main:app --reload --host 0.0.0.0 --port 8000
 ```bash
 python -m pytest apps/api/tests/ -v
 ```
+
+## Camera ingestion (T66)
+
+The default camera catalog uses the T65 registry and runs offline. In **Dashboard →
+Camera sources & frame preview**, select a source and refresh the observation. A blocked
+portal candidate exposes its fallback ID. Opening that replay shows the fixture's ID,
+attribution and `REPLAY` label.
+
+| Endpoint | Result |
+|---|---|
+| `GET /api/v2/cameras` | Source IDs, mode labels, rights, attribution, preview permission and fallback IDs. |
+| `GET /api/v2/cameras/{id}/health` | Last known state. Reading health never polls a camera. |
+| `GET /api/v2/cameras/{id}/observation` | Sample one approved source or reuse its cached result. Add `?include_preview=true` for an authorized base64 PNG. |
+
+Observations expose `captured_at` and `ingested_at` separately. Capture time requires a
+timezone-aware `X-Capture-Timestamp` on the snapshot or on the individual MJPEG part.
+Replay reports a relative frame index and a null capture time. Conditional HTTP 304
+preserves the last ingestion time. Repeated pixels and old capture times can mark an
+observation stale. After an error the timestamps describe the last successful frame,
+and `checked_at` identifies the latest attempt. The UI displays one sample per refresh.
+
+### Configuring a reviewed remote source
+
+Remote reads require `V2_CAMERA_INGESTION_ENABLED=true` and a deployment-owned JSON
+array at `CAMERA_GRANTS_FILE`. Each entry carries a unique `id`, `name`,
+`source_type` (`SNAPSHOT` or `VIDEO`), `url`, `rights_status` (`AUTHORIZED`),
+`authorization_ref` for the written grant, `attribution`, `allow_preview`,
+`allowed_poll_interval`, `cache_ttl_s` and `stale_after_s`. Times are in seconds.
+Enable preview only when the grant covers display to the dashboard audience.
+Keep the two T65 portal candidate IDs blocked. Deploy a separate approved source ID
+when the operator supplies a documented media endpoint.
+
+`CAMERA_POLICY_JSON` accepts a `hosts` map from exact HTTPS hostnames to reviewed
+public unicast IPs and optional `timeout_s`, `max_bytes` and `concurrency`.
+The connection goes to the pinned IP on port 443 with TLS verification for the hostname.
+The default limit is two active reads, 4 seconds of network timeout and 2,000,000 bytes.
+The client rejects redirects and compressed HTTP bodies. Snapshot supports JPEG/PNG.
+Video samples one JPEG frame from a multipart MJPEG stream. Replay reads the bundled
+digest-verified 64 × 32 Y4M fixture at six FPS.
+
+Source reads are serialized per camera. The next read respects both the grant interval
+and cache TTL. A transient timeout or offline source gets at most one inline retry
+when its required delay is at most one second. Longer waits defer until a later
+request. HTTP 429 honors Retry-After. HTTP 401/403 suspends the source until restart.
+These limits are per API process. Use one ingestion worker per grant.
+
+Field previews apply full-frame downsampling and Gaussian blur and strip embedded metadata.
+Raw frames exist only while processing a sample. The server keeps at most one sanitized
+preview per source in memory, expiring at the configured TTL (at most 60 seconds).
+Observation and health responses set `Cache-Control: no-store`.

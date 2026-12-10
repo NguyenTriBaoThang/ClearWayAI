@@ -49,21 +49,31 @@ class LocalReplay(Source):
     sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
-def audit_registry(path: Path = REGISTRY) -> list[dict]:
+def load_sources(path: Path = REGISTRY) -> dict[str, PortalCandidate | LocalReplay]:
     entries = TypeAdapter(list[PortalCandidate | LocalReplay]).validate_python(
         json.loads(path.read_text(encoding="utf-8"))["sources"]
     )
     by_id = {s.id: s for s in entries}
     if not entries or len(entries) != len(by_id):
         raise ValueError("Registry must have sources with unique IDs")
+    return by_id
+
+
+def replay_path(replay: LocalReplay, directory: Path) -> Path:
+    clip = (directory / replay.source_url).resolve()
+    if not clip.is_relative_to(directory.resolve()) or not clip.is_file():
+        raise ValueError(f"Missing or non-local replay for {replay.id}")
+    return clip
+
+
+def audit_registry(path: Path = REGISTRY) -> list[dict]:
+    by_id = load_sources(path)
     results = []
-    for source in entries:
+    for source in by_id.values():
         replay = by_id.get(source.fallback_id) if isinstance(source, PortalCandidate) else source
         if not isinstance(replay, LocalReplay):
             raise ValueError(f"Missing authorized local fallback for {source.id}")
-        clip = (path.parent / replay.source_url).resolve()
-        if not clip.is_relative_to(path.parent.resolve()) or not clip.is_file():
-            raise ValueError(f"Missing or non-local replay for {source.id}")
+        clip = replay_path(replay, path.parent)
         if hashlib.sha256(clip.read_bytes()).hexdigest() != replay.sha256:
             raise ValueError(f"Replay digest mismatch for {source.id}")
         results.append(

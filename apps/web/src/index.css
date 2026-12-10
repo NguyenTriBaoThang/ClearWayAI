@@ -283,3 +283,7 @@ code, pre, .font-mono {
   background-color: rgba(239, 71, 111, 0.12);
 }
 
+.camera-sources-panel { padding: 12px; background: #0a1428; color: #dbe7f4; border: 1px solid #243954; border-radius: 6px; }
+.camera-sources-panel summary { cursor: pointer; font-weight: 600; }
+.camera-sources { display: grid; justify-items: start; gap: 8px; padding-top: 12px; }
+.camera-sources select, .camera-sources button { padding: 4px 8px; max-width: 100%; color: #dbe7f4; background: #172942; border: 1px solid #54718c; border-radius: 4px; }
