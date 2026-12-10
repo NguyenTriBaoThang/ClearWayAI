@@ -1,5 +1,48 @@
 # ClearWayAI Intelligence & Machine Learning Subsystem (`ai`)
 
+## Reviewing a camera ROI (T67)
+
+Open **Dashboard → Camera sources & frame preview** to inspect the latest observation.
+For the bundled replay, ROI v1 covers the upper lane travelling rightward. The synthetic
+mapping uses SUMO's west inbound approach to node A. The line at x=40 is a virtual
+stop line. Its downstream region starts at x=41. The mask covers one painted divider.
+The fixture has no metric survey. Blocked cameras reserve v0 for unreviewed coverage.
+
+Run the local pixel annotation tool from the repository root. This example opens the
+reviewed replay and exports a new draft in the current directory.
+
+```text
+python -m ai.calibration.annotate_roi --replay --camera-id clearway-road-replay --edge edge_west_to_a --direction EB --source-reference "T65 synthetic replay" --direction-evidence "Upper lane travels rightward toward the virtual stop line" --version 2 --output roi-draft.json
+```
+
+Click the vertices around the approach road surface, then click the two stop-line
+endpoints and the downstream polygon. Draw any static masks and select at least two
+separate high-contrast stationary landmarks using opposite corners. Choose landmarks
+away from passing traffic. **Clear current shape** restarts that selection.
+For field work use `--frame` with an authorized native-resolution image and the
+manually verified directed T64 edge ID. Record the direction evidence and source
+reference without personal data. The Tk desktop editor is optional. For headless
+authoring, `--annotations` accepts a JSON object with `road_surface`, `stop_line`,
+`downstream`, `static_masks` and `pose_boxes`. Vertices are zero-based pixel centers.
+Boxes use half-open bounds [left, top, right, bottom].
+
+For surveyed ground coordinates, add `--survey survey.json`. The survey object contains
+`reference`, `fit`, `checks` and `max_error_m`. Each landmark is
+`[[u_px, v_px], [x_m, y_m]]`. Supply at least four well-spread fit landmarks and
+independently measured check landmarks on the same road plane. Select the acceptable
+ground error for that survey. The exporter records the homography, local horizontal
+and vertical scales at the fit centroid, individual check errors and held-out RMSE.
+Its calibration version follows the reviewed ROI version. A valid ROI without a survey
+supports only image-space counting and occupancy proxies.
+
+Install the reviewed JSON at `data/calibration/v2/<camera_id>.json` with a higher
+version when the camera or review changes. The API checks resolution and static
+landmark signatures before publishing geometry. A mismatch disables the overlay and
+metric model and holds that version at `UNKNOWN` in the running worker. Loss of the
+profile or stale imagery also disables coverage. Matching landmarks cannot distinguish
+visually identical views. Recheck orientation after physical camera maintenance.
+Legacy homographies remain available to V1 callers.
+
 Houses computer vision, vehicle tracking, and clearance-time prediction models.
 
 ---

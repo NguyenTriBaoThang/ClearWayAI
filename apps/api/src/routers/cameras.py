@@ -11,6 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import TypeAdapter
 
+from ai.calibration.camera_roi import coverage
 from apps.api.src.camera_ingestion import CameraStream, SourceInfo
 from apps.api.src.camera_providers import (
     AuthorizedSnapshotProvider,
@@ -96,7 +97,20 @@ def camera_catalog() -> Catalog:
 
 @router.get("")
 def list_cameras(catalog: Catalog = Depends(camera_catalog)):
-    return [asdict(source) for source in catalog.sources.values()]
+    rows = []
+    for source in catalog.sources.values():
+        stream = catalog.streams.get(source.id)
+        review = (
+            stream.health()["coverage"] if stream else coverage(None, False, "BLOCKED_EXTERNAL")
+        )
+        rows.append(
+            {
+                **asdict(source),
+                "roi_version": review["roi_version"],
+                "coverage_status": review["status"],
+            }
+        )
+    return rows
 
 
 def _source(source_id: str, catalog: Catalog) -> SourceInfo:
@@ -113,6 +127,7 @@ def camera_health(source_id: str, response: Response, catalog: Catalog = Depends
         return {
             **asdict(info),
             "status": "BLOCKED_EXTERNAL",
+            "coverage": coverage(None, False, "BLOCKED_EXTERNAL"),
             "captured_at": None,
             "ingested_at": None,
         }

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from PIL import Image, ImageFilter
 
+from ai.calibration.camera_roi import ROIProfile, coverage, load_profile
 from apps.api.src.camera_providers import Frame, Provider, SourceError
 
 
@@ -63,6 +64,20 @@ class CameraStream:
         self.preview: bytes | None = None
         self.expiry = 0.0
         self.timer: threading.Timer | None = None
+        self.frame_profile: ROIProfile | None = None
+        self.invalidated_version = 0
+
+    def _coverage(self, status: str) -> dict:
+        profile = load_profile(self.info.id)
+        if profile is None:
+            return coverage(None, False, "PROFILE_UNAVAILABLE")
+        if profile.roi_version <= self.invalidated_version:
+            return coverage(profile, False, "POSE_CHANGED")
+        if status not in {"OK", "DUPLICATE"}:
+            return coverage(profile, False, status)
+        if profile != self.frame_profile:
+            return coverage(profile, False, "AWAITING_REVIEWED_FRAME")
+        return coverage(profile, True, "STATIC_ANCHORS_MATCH")
 
     def _expire(self, expiry: float) -> None:
         with self.lock:
@@ -81,6 +96,7 @@ class CameraStream:
             "source_type": self.info.source_type,
             "mode": "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY",
             "status": status,
+            "coverage": self._coverage(status),
             "duplicate": self.state == "DUPLICATE",
             "captured_at": self.capture,
             "ingested_at": self.ingested,
@@ -101,17 +117,21 @@ class CameraStream:
     def observe(self, include_preview: bool = False) -> tuple[dict, bytes | None]:
         with self.lock:
             now = time.monotonic()
+            fresh_preview = None
             if now >= self.next_read:
                 if not self.slots.acquire(blocking=False):
                     raise SourceError("BUSY")
                 try:
-                    self._refresh(include_preview)
+                    fresh_preview = self._refresh(include_preview)
                 finally:
                     self.slots.release()
             meta = self._metadata()
+            if fresh_preview is not None:
+                meta["preview_available"] = True
+                return meta, fresh_preview
             return meta, self.preview if meta["preview_available"] else None
 
-    def _refresh(self, include_preview: bool) -> None:
+    def _refresh(self, include_preview: bool) -> bytes | None:
         for attempt in range(2):
             try:
                 valid_preview = self.preview is not None and time.monotonic() < self.expiry
@@ -126,7 +146,7 @@ class CameraStream:
                 if exc.reason == "NOT_MODIFIED" and validator and self.digest is not None:
                     self.state = "DUPLICATE"
                     self.next_read = time.monotonic() + max(self.interval, self.ttl)
-                    return
+                    return None
                 if attempt == 0 and exc.reason in {"TIMEOUT", "OFFLINE"} and delay <= 1:
                     time.sleep(delay)
                     continue
@@ -134,7 +154,7 @@ class CameraStream:
                 self.preview = self.etag = None
                 if self.state == "FORBIDDEN":
                     self.next_read = float("inf")
-                return
+                return None
             self.checked = self.ingested = datetime.now(timezone.utc)
             digest = hashlib.sha256(frame.image.tobytes() + str(frame.image.size).encode()).digest()
             self.state = "DUPLICATE" if self.digest == digest else "OK"
@@ -142,6 +162,14 @@ class CameraStream:
                 self.changed_at = time.monotonic()
             self.digest, self.capture, self.etag = digest, frame.captured_at, frame.etag
             self.index = frame.replay_frame
+            profile = load_profile(self.info.id)
+            mode = "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY"
+            self.frame_profile = None
+            if profile and profile.mode == mode:
+                if profile.pose_matches(frame.image):
+                    self.frame_profile = profile
+                else:
+                    self.invalidated_version = max(self.invalidated_version, profile.roi_version)
             self.next_read = time.monotonic() + max(self.interval, self.ttl)
             if self.info.allow_preview:
                 self.preview = safe_preview(frame, self.info.source_type == "REPLAY")
@@ -151,4 +179,6 @@ class CameraStream:
                 self.timer = threading.Timer(self.ttl, self._expire, (self.expiry,))
                 self.timer.daemon = True
                 self.timer.start()
-            return
+                return self.preview
+            return None
+        return None

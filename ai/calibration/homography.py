@@ -31,6 +31,12 @@ def compute_homography(
         raise ValueError(f"At least 4 point correspondences required, got {len(src)}")
     if len(src) != len(dst):
         raise ValueError(f"Mismatch: {len(src)} source points vs {len(dst)} destination points")
+    if (
+        src.shape != (len(src), 2)
+        or dst.shape != src.shape
+        or not (np.isfinite(src).all() and np.isfinite(dst).all())
+    ):
+        raise ValueError("Expected finite 2D landmark pairs")
 
     num_pts = len(src)
     A = np.zeros((2 * num_pts, 9), dtype=float)
@@ -44,6 +50,8 @@ def compute_homography(
     # Singular Value Decomposition (SVD)
     _, _, Vt = np.linalg.svd(A)
     H = Vt[-1].reshape((3, 3))
+    if np.linalg.matrix_rank(A) < 8 or np.linalg.matrix_rank(H) < 3:
+        raise ValueError("Degenerate homography landmarks")
 
     # Normalize so H[2, 2] == 1.0 if non-zero
     if abs(H[2, 2]) > 1e-9:
@@ -88,6 +96,36 @@ def reprojection_error(
     dst = np.asarray(dst_points, dtype=float)
     error = np.sqrt(np.mean(np.sum((projected - dst) ** 2, axis=1)))
     return float(error)
+
+
+def validate_survey(fit: list, checks: list, max_error_m: float) -> dict:
+    """Fit pixel/world pairs and evaluate surveyed points excluded from the fit."""
+    if not checks or not np.isfinite(max_error_m) or max_error_m <= 0:
+        raise ValueError("Independent landmarks and a positive error budget are required")
+    pairs = np.asarray([*fit, *checks], dtype=float)
+    if pairs.shape != (len(pairs), 2, 2) or not np.isfinite(pairs).all():
+        raise ValueError("Invalid survey coordinates")
+    for points in (pairs[:, 0], pairs[:, 1]):
+        if len(np.unique(points, axis=0)) != len(points):
+            raise ValueError("Fit and check landmarks must be distinct")
+    train, holdout = pairs[: len(fit)], pairs[len(fit) :]
+    H = compute_homography(train[:, 0], train[:, 1])
+    reference = train[:, 0].mean(axis=0)
+    probes = np.array([reference, reference + [1, 0], reference + [0, 1]])
+    denominators = np.c_[np.vstack([pairs[:, 0], probes]), np.ones(len(pairs) + 3)] @ H[2]
+    if not (np.all(denominators > 1e-9) or np.all(denominators < -1e-9)):
+        raise ValueError("Survey crosses the projection horizon")
+    errors = np.linalg.norm(transform_points(H, holdout[:, 0]) - holdout[:, 1], axis=1)
+    if max(errors) > max_error_m or reprojection_error(H, train[:, 0], train[:, 1]) > max_error_m:
+        raise ValueError("Survey exceeds its metric error budget")
+    world = transform_points(H, probes)
+    return {
+        "homography": H.tolist(),
+        "scale_reference_px": reference.tolist(),
+        "local_m_per_px_xy": np.linalg.norm(world[1:] - world[0], axis=1).tolist(),
+        "check_errors_m": errors.tolist(),
+        "check_rmse_m": float(np.sqrt(np.mean(errors**2))),
+    }
 
 
 @dataclass
