@@ -18,7 +18,7 @@ def score(rows: list[dict]) -> dict:
     errors = []
     for row in rows:
         matrix[row["state"]][row["prediction"]] += 1
-        if row["predicted_count"] is not None:
+        if row["count"] is not None and row["predicted_count"] is not None:
             errors.append(abs(row["count"] - row["predicted_count"]))
     f1 = []
     for state in STATES:
@@ -26,10 +26,11 @@ def score(rows: list[dict]) -> dict:
         if support:
             predicted = sum(matrix[s][state] for s in STATES)
             f1.append(2 * matrix[state][state] / (support + predicted))
+    count_labels = sum(r["count"] is not None for r in rows)
     return {
         "samples": len(rows),
         "count_mae": sum(errors) / len(errors) if errors else None,
-        "count_coverage": len(errors) / len(rows) if rows else None,
+        "count_coverage": len(errors) / count_labels if count_labels else None,
         "macro_f1_supported_states": sum(f1) / len(f1) if f1 else None,
         "state_coverage": sum(r["prediction"] in STATES for r in rows) / len(rows)
         if rows

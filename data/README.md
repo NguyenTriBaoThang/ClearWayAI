@@ -55,6 +55,8 @@ ClearWayAI operates under a strict **Zero-PII (Personally Identifiable Informati
 
 ## 3. Tooling & Validation Usage
 
+The V2 HCMC pilot contains a frozen replay test session and a source-by-source inventory of field data permissions. Run `python -m data.scripts.validate_hcmc_pilot` from the repository root to verify its manifest, labels, ROI and split integrity. Add `--evaluate` in the model-enabled environment to score the registered YOLO11s baseline. The collection plan, private-release format and annotation definitions are in the [dataset card](pilots/hcmc_v2/DATASET_CARD.md) and [annotation guide](pilots/hcmc_v2/ANNOTATION_GUIDE.md).
+
 Run `python -m data.scripts.audit_camera_sources` from the repository root to validate the
 camera registry and check the selected local replay against its SHA-256 digest. The
 default command runs offline. Add `--check-documents` to check the two public documentation

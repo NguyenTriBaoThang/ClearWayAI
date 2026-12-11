@@ -14,7 +14,7 @@
 | **T67** | CAMERA GEO-CALIBRATION & ROI | B | T64, T66 | **PASS** (offline ROI and calibration tests), field coverage **UNKNOWN** | [T67.md](task-reports/T67.md) |
 | **T68** | YOLO SNAPSHOT & VIDEO PERCEPTION | B | T66, T67 | **PASS** (pretrained model, replay and controlled tracking tests), HCMC live **BLOCKED_EXTERNAL** | [T68.md](task-reports/T68.md) |
 | **T69** | DENSITY & CONGESTION ESTIMATION | B | T68 | **PASS** (estimator, dashboard and offline evaluation), HCMC field validation **BLOCKED_EXTERNAL** | [T69.md](task-reports/T69.md) |
-| **T70** | HCMC REAL-DATA VALIDATION & DATASET | B | T68, T69 | PENDING | — |
+| **T70** | HCMC REAL-DATA VALIDATION & DATASET | B | T68, T69 | **PASS** (pilot protocol, QA and replay evaluation), HCMC field collection and validation **BLOCKED_EXTERNAL** | [T70.md](task-reports/T70.md) |
 | **T71** | DISPATCH ETA & CLEARANCE PREDICTION V2 | C | T63, T64, T69 | PENDING | — |
 | **T72** | DISPATCH LOCKING & ROLLING SCHEDULER | C | T64, T71 | PENDING | — |
 | **T73** | DOWNSTREAM DRAIN & STORAGE MODEL | C | T64, T69, T71 | PENDING | — |

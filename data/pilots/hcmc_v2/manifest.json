@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "reviewed_on": "2026-12-11",
+  "sessions": [
+    {
+      "session_id": "t65-two-lane-original",
+      "camera_id": "clearway-road-replay",
+      "mode": "DEMO_FIXTURE",
+      "kind": "VIDEO",
+      "split": "test",
+      "captured_start": null,
+      "local_day": null,
+      "duration_s": 2.0,
+      "roi_version": 1,
+      "roi_sha256": "ab47bad32c6f95b957d82dad62c52a3ba3b3452947ec35fedd637070b318ff12",
+      "parent_sha256": "39746c9ae998a3903846a49c4addb2ef0b6964a29e9b9b9c345a68771af38e04",
+      "license": "MIT",
+      "privacy": "SYNTHETIC_NO_PERSONAL_DATA",
+      "samples": [
+        {"frame": 6, "time_s": 1.0, "rgb_sha256": "a9bdc84f5d770c40d22ae7df243f301ef6c131576c81517dfd78c7a326776ad2", "count": 1, "occupied_px": 32, "road_px": 888, "congestion": "FREE", "queue_m": null, "clearance": null},
+        {"frame": 8, "time_s": 1.3333333333333333, "rgb_sha256": "fae7e23a93606f952526c0616105f93b917799200783665d6efc48dce90a63e7", "count": 1, "occupied_px": 32, "road_px": 888, "congestion": "FREE", "queue_m": null, "clearance": null},
+        {"frame": 10, "time_s": 1.6666666666666667, "rgb_sha256": "90c874b66d9dcdaca26d3ef35298b1a56199f7447c2ce23754cf5cc5a82310db", "count": 1, "occupied_px": 32, "road_px": 888, "congestion": "FREE", "queue_m": null, "clearance": null}
+      ]
+    }
+  ]
+}
