@@ -12,7 +12,7 @@
 | **T65** | HCMC CAMERA SOURCE AUDIT & RIGHTS | B | T61 | **PASS** (audit + replay), live **BLOCKED_EXTERNAL** | [T65.md](task-reports/T65.md) |
 | **T66** | CAMERA ADAPTERS & INGESTION | B | T65 | **PASS** (replay + mock HTTP), HCMC live **BLOCKED_EXTERNAL** | [T66.md](task-reports/T66.md) |
 | **T67** | CAMERA GEO-CALIBRATION & ROI | B | T64, T66 | **PASS** (offline ROI and calibration tests), field coverage **UNKNOWN** | [T67.md](task-reports/T67.md) |
-| **T68** | YOLO SNAPSHOT & VIDEO PERCEPTION | B | T66, T67 | PENDING | — |
+| **T68** | YOLO SNAPSHOT & VIDEO PERCEPTION | B | T66, T67 | **PASS** (pretrained model, replay and controlled tracking tests), HCMC live **BLOCKED_EXTERNAL** | [T68.md](task-reports/T68.md) |
 | **T69** | DENSITY & CONGESTION ESTIMATION | B | T68 | PENDING | — |
 | **T70** | HCMC REAL-DATA VALIDATION & DATASET | B | T68, T69 | PENDING | — |
 | **T71** | DISPATCH ETA & CLEARANCE PREDICTION V2 | C | T63, T64, T69 | PENDING | — |

@@ -217,13 +217,25 @@ class YOLOInferenceEngine:
         ground_truth_label: str | Path | None = None,
         frame_id: int | str = 1,
         timestamp_sec: float = 0.0,
+        class_names: tuple[str, ...] | None = None,
     ) -> DetectionResult:
         """Execute detection inference on a frame."""
         start_t = time.perf_counter()
 
         # Mode 1: Real model loaded
         if self.is_real_model_loaded and self._model is not None and image is not None:
-            results = self._model(image, conf=self.conf_threshold, iou=self.iou_threshold)
+            classes = None
+            if class_names is not None:
+                ids = {name: i for i, name in self._model.names.items()}
+                classes = [ids[name] for name in class_names]
+            results = self._model(
+                image,
+                classes=classes,
+                conf=self.conf_threshold,
+                iou=self.iou_threshold,
+                device=self.device,
+                verbose=False,
+            )
             elapsed_ms = (time.perf_counter() - start_t) * 1000.0
             return self._parse_ultralytics_results(
                 results, frame_id, timestamp_sec, elapsed_ms, "YOLO_INFERENCE"
@@ -414,7 +426,8 @@ class YOLOInferenceEngine:
                 xyxyn = boxes.xyxyn[i].cpu().numpy()
                 conf = float(boxes.conf[i].cpu().numpy())
                 cls_id = int(boxes.cls[i].cpu().numpy())
-                cls_name = CLASS_NAMES[cls_id] if 0 <= cls_id < len(CLASS_NAMES) else "unknown"
+                names = results[0].names
+                cls_name = names[cls_id] if 0 <= cls_id < len(names) else "unknown"
                 detections.append(
                     Detection(
                         bbox=(float(xyxyn[0]), float(xyxyn[1]), float(xyxyn[2]), float(xyxyn[3])),

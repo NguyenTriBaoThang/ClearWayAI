@@ -58,6 +58,14 @@ class Frame:
     captured_at: datetime | None = None
     etag: str | None = None
     replay_frame: int | None = None
+    conditions: tuple[str, ...] = ()
+    media_time_s: float | None = None
+
+
+def scene_conditions(header: str) -> tuple[str, ...]:
+    return tuple(
+        sorted({s.strip().upper() for s in header.split(",")} & {"RAIN", "DARK", "OCCLUDED"})
+    )
 
 
 class Provider(Protocol):
@@ -190,6 +198,7 @@ class AuthorizedSnapshotProvider(RemoteProvider):
         return Frame(
             decode_image(b"".join(chunks), fmt),
             capture_time(response.headers.get("x-capture-timestamp")),
+            conditions=scene_conditions(response.headers.get("x-scene-conditions", "")),
         )
 
 
@@ -209,6 +218,7 @@ class AuthorizedVideoProvider(RemoteProvider):
         body = 0
         part_length = None
         captured = None
+        conditions: tuple[str, ...] = ()
         for chunk in chunks:
             previous = len(buffer)
             buffer.extend(chunk)
@@ -228,6 +238,8 @@ class AuthorizedVideoProvider(RemoteProvider):
                     key, _, value = line.partition(b":")
                     if key.lower() == b"x-capture-timestamp":
                         captured = capture_time(value.strip().decode("ascii", errors="replace"))
+                    elif key.lower() == b"x-scene-conditions":
+                        conditions = scene_conditions(value.decode("ascii", errors="replace"))
                     elif key.lower() == b"content-length":
                         value = value.strip()
                         if (
@@ -241,12 +253,16 @@ class AuthorizedVideoProvider(RemoteProvider):
             if part_length is not None:
                 if len(buffer) >= body + part_length:
                     return Frame(
-                        decode_image(bytes(buffer[body : body + part_length]), "JPEG"), captured
+                        decode_image(bytes(buffer[body : body + part_length]), "JPEG"),
+                        captured,
+                        conditions=conditions,
                     )
                 continue
             end = buffer.find(b"\r\n" + marker, max(body, previous - len(marker) - 2))
             if end >= 0:
-                return Frame(decode_image(bytes(buffer[body:end]), "JPEG"), captured)
+                return Frame(
+                    decode_image(bytes(buffer[body:end]), "JPEG"), captured, conditions=conditions
+                )
         raise SourceError("INVALID_VIDEO")
 
 
@@ -276,11 +292,12 @@ class LocalReplayProvider:
             or len(frames) % stride
         ):
             raise SourceError("INVALID_REPLAY")
-        index = int((time.monotonic() - self.started) * 6) % (len(frames) // stride)
+        sequence = int((time.monotonic() - self.started) * 6)
+        index = sequence % (len(frames) // stride)
         start = index * stride
         if frames[start : start + 6] != b"FRAME\n":
             raise SourceError("INVALID_REPLAY")
         image = Image.frombytes("L", (64, 32), frames[start + 6 : start + 6 + 64 * 32]).convert(
             "RGB"
         )
-        return Frame(image, replay_frame=index)
+        return Frame(image, replay_frame=index, media_time_s=sequence / 6)

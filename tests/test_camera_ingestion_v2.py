@@ -172,7 +172,7 @@ def test_video_extracts_part_and_uses_only_frame_timestamp():
     body = (
         b"--cam\r\nContent-Type: image/jpeg\r\nX-Capture-Timestamp: "
         + timestamp.encode()
-        + b"\r\n\r\n"
+        + b"\r\nX-Scene-Conditions: rain, other\r\n\r\n"
         + picture("JPEG")
         + b"\r\n--cam--\r\n"
     )
@@ -183,6 +183,14 @@ def test_video_extracts_part_and_uses_only_frame_timestamp():
     meta, preview = camera.observe()
     assert meta["source_type"] == "VIDEO" and meta["status"] == "OK"
     assert meta["captured_at"].isoformat() == timestamp and preview
+    assert "RAIN" in meta["traffic_observation"]["quality_flags"]
+
+
+def test_snapshot_reads_reviewed_scene_conditions():
+    camera = stream(lambda _: reply(**{"X-Scene-Conditions": "occluded, other"}))
+    sample = camera.observe()[0]["traffic_observation"]
+    assert "OCCLUDED" in sample["quality_flags"] and "OTHER" not in sample["quality_flags"]
+    assert sample["counts"] is None
 
 
 def test_snapshot_preview_strips_embedded_metadata():

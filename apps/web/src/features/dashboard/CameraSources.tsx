@@ -7,6 +7,13 @@ type Camera = {
   roi_version: number; coverage_status: string;
 };
 type Point = [number, number];
+type Traffic = {
+  quality: 'USABLE' | 'UNKNOWN'; quality_flags: string[]; model_id: string; temporal_status: string;
+  counts: Record<string, number> | null; occupancy_proxy: number | null; mean_confidence: number | null;
+  speed_kmh: number | null; queue_length_m: number | null;
+  boxes: { label: string; bbox: [number, number, number, number]; confidence: number }[] | null;
+  trajectories: { track_id: number; points: [number, number, number][] }[] | null;
+};
 type Coverage = {
   roi_version: number; status: string; reason: string; edge_id: string | null; direction: string | null;
   image_size: Point | null; metric_model: { check_rmse_m: number } | null;
@@ -16,11 +23,14 @@ type Observation = {
   source_id: string; source_type: string; status: string; captured_at: string | null;
   ingested_at: string | null; freshness: string; preview_png?: string | null;
   coverage?: Coverage;
+  traffic_observation?: Traffic;
 };
 const endpoint = API_BASE_URL + '/api/v2/cameras';
 
 function FramePreview({ frame }: { frame: Observation }) {
   const [overlay, setOverlay] = useState(true);
+  const [vehicles, setVehicles] = useState(true);
+  const traffic = frame.traffic_observation;
   const geometry = frame.coverage?.geometry;
   const size = frame.coverage?.image_size;
   const coords = (points: Point[]) => points.map(([x,y]) => `${x + 0.5},${y + 0.5}`).join(' ');
@@ -35,8 +45,23 @@ function FramePreview({ frame }: { frame: Observation }) {
         {geometry.static_masks.map((mask, i) => <polygon key={i} points={coords(mask)} fill="#ea9cff" stroke="#ea9cff" />)}
         <polyline points={coords(geometry.stop_line)} fill="none" stroke="#ffd166" />
       </svg>}
+      {vehicles && traffic?.boxes && size && <svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none"
+        role="img" aria-label="Vehicle detections">
+        {traffic.boxes.map(({ bbox: [l,t,r,b], label, confidence }, i) =>
+          <g key={i}>
+            <rect x={l*size[0]} y={t*size[1]} width={(r-l)*size[0]} height={(b-t)*size[1]}
+              fill="none" stroke="#ffbd5a" strokeWidth={size[0]/200} />
+            <text x={l*size[0]} y={Math.max(t*size[1],size[0]/35)} fontSize={size[0]/35}
+              fill="white" stroke="black" strokeWidth={size[0]/250} paintOrder="stroke">
+              {label} {(100*confidence).toFixed(0)}%
+            </text>
+          </g>)}
+        {traffic.trajectories?.map(path => <polyline key={path.track_id} fill="none" stroke="white"
+          strokeWidth={size[0]/300} points={path.points.map(([,x,y]) => `${x*size[0]},${y*size[1]}`).join(' ')} />)}
+      </svg>}
     </div>
     {geometry && <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)} /> Show ROI overlay</label>}
+    {traffic?.boxes && <label><input type="checkbox" checked={vehicles} onChange={e => setVehicles(e.target.checked)} /> Show vehicle detections</label>}
     {geometry && overlay && <small className="camera-roi-legend">
       <span>Road surface</span><span>Downstream</span><span>Static mask</span><span>Stop line</span>
     </small>}
@@ -96,8 +121,20 @@ function SourceInspector() {
         {result.coverage.edge_id ? ` · ${result.coverage.edge_id} (${result.coverage.direction})` : ` · ${result.coverage.reason}`}
         {result.coverage.metric_model && ` · Check RMSE ${result.coverage.metric_model.check_rmse_m.toFixed(3)} m`}</p>}
       {result.preview_png && <FramePreview frame={result} />}
+      {result.traffic_observation && <TrafficReadout traffic={result.traffic_observation} />}
     </div>}
   </div>;
+}
+
+function TrafficReadout({ traffic }: { traffic: Traffic }) {
+  const percent = (value: number | null) => value === null ? 'UNKNOWN' : `${(value*100).toFixed(1)}%`;
+  return <section aria-label="Vehicle perception">
+    <strong>{traffic.model_id} · {traffic.quality}</strong>
+    {traffic.quality_flags.length > 0 && <p>{traffic.quality_flags.join(' · ')}</p>}
+    <p>{traffic.counts ? Object.entries(traffic.counts).map(([name,count]) => `${name} ${count}`).join(' · ') : 'Vehicle counts UNKNOWN'}</p>
+    <p>Road occupancy proxy {percent(traffic.occupancy_proxy)} · Mean detection confidence {percent(traffic.mean_confidence)}</p>
+    <p>{traffic.temporal_status} · Speed {traffic.speed_kmh == null ? 'UNKNOWN' : `${traffic.speed_kmh.toFixed(1)} km/h`} · Queue {traffic.queue_length_m == null ? 'UNKNOWN' : `${traffic.queue_length_m.toFixed(1)} m`}</p>
+  </section>;
 }
 
 export function CameraSources() {

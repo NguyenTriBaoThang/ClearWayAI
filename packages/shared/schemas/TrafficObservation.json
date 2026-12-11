@@ -1,0 +1,348 @@
+{
+  "$defs": {
+    "VehicleBox": {
+      "properties": {
+        "label": {
+          "enum": [
+            "motorcycle",
+            "car",
+            "bus",
+            "truck"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "bbox": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bbox",
+          "type": "array"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "bbox",
+        "confidence"
+      ],
+      "title": "VehicleBox",
+      "type": "object"
+    },
+    "VehiclePath": {
+      "properties": {
+        "track_id": {
+          "title": "Track Id",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "speed_kmh": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed Kmh"
+        }
+      },
+      "required": [
+        "track_id",
+        "label",
+        "points"
+      ],
+      "title": "VehiclePath",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "source_type": {
+      "title": "Source Type",
+      "type": "string"
+    },
+    "mode": {
+      "title": "Mode",
+      "type": "string"
+    },
+    "captured_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Captured At"
+    },
+    "ingested_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ingested At"
+    },
+    "media_time_s": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Media Time S"
+    },
+    "roi_version": {
+      "title": "Roi Version",
+      "type": "integer"
+    },
+    "edge_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Edge Id"
+    },
+    "calibration_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Calibration Version"
+    },
+    "model_id": {
+      "default": "yolo11s-coco",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "quality": {
+      "default": "UNKNOWN",
+      "enum": [
+        "USABLE",
+        "UNKNOWN"
+      ],
+      "title": "Quality",
+      "type": "string"
+    },
+    "quality_flags": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    },
+    "temporal_status": {
+      "default": "UNAVAILABLE",
+      "enum": [
+        "UNAVAILABLE",
+        "SINGLE_IMAGE",
+        "MISSING_TIMESTAMP",
+        "CADENCE_UNVERIFIED",
+        "TRACKING"
+      ],
+      "title": "Temporal Status",
+      "type": "string"
+    },
+    "counts": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Counts"
+    },
+    "occupancy_proxy": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Occupancy Proxy"
+    },
+    "mean_confidence": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mean Confidence"
+    },
+    "boxes": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/VehicleBox"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Boxes"
+    },
+    "trajectories": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/VehiclePath"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trajectories"
+    },
+    "speed_kmh": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Speed Kmh"
+    },
+    "queue_length_m": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Queue Length M"
+    },
+    "flow_vph": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Flow Vph"
+    },
+    "wait_s": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wait S"
+    },
+    "metric_availability": {
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "readOnly": true,
+      "title": "Metric Availability",
+      "type": "object"
+    }
+  },
+  "required": [
+    "source_id",
+    "source_type",
+    "mode",
+    "captured_at",
+    "ingested_at",
+    "roi_version",
+    "metric_availability"
+  ],
+  "title": "TrafficObservation",
+  "type": "object"
+}

@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from PIL import Image, ImageFilter
 
 from ai.calibration.camera_roi import ROIProfile, coverage, load_profile
+from ai.detection.camera_perception import CameraPerception, TrafficObservation, visibility_flags
 from apps.api.src.camera_providers import Frame, Provider, SourceError
 
 
@@ -66,6 +67,20 @@ class CameraStream:
         self.timer: threading.Timer | None = None
         self.frame_profile: ROIProfile | None = None
         self.invalidated_version = 0
+        self.perception = CameraPerception()
+        self.traffic: TrafficObservation | None = None
+
+    def _observation(self, meta: dict) -> TrafficObservation:
+        return TrafficObservation(
+            source_id=self.info.id,
+            source_type=self.info.source_type,
+            mode=meta["mode"],
+            captured_at=self.capture,
+            ingested_at=self.ingested,
+            roi_version=meta["coverage"]["roi_version"],
+            edge_id=meta["coverage"]["edge_id"],
+            calibration_version=meta["coverage"]["calibration_version"],
+        )
 
     def _coverage(self, status: str) -> dict:
         profile = load_profile(self.info.id)
@@ -126,6 +141,23 @@ class CameraStream:
                 finally:
                     self.slots.release()
             meta = self._metadata()
+            traffic = self.traffic
+            if traffic is None or meta["coverage"]["status"] == "UNKNOWN":
+                gated = self._observation(meta)
+                reason = (
+                    meta["status"]
+                    if meta["status"] not in {"OK", "DUPLICATE"}
+                    else meta["coverage"]["reason"]
+                )
+                gated.quality_flags = sorted({reason, *(traffic.quality_flags if traffic else [])})
+                traffic = gated
+                self.perception.reset()
+            meta["traffic_observation"] = traffic.model_dump()
+            if not include_preview or not self.info.allow_preview:
+                meta["traffic_observation"]["boxes"] = None
+            if not self.info.allow_preview:
+                meta["traffic_observation"]["trajectories"] = None
+                meta["traffic_observation"]["metric_availability"]["trajectories"] = False
             if fresh_preview is not None:
                 meta["preview_available"] = True
                 return meta, fresh_preview
@@ -151,16 +183,25 @@ class CameraStream:
                     time.sleep(delay)
                     continue
                 self.state = exc.reason if exc.reason != "NOT_MODIFIED" else "INVALID_RESPONSE"
+                self.traffic = None
+                self.perception.reset()
                 self.preview = self.etag = None
                 if self.state == "FORBIDDEN":
                     self.next_read = float("inf")
                 return None
             self.checked = self.ingested = datetime.now(timezone.utc)
+            self.next_read = time.monotonic() + max(self.interval, self.ttl)
             digest = hashlib.sha256(frame.image.tobytes() + str(frame.image.size).encode()).digest()
             self.state = "DUPLICATE" if self.digest == digest else "OK"
             if self.state == "OK":
                 self.changed_at = time.monotonic()
             self.digest, self.capture, self.etag = digest, frame.captured_at, frame.etag
+            if (
+                frame.replay_frame is not None
+                and self.index is not None
+                and frame.replay_frame <= self.index
+            ):
+                self.perception.reset()
             self.index = frame.replay_frame
             profile = load_profile(self.info.id)
             mode = "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY"
@@ -170,7 +211,17 @@ class CameraStream:
                     self.frame_profile = profile
                 else:
                     self.invalidated_version = max(self.invalidated_version, profile.roi_version)
-            self.next_read = time.monotonic() + max(self.interval, self.ttl)
+            meta = self._metadata()
+            sample = self._observation(meta)
+            sample.media_time_s = frame.media_time_s
+            if profile and meta["coverage"]["status"] != "UNKNOWN":
+                self.traffic = self.perception.process(
+                    sample, frame.image, profile, frame.conditions
+                )
+            else:
+                self.perception.reset()
+                sample.quality_flags = visibility_flags(frame.image, frame.conditions)
+                self.traffic = sample
             if self.info.allow_preview:
                 self.preview = safe_preview(frame, self.info.source_type == "REPLAY")
                 if self.timer:
