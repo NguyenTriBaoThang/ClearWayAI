@@ -1,5 +1,21 @@
 # ClearWayAI Intelligence & Machine Learning Subsystem (`ai`)
 
+## Camera density and congestion (T69)
+
+In **Dashboard → Camera sources & frame preview**, select a camera to see the reason for its congestion state. The observation API returns the same result in `congestion`, alongside the camera ID, timestamps, mode, directed edge and ROI version. Replay uses its media clock. A field estimate requires a fresh capture timestamp. The legacy V1 approach estimator continues to serve its existing callers.
+
+| Field | Interpretation |
+|---|---|
+| `count`, `occupancy_proxy` | Detected vehicles in the ROI and the fraction of usable road pixels covered by the union of their boxes. |
+| `density_veh_per_100m2` | Count per 100 m² of visible road. The checked homography projects the same mask used for occupancy, including all static exclusions. |
+| `speed_kmh`, `queue_length_m` | T68 measurements from calibrated tracks with sufficient visibility and history. |
+| `flow_vph` | Distinct tracked vehicles crossing the finite stop line in either direction in the last ten seconds, scaled to vehicles/hour. A full, continuously tracked window is required. One crossing in ten seconds is 360 vehicles/hour. |
+| `confidence`, `freshness` | Mean vehicle detection confidence and the sample's time basis. The confidence is a detection score. |
+
+For each reviewed camera/ROI, the optional `congestion` block specifies the detector, three increasing occupancy thresholds, hysteresis margin, minimum confidence and review reference. Choose thresholds from local load scenarios and record their basis. The replay's thresholds use the size of a painted vehicle on the upper lane. Smoothing uses a two-second half-life. After initialization, a band change requires crossing the threshold plus or minus its margin. History resets on quality failure, changed ROI, reversed time or gaps over ten seconds. Missing thresholds, an unverified empty detection or low confidence give `UNKNOWN`. Missing physical measurements serialize as null. [Replay profile](../data/calibration/v2/clearway-road-replay.json)
+
+Run `python -m ai.state.evaluate_camera_congestion` in the model-enabled environment to score the frozen, visually labeled replay frames. The output includes count MAE, state coverage, count coverage, macro F1 across supported reference states, the confusion matrix including abstentions and the motorcycle/night/rain slices. [Evaluation and limits](../docs/v2/task-reports/T69.md)
+
 ## Camera vehicle observations (T68)
 
 The camera API uses the COCO-pretrained YOLO11s checkpoint. In the Python environment that runs the API, install `python -m pip install "ultralytics>=8.3,<9"`. Download the file identified by `camera_detectors.yolo11s-coco.source` to `models/yolo11s.pt`. The worker checks the byte length and SHA-256 before loading it. Missing weights, a mismatched digest or an unavailable runtime produce an unknown observation. [Weights manifest](../models/weights_manifest.json)
@@ -8,7 +24,7 @@ Open **Dashboard → Camera sources & frame preview** and choose the offline rep
 
 Counts include motorcycles, cars, buses and trucks whose bottom-center point falls within the reviewed road and outside static masks. Occupancy is the fraction of usable road pixels covered by the union of vehicle boxes. Overlap counts once. A usable image with no detections returns four zero counts, zero occupancy and null mean confidence. A stale, invalid or unusable frame has null traffic metrics. Dark, flat and saturated images trigger visibility checks. Authorized sources may also report `RAIN`, `DARK` or `OCCLUDED` in the comma-separated `X-Scene-Conditions` header on a snapshot or MJPEG part. Rain and partial occlusion rely on those source flags.
 
-Snapshots provide image measurements only. For video, ByteTrack uses capture timestamps. For replay it uses positions on the six-FPS media clock. A gap over 0.2 seconds, a repeated or reversed timestamp, or a replay wrap starts a new sequence. Speed and queue length require a checked metric calibration and measured track history spanning at least 0.3 seconds for every detected vehicle. The queue estimate is the farthest upstream distance to the stop line among tracked vehicles moving at most 3 km/h. Flow and wait time remain null. Inspect `temporal_status`, `quality_flags` and `metric_availability` before consuming measurements. [T68 evidence](../docs/v2/task-reports/T68.md)
+Snapshots provide image measurements only. For video, ByteTrack uses capture timestamps. For replay it uses positions on the six-FPS media clock. A gap over 0.2 seconds, a repeated or reversed timestamp, or a replay wrap starts a new sequence. Speed and queue length require a checked metric calibration and measured track history spanning at least 0.3 seconds for every detected vehicle. The queue estimate is the farthest upstream distance to the stop line among tracked vehicles moving at most 3 km/h. The API adds stop-line flow when T69 has a complete window. Wait time remains null. Inspect `temporal_status`, `quality_flags` and `metric_availability` before consuming measurements. [T68 evidence](../docs/v2/task-reports/T68.md)
 
 ## Reviewing a camera ROI (T67)
 

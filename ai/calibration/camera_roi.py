@@ -81,6 +81,24 @@ class Survey(BaseModel):
     max_error_m: float = Field(gt=0, allow_inf_nan=False)
 
 
+class CongestionThresholds(BaseModel):
+    """Load bands reviewed for this camera geometry and detector."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    model_id: str
+    reference: str = Field(min_length=1)
+    occupancy_bands: tuple[float, float, float]
+    hysteresis: float = Field(gt=0)
+    min_confidence: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def ordered_bands(self):
+        edges = (0, *self.occupancy_bands, 1)
+        if any(b - a <= 2 * self.hysteresis for a, b in zip(edges, edges[1:], strict=False)):
+            raise ValueError("Load bands must be ordered and wider than the hysteresis margins")
+        return self
+
+
 @lru_cache(maxsize=1)
 def directed_edges() -> tuple[set[str], set[str]]:
     graph = HCMCRoadGraph()
@@ -102,6 +120,7 @@ class ROIProfile(BaseModel):
     anchors: list[Anchor] = Field(min_length=2, max_length=12)
     survey: Survey | None = None
     metric_model: dict | None = None
+    congestion: CongestionThresholds | None = None
 
     @model_validator(mode="after")
     def validate_review(self):

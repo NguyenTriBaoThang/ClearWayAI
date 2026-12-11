@@ -127,10 +127,9 @@ def visibility_flags(image: Image.Image, conditions: tuple[str, ...]) -> list[st
     return sorted(flags)
 
 
-def road_detections(image: Image.Image, profile: ROIProfile, detections: list[Detection]):
-    w, h = image.size
+def road_mask(profile: ROIProfile) -> np.ndarray:
     g = profile.geometry
-    mask = Image.new("1", (w, h))
+    mask = Image.new("1", profile.image_size)
     road = ImageDraw.Draw(mask)
     road.polygon(g.road_surface, fill=1)
     for polygon in g.static_masks:
@@ -138,6 +137,12 @@ def road_detections(image: Image.Image, profile: ROIProfile, detections: list[De
     usable = np.asarray(mask)
     if not usable.any():
         raise ValueError("EMPTY_ROI")
+    return usable
+
+
+def road_detections(image: Image.Image, profile: ROIProfile, detections: list[Detection]):
+    w, h = image.size
+    usable = road_mask(profile)
     occupied = np.zeros_like(usable)
     selected = []
     for det in detections:

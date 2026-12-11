@@ -6,13 +6,14 @@ import hashlib
 import io
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 
 from PIL import Image, ImageFilter
 
 from ai.calibration.camera_roi import ROIProfile, coverage, load_profile
 from ai.detection.camera_perception import CameraPerception, TrafficObservation, visibility_flags
+from ai.state.camera_congestion import CameraCongestion
 from apps.api.src.camera_providers import Frame, Provider, SourceError
 
 
@@ -68,6 +69,7 @@ class CameraStream:
         self.frame_profile: ROIProfile | None = None
         self.invalidated_version = 0
         self.perception = CameraPerception()
+        self.congestion = CameraCongestion()
         self.traffic: TrafficObservation | None = None
 
     def _observation(self, meta: dict) -> TrafficObservation:
@@ -152,7 +154,13 @@ class CameraStream:
                 gated.quality_flags = sorted({reason, *(traffic.quality_flags if traffic else [])})
                 traffic = gated
                 self.perception.reset()
+            estimate = self.congestion.estimate(traffic, self.frame_profile, meta["freshness"])
+            meta["congestion"] = asdict(estimate)
             meta["traffic_observation"] = traffic.model_dump()
+            meta["traffic_observation"]["flow_vph"] = estimate.flow_vph
+            meta["traffic_observation"]["metric_availability"]["flow_vph"] = (
+                estimate.flow_vph is not None
+            )
             if not include_preview or not self.info.allow_preview:
                 meta["traffic_observation"]["boxes"] = None
             if not self.info.allow_preview:
@@ -202,6 +210,7 @@ class CameraStream:
                 and frame.replay_frame <= self.index
             ):
                 self.perception.reset()
+                self.congestion.reset()
             self.index = frame.replay_frame
             profile = load_profile(self.info.id)
             mode = "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY"

@@ -1,0 +1,13 @@
+{
+  "source_id": "clearway-road-replay",
+  "mode": "DEMO_FIXTURE",
+  "roi_version": 1,
+  "review_date": "2026-12-11",
+  "clip_sha256": "39746c9ae998a3903846a49c4addb2ef0b6964a29e9b9b9c345a68771af38e04",
+  "review_method": "Visual frame review. Count the upper lane only. One isolated moving rectangle and clear road ahead is FREE. The lower lane is outside the ROI. Vehicle subclass and weather are indeterminate. Frame indices and the six-FPS media clock locate each label.",
+  "samples": [
+    {"frame": 6, "count": 1, "state": "FREE", "slices": []},
+    {"frame": 8, "count": 1, "state": "FREE", "slices": []},
+    {"frame": 10, "count": 1, "state": "FREE", "slices": []}
+  ]
+}

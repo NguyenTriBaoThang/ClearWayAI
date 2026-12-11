@@ -24,6 +24,11 @@ type Observation = {
   ingested_at: string | null; freshness: string; preview_png?: string | null;
   coverage?: Coverage;
   traffic_observation?: Traffic;
+  congestion?: {
+    state: string; reason: string; freshness: string; threshold_reference: string | null;
+    count: number | null; density_veh_per_100m2: number | null; visible_area_m2: number | null;
+    smoothed_occupancy: number | null; confidence: number | null; flow_vph: number | null;
+  };
 };
 const endpoint = API_BASE_URL + '/api/v2/cameras';
 
@@ -109,6 +114,7 @@ function SourceInspector() {
       {cameras.map(c => <option key={c.id} value={c.id}>{c.name} · {c.source_type}</option>)}
     </select></label>
     {selected && <small>{selected.attribution} · {selected.rights_status}</small>}
+    {selected?.rights_status === 'BLOCKED_EXTERNAL' && <p>Congestion UNKNOWN · Camera access unavailable</p>}
     {selected && result?.source_id !== id && <small>ROI v{selected.roi_version ?? 0} · {selected.coverage_status ?? 'UNKNOWN'}</small>}
     {selected?.fallback_id && <button onClick={() => select(selected.fallback_id!)}>Open offline replay</button>}
     {selected && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
@@ -122,8 +128,28 @@ function SourceInspector() {
         {result.coverage.metric_model && ` · Check RMSE ${result.coverage.metric_model.check_rmse_m.toFixed(3)} m`}</p>}
       {result.preview_png && <FramePreview frame={result} />}
       {result.traffic_observation && <TrafficReadout traffic={result.traffic_observation} />}
+      {result.congestion && <CongestionReadout estimate={result.congestion} />}
     </div>}
   </div>;
+}
+
+const reasons: Record<string, string> = {
+  INSUFFICIENT_DETECTION_CONFIDENCE: 'Detection confidence is insufficient to assign a load band.',
+  REVIEWED_OCCUPANCY_BANDS: 'Load band from smoothed road occupancy in the reviewed ROI.',
+  NO_REVIEWED_LOAD_BANDS: 'This ROI and model have no reviewed occupancy thresholds.',
+  FRESHNESS_UNKNOWN: 'The capture time is unavailable.',
+};
+
+function CongestionReadout({ estimate: e }: { estimate: NonNullable<Observation['congestion']> }) {
+  return <section aria-label="Camera congestion">
+    <strong>Congestion {e.state}</strong>
+    <p>{reasons[e.reason] ?? e.reason} · {e.freshness}</p>
+    <p>Density {e.density_veh_per_100m2 == null ? 'UNKNOWN' : `${e.density_veh_per_100m2.toFixed(2)} vehicles/100 m²`}
+      {e.visible_area_m2 == null ? ' · Surveyed road area unavailable' : ` · Visible area ${e.visible_area_m2.toFixed(1)} m²`}</p>
+    <p>Smoothed occupancy {e.smoothed_occupancy == null ? 'UNKNOWN' : `${(100*e.smoothed_occupancy).toFixed(1)}%`}
+      {' · '}Stop-line flow {e.flow_vph == null ? 'UNKNOWN' : `${e.flow_vph.toFixed(0)} vehicles/h`}</p>
+    {e.threshold_reference && <small>{e.threshold_reference}</small>}
+  </section>;
 }
 
 function TrafficReadout({ traffic }: { traffic: Traffic }) {

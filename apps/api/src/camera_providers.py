@@ -284,6 +284,11 @@ class LocalReplayProvider:
             or hashlib.sha256(data).hexdigest() != self.source.sha256
         ):
             raise SourceError("INVALID_REPLAY")
+        return self.decode(data, int((time.monotonic() - self.started) * 6))
+
+    @staticmethod
+    def decode(data: bytes, sequence: int) -> Frame:
+        """Decode a media-clock sample from the verified six-FPS replay."""
         header, _, frames = data.partition(b"\n")
         stride = 6 + 64 * 32 * 3 // 2
         if (
@@ -292,7 +297,6 @@ class LocalReplayProvider:
             or len(frames) % stride
         ):
             raise SourceError("INVALID_REPLAY")
-        sequence = int((time.monotonic() - self.started) * 6)
         index = sequence % (len(frames) // stride)
         start = index * stride
         if frames[start : start + 6] != b"FRAME\n":

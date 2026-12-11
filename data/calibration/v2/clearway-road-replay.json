@@ -230,5 +230,12 @@
     }
   ],
   "survey": null,
-  "metric_model": null
+  "metric_model": null,
+  "congestion": {
+    "model_id": "yolo11s-coco",
+    "reference": "Synthetic upper lane, 888 usable pixels. Load scenarios at 3, 7 and 12 disjoint 32-pixel footprints. Demo thresholds only.",
+    "occupancy_bands": [0.108, 0.252, 0.432],
+    "hysteresis": 0.015,
+    "min_confidence": 0.5
+  }
 }
