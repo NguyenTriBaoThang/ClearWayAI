@@ -1,0 +1,98 @@
+{
+  "plan_id": "NODE_A_EB_THROUGH_90S",
+  "source": "SUMO",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "target_coverage": 0.9,
+  "labels_sha256": "45368fa03d112e95c1706a7d73a116cefb38834cb2b89b16f4c71301873ba75d",
+  "model_sha256": {
+    "gradient_boosting": "cff16acd2a6cbc629e820707cf9e725a41aaa836093ba399be87ad4de981ed67",
+    "clearance_gru": "9d1aa9f901be233051d77e3f13775da855e9c278c55ec5e0a5f2610fc1f7f473",
+    "sequence_pipeline": "4f5215e03961c05acd143673c1edb78ada4863486d17360808e0dbb22b4321c5"
+  },
+  "feature_schema": [
+    "queue_length_m",
+    "queued_vehicle_count",
+    "motorcycle_ratio",
+    "heavy_vehicle_count",
+    "approach_occupancy",
+    "downstream_occupancy",
+    "hour_of_day",
+    "scenario_id",
+    "node_id",
+    "approach_id",
+    "weather"
+  ],
+  "models": {
+    "gradient_boosting": {
+      "residual_s": 4.39,
+      "n_calibration": 24,
+      "n_test": 16,
+      "test_mae_s": 3.455625,
+      "test_upper_coverage": 0.9375
+    },
+    "clearance_gru": {
+      "residual_s": 5.37,
+      "n_calibration": 24,
+      "n_test": 16,
+      "test_mae_s": 11.7425,
+      "test_upper_coverage": 0.9375
+    },
+    "queue_allowance": {
+      "residual_s": 0.8399999999999999,
+      "n_calibration": 24,
+      "n_test": 16,
+      "test_mae_s": 0.9642500000000002,
+      "test_upper_coverage": 1.0
+    }
+  },
+  "eta_probe": {
+    "n_test": 16,
+    "n_calibration": 24,
+    "startup_margin_s": 3.4028194361127766,
+    "mae_s": 3.3487636015069993,
+    "raw_interval_coverage": 0.0,
+    "interval_coverage": 0.875
+  },
+  "domain": {
+    "queue_length_m": [
+      3.2,
+      27.61
+    ],
+    "queued_vehicle_count": [
+      2,
+      13
+    ],
+    "motorcycle_ratio": [
+      0.0,
+      1.0
+    ],
+    "heavy_vehicle_count": [
+      0,
+      0
+    ],
+    "approach_occupancy": [
+      0.007739665787159192,
+      0.08478452066842569
+    ],
+    "downstream_occupancy": [
+      0.0,
+      0.0
+    ],
+    "hour_of_day": [
+      8,
+      8
+    ],
+    "scenario_id": [
+      "normal"
+    ],
+    "node_id": [
+      "node_a"
+    ],
+    "approach_id": [
+      "EB"
+    ],
+    "weather": [
+      "clear"
+    ]
+  }
+}

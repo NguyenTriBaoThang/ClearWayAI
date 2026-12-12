@@ -184,6 +184,27 @@ fixture mode, graph version and attribution.
 
 ---
 
+### Dispatch ETA and clearance forecast (T71)
+
+`POST /api/v2/dispatch/missions/{mission_id}/forecast` returns advisory timing for each directed edge and its downstream junction on the active leg. Send the current `route_version`, the signal transition duration and an operator-selected buffer in seconds. A conflicting version, an edge outside the route, an expired reservation or an inactive mission returns HTTP 409.
+
+Each upcoming edge reports seconds from the response's Unix `as_of` time to edge entry and junction arrival, with lower and upper arrival estimates. A GPS fix expires after 15 s. Edge travel times expire after 30 s and traffic observations after 10 s. Camera IDs refer to the T69 catalog. Camera photos and replay clocks cannot establish a current phase-specific clearance bound. An observed stationary stream without a fresh travel-time estimate leaves arrival at that junction and later arrivals unknown.
+
+For a local example, start the API on port 8000 and run this PowerShell block. It uses the public coordinates in the offline graph and supplies a simulated queue measurement.
+
+```powershell
+$base = 'http://localhost:8000/api/v2/dispatch/missions'
+$post = @{ Method = 'Post'; ContentType = 'application/json' }
+$mission = Invoke-RestMethod @post -Uri $base -Body '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}'
+$sample = @{ timestamp = $mission.created_at; queue_length_m = 10 }
+$edge = @{ plan_id = 'NODE_A_EB_THROUGH_90S'; history = @($sample) }
+$query = @{ route_version = $mission.route_version; source = 'SUMO'; transition_s = 6; buffer_s = 3; edges = @{ e_ntmk_1 = $edge } }
+$forecast = Invoke-RestMethod @post -Uri "$base/$($mission.mission_id)/forecast" -Body ($query | ConvertTo-Json -Depth 8)
+$forecast.edges[0] | Select-Object edge_id, eta_lower_s, eta_s, eta_upper_s, trigger_in_s, clearance
+```
+
+`trigger_in_s = eta_lower_s - clearance.upper_s - transition_s - buffer_s`. A negative value means the recommended start time has passed. Unknown clearance leaves the deadline null. The 25 s nominal planning allowance cannot authorize a trigger. To replay a SUMO history, map simulation seconds to the mission's Unix clock while preserving the sample cadence. Optional edge inputs include a T69 `camera_id` or `travel_time` with `seconds`, `uncertainty_s` and Unix `observed_at`. The response identifies the basis used on each upcoming edge. [Calibration and test results](../docs/v2/task-reports/T71.md)
+
 ## 10. V2X Cryptographic Security & Anti-Replay
 
 Managed via `controller/security/`:

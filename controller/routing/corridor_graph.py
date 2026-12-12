@@ -18,7 +18,7 @@ QUEUED_VEHICLE_SPACE_M = 7.5
 
 
 @lru_cache(maxsize=1)
-def _sumo_topology() -> tuple[set[str], dict[tuple[str, str], str]]:
+def sumo_topology() -> tuple[set[str], dict[tuple[str, str], str]]:
     network = ET.parse(SUMO_NETWORK).getroot()
     return (
         {e.attrib["id"] for e in network.findall("edge")},
@@ -30,7 +30,7 @@ def _sumo_topology() -> tuple[set[str], dict[tuple[str, str], str]]:
     )
 
 
-def _sumo_id(edge: RoadEdge, network_ids: set[str]) -> str | None:
+def mapped_sumo_edge(edge: RoadEdge, network_ids: set[str]) -> str | None:
     candidate = edge.sumo_edge_id
     # T63 denotes the reverse direction with a minus sign. The bundled SUMO
     # fixture names its reverse edges explicitly, including the two boundaries.
@@ -174,8 +174,8 @@ def build_corridor(
                 length_m=meters,
             )
 
-    network_ids, signals = _sumo_topology()
-    mapping = {eid: _sumo_id(edges[eid], network_ids) for eid in sorted(roles)}
+    network_ids, signals = sumo_topology()
+    mapping = {eid: mapped_sumo_edge(edges[eid], network_ids) for eid in sorted(roles)}
     nodes = {scene_node}
     movements = []
     for eid in sorted(roles):

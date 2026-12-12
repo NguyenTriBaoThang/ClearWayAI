@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
+from apps.api.src.camera_providers import SourceError
+from apps.api.src.routers.cameras import camera_catalog
+from apps.api.src.routers.routing import hcmc_graph, reservation_manager
+from controller.mission.dispatch_forecast import ForecastRequest, forecast
 from controller.mission.dispatch_mission import (
     DispatchConflictError,
     DispatchExpiredError,
@@ -17,6 +22,7 @@ from controller.mission.dispatch_mission import (
     DispatchValidationError,
     GeoCoordinate,
 )
+from controller.routing.gis_router import RouteUnavailableError
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
 
@@ -65,6 +71,7 @@ class GPSUpdateRequestV2(BaseModel):
     speed_kmh: float = Field(default=0.0, ge=0.0)
     heading_deg: float = Field(default=0.0)
     source: str = Field(default="SIMULATED_GPS")
+    observed_at: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 def _handle_domain_error(exc: Exception) -> HTTPException:
@@ -185,7 +192,37 @@ def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, A
             speed_kmh=req.speed_kmh,
             heading_deg=req.heading_deg,
             source=req.source,
+            observed_at=req.observed_at,
         )
         return mission.to_dict()
     except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/forecast")
+def dispatch_forecast(mission_id: str, req: ForecastRequest) -> dict[str, Any]:
+    """Compute advisory arrival windows and phase-conditional deadlines for the active leg."""
+
+    def camera_read(camera_id: str):
+        stream = camera_catalog().streams.get(camera_id)
+        if stream is None:
+            return None
+        try:
+            return stream.observe(False)[0]
+        except SourceError:
+            return None
+
+    try:
+        mission = dispatch_manager_v2.get_mission(mission_id)
+        return forecast(
+            mission,
+            hcmc_graph,
+            reservation_manager.get_reservation(mission_id),
+            req,
+            time.time(),
+            camera_read,
+        )
+    except RouteUnavailableError as exc:
+        raise HTTPException(409, "No feasible route for the current leg") from exc
+    except (DispatchConflictError, DispatchValidationError, DispatchNotFoundError) as exc:
         raise _handle_domain_error(exc) from exc

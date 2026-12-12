@@ -1,0 +1,3097 @@
+{
+  "source": "SUMO",
+  "plan_id": "NODE_A_EB_THROUGH_90S",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "clock": "simulation seconds",
+  "step_s": 0.5,
+  "calibration_seeds": [
+    101,
+    124
+  ],
+  "test_seeds": [
+    125,
+    140
+  ],
+  "episodes": [
+    {
+      "seed": 101,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.5,
+      "history": [
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 67.0
+      }
+    },
+    {
+      "seed": 102,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 103,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.5,
+      "history": [
+        {
+          "queue_length_m": 27.61,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.46153846153846156,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08478452066842569,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 27.61,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.46153846153846156,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08478452066842569,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 27.61,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.46153846153846156,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08478452066842569,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 27.61,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.46153846153846156,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08478452066842569,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 27.61,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.46153846153846156,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08478452066842569,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 25.409999999999997,
+        "speed_kmh": 0.0,
+        "arrived_s": 68.5
+      }
+    },
+    {
+      "seed": 104,
+      "green_s": 60.0,
+      "last_rear_out_s": 64.5,
+      "history": [
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.012664907651715039,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.012664907651715039,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.012664907651715039,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.012664907651715039,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.012664907651715039,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 0.4900000000000091,
+        "speed_kmh": 3.708,
+        "arrived_s": 60.5
+      }
+    },
+    {
+      "seed": 105,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.5,
+      "history": [
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 20.69999999999999,
+        "speed_kmh": 0.0,
+        "arrived_s": 67.0
+      }
+    },
+    {
+      "seed": 106,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.5,
+      "history": [
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.8461538461538461,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06015831134564644,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.8461538461538461,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06015831134564644,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.8461538461538461,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06015831134564644,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.8461538461538461,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06015831134564644,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.8461538461538461,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06015831134564644,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 22.610000000000014,
+        "speed_kmh": 0.0,
+        "arrived_s": 68.5
+      }
+    },
+    {
+      "seed": 107,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.5,
+      "history": [
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.2,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03905013192612137,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.2,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03905013192612137,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.2,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03905013192612137,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.2,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03905013192612137,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.2,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03905013192612137,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 108,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 4,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.025329815303430078,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 109,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.0
+      }
+    },
+    {
+      "seed": 110,
+      "green_s": 60.0,
+      "last_rear_out_s": 68.0,
+      "history": [
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.050659630606860157,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.050659630606860157,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.050659630606860157,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.050659630606860157,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.5,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.050659630606860157,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 13.199999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 65.0
+      }
+    },
+    {
+      "seed": 111,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 62.5
+      }
+    },
+    {
+      "seed": 112,
+      "green_s": 60.0,
+      "last_rear_out_s": 68.5,
+      "history": [
+        {
+          "queue_length_m": 21.0,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 21.0,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 21.0,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 21.0,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 21.0,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 16.0,
+        "speed_kmh": 0.0,
+        "arrived_s": 65.5
+      }
+    },
+    {
+      "seed": 113,
+      "green_s": 60.0,
+      "last_rear_out_s": 65.0,
+      "history": [
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 0.46000000000000796,
+        "speed_kmh": 3.8880000000000003,
+        "arrived_s": 60.5
+      }
+    },
+    {
+      "seed": 114,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.5,
+      "history": [
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.029199648197009678,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.029199648197009678,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.029199648197009678,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.029199648197009678,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.029199648197009678,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 115,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03306948109058927,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03306948109058927,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03306948109058927,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03306948109058927,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03306948109058927,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 62.5
+      }
+    },
+    {
+      "seed": 116,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.0,
+      "history": [
+        {
+          "queue_length_m": 25.7,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.6153846153846154,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.07493403693931398,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 25.7,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.6153846153846154,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.07493403693931398,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 25.7,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.6153846153846154,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.07493403693931398,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 25.7,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.6153846153846154,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.07493403693931398,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 25.7,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.6153846153846154,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.07493403693931398,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 23.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 67.5
+      }
+    },
+    {
+      "seed": 117,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.019349164467897976,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.0
+      }
+    },
+    {
+      "seed": 118,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.0,
+      "history": [
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.7692307692307693,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06508355321020229,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.7692307692307693,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06508355321020229,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.7692307692307693,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06508355321020229,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.7692307692307693,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06508355321020229,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 22.9,
+          "queued_vehicle_count": 13,
+          "motorcycle_ratio": 0.7692307692307693,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06508355321020229,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 20.69999999999999,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 119,
+      "green_s": 60.0,
+      "last_rear_out_s": 68.5,
+      "history": [
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.042919964819700965,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.042919964819700965,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.042919964819700965,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.042919964819700965,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.042919964819700965,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 13.199999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 65.5
+      }
+    },
+    {
+      "seed": 120,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 121,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.016534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.016534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.016534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.016534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.016534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 62.5
+      }
+    },
+    {
+      "seed": 122,
+      "green_s": 60.0,
+      "last_rear_out_s": 68.5,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.6,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.058399296394019355,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 123,
+      "green_s": 60.0,
+      "last_rear_out_s": 64.5,
+      "history": [
+        {
+          "queue_length_m": 3.2,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.007739665787159192,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 3.2,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.007739665787159192,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 3.2,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.007739665787159192,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 3.2,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.007739665787159192,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 3.2,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.007739665787159192,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 0.38999999999998636,
+        "speed_kmh": 4.392,
+        "arrived_s": 60.5
+      }
+    },
+    {
+      "seed": 124,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.5,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 6,
+          "motorcycle_ratio": 0.8333333333333334,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.028144239226033423,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 125,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.5,
+      "history": [
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.4,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03412489006156552,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.4,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03412489006156552,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.4,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03412489006156552,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.4,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03412489006156552,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 13.5,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.4,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03412489006156552,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 8.5,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.5
+      }
+    },
+    {
+      "seed": 126,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 127,
+      "green_s": 60.0,
+      "last_rear_out_s": 65.0,
+      "history": [
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 0.5099999999999909,
+        "speed_kmh": 3.564,
+        "arrived_s": 60.5
+      }
+    },
+    {
+      "seed": 128,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.0
+      }
+    },
+    {
+      "seed": 129,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.6363636363636364,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.062269129287598944,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 67.0
+      }
+    },
+    {
+      "seed": 130,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.7,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.7,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.7,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.7,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 10,
+          "motorcycle_ratio": 0.7,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0534740545294635,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 17.900000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 131,
+      "green_s": 60.0,
+      "last_rear_out_s": 67.5,
+      "history": [
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 7,
+          "motorcycle_ratio": 0.8571428571428571,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03201407211961302,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 7,
+          "motorcycle_ratio": 0.8571428571428571,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03201407211961302,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 7,
+          "motorcycle_ratio": 0.8571428571428571,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03201407211961302,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 7,
+          "motorcycle_ratio": 0.8571428571428571,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03201407211961302,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 7,
+          "motorcycle_ratio": 0.8571428571428571,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.03201407211961302,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 10.400000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 64.5
+      }
+    },
+    {
+      "seed": 132,
+      "green_s": 60.0,
+      "last_rear_out_s": 67.5,
+      "history": [
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.875,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.035883905013192614,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.875,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.035883905013192614,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.875,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.035883905013192614,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.875,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.035883905013192614,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 12.6,
+          "queued_vehicle_count": 8,
+          "motorcycle_ratio": 0.875,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.035883905013192614,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 10.400000000000006,
+        "speed_kmh": 0.0,
+        "arrived_s": 64.5
+      }
+    },
+    {
+      "seed": 133,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.4444444444444444,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0594547053649956,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 15.099999999999994,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.0
+      }
+    },
+    {
+      "seed": 134,
+      "green_s": 60.0,
+      "last_rear_out_s": 68.5,
+      "history": [
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06437994722955145,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06437994722955145,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06437994722955145,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06437994722955145,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 18.2,
+          "queued_vehicle_count": 9,
+          "motorcycle_ratio": 0.3333333333333333,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06437994722955145,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 16.0,
+        "speed_kmh": 0.0,
+        "arrived_s": 65.5
+      }
+    },
+    {
+      "seed": 135,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.5,
+      "history": [
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 12,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06613896218117854,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 12,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06613896218117854,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 12,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06613896218117854,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 12,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06613896218117854,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 24.81,
+          "queued_vehicle_count": 12,
+          "motorcycle_ratio": 0.6666666666666666,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.06613896218117854,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 22.610000000000014,
+        "speed_kmh": 0.0,
+        "arrived_s": 68.0
+      }
+    },
+    {
+      "seed": 136,
+      "green_s": 60.0,
+      "last_rear_out_s": 69.0,
+      "history": [
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 20.1,
+          "queued_vehicle_count": 11,
+          "motorcycle_ratio": 0.7272727272727273,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.0573438874230431,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 15.099999999999994,
+        "speed_kmh": 0.0,
+        "arrived_s": 66.5
+      }
+    },
+    {
+      "seed": 137,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.0,
+      "history": [
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.011609498680738788,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.011609498680738788,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.011609498680738788,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.011609498680738788,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 7.9,
+          "queued_vehicle_count": 3,
+          "motorcycle_ratio": 1.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.011609498680738788,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.0
+      }
+    },
+    {
+      "seed": 138,
+      "green_s": 60.0,
+      "last_rear_out_s": 66.5,
+      "history": [
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 10.7,
+          "queued_vehicle_count": 5,
+          "motorcycle_ratio": 0.8,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.024274406332453827,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 5.699999999999989,
+        "speed_kmh": 0.0,
+        "arrived_s": 63.0
+      }
+    },
+    {
+      "seed": 139,
+      "green_s": 60.0,
+      "last_rear_out_s": 65.0,
+      "history": [
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 6.0,
+          "queued_vehicle_count": 2,
+          "motorcycle_ratio": 0.0,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.01759014951627089,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 0.4300000000000068,
+        "speed_kmh": 4.104,
+        "arrived_s": 60.5
+      }
+    },
+    {
+      "seed": 140,
+      "green_s": 60.0,
+      "last_rear_out_s": 70.5,
+      "history": [
+        {
+          "queue_length_m": 30.41,
+          "queued_vehicle_count": 14,
+          "motorcycle_ratio": 0.5714285714285714,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08372911169744943,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 30.41,
+          "queued_vehicle_count": 14,
+          "motorcycle_ratio": 0.5714285714285714,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08372911169744943,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 30.41,
+          "queued_vehicle_count": 14,
+          "motorcycle_ratio": 0.5714285714285714,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08372911169744943,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 30.41,
+          "queued_vehicle_count": 14,
+          "motorcycle_ratio": 0.5714285714285714,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08372911169744943,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        },
+        {
+          "queue_length_m": 30.41,
+          "queued_vehicle_count": 14,
+          "motorcycle_ratio": 0.5714285714285714,
+          "heavy_vehicle_count": 0,
+          "approach_occupancy": 0.08372911169744943,
+          "downstream_occupancy": 0.0,
+          "hour_of_day": 8,
+          "weather": "clear",
+          "node_id": "node_a",
+          "approach_id": "EB",
+          "scenario_id": "normal"
+        }
+      ],
+      "eta_probe": {
+        "remaining_m": 25.409999999999997,
+        "speed_kmh": 0.0,
+        "arrived_s": 68.5
+      }
+    }
+  ]
+}

@@ -533,6 +533,7 @@ class DispatchMissionManagerV2:
         speed_kmh: float = 0.0,
         heading_deg: float = 0.0,
         source: str = "SIMULATED_GPS",
+        observed_at: float | None = None,
     ) -> DispatchMissionV2:
         """Update simulated or authorized GPS telemetry on an active mission."""
         mission = self.get_mission(mission_id)
@@ -540,12 +541,23 @@ class DispatchMissionManagerV2:
         validate_wgs84_coordinate(lat, lon)
 
         now = time.time()
+        stamp = now if observed_at is None else observed_at
+        if not 0 <= stamp <= now:
+            raise DispatchValidationError(
+                "GPS observation time must be a valid past Unix timestamp."
+            )
+        if (
+            mission.current_gps
+            and mission.current_gps.source == "SIMULATED_GPS"
+            and stamp < mission.current_gps.timestamp
+        ):
+            raise DispatchConflictError("GPS observation precedes the most recent fix.")
         mission.current_gps = SimulatedGPSPoint(
             lat=lat,
             lon=lon,
             speed_kmh=max(0.0, speed_kmh),
             heading_deg=heading_deg % 360.0,
-            timestamp=now,
+            timestamp=stamp,
             source=source,
             mode=mission.mode,
         )
