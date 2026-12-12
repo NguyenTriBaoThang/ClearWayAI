@@ -84,16 +84,16 @@ def test_vms_manager_emergency_corridor_evaluation():
     )
     assert corridor_status.active_emergency is True
     assert corridor_status.corridor_status == "EMERGENCY_CORRIDOR_ACTIVE"
-    assert corridor_status.emergency_vehicle_id == "AMB-339"
+    assert corridor_status.emergency_vehicle_id is None
 
     # Node A: dist = 100m <= 180m -> EMERGENCY_CORRIDOR
     board_a = corridor_status.boards["node_a"]
     assert board_a.mode == VMSAdvisoryMode.EMERGENCY_CORRIDOR
     assert board_a.recommended_speed_kmh == 30
     assert board_a.flashing_strobe is True
-    assert board_a.chevron_direction == "RIGHT"
+    assert board_a.chevron_direction == "NONE"
     assert "CẤP CỨU" in board_a.message_line_1_vi
-    assert "AMB-339" in board_a.message_line_2_en
+    assert board_a.message_line_2_en == "FOLLOW SIGNALS AND OFFICER DIRECTIONS"
 
     # Node B: dist = 250 - (-100) = 350m (180m < dist <= 450m) -> PRE_CLEARANCE
     board_b = corridor_status.boards["node_b"]
@@ -178,5 +178,4 @@ def test_vms_3d_modules_exist_and_structure():
     with open(card_file, encoding="utf-8") as f:
         card_src = f.read()
     assert "VMSAdvisoryCard" in card_src
-    assert "VMS-A" in card_src
-    assert "VMS-D" in card_src
+    assert "useNetworkAdvisories" in card_src

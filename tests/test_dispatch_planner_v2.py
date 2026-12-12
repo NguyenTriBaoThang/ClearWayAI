@@ -288,6 +288,12 @@ def test_api_registration_gps_reroute_duplicate_and_cancel(scene):
         assert first_edge["state"] == "MONITORING"
         near = client.post(url + "/gps", json=position(scheduler.graph, 0.82)).json()["plan"]
         assert edge_row(near)["state"] == "ACTIVE"
+        feed = "/api/v2/dispatch/advisories?zones=node_a"
+        advertised = client.get(feed).json()
+        assert any(
+            e["mission_id"] == mid and e["route_version"] == initial["route_version"]
+            for e in advertised["events"]
+        )
         assert (
             edge_row(client.post(url + "/plan", json=body).json())["reservation"]
             == edge_row(near)["reservation"]
@@ -305,6 +311,7 @@ def test_api_registration_gps_reroute_duplicate_and_cancel(scene):
         assert rerouted["route_edges"] == result["route"]["edge_ids"]
         assert rerouted["previous_route"]["route_id"] == initial["route_id"]
         assert rerouted["previous_route"]["state"] == "RELEASE"
+        assert all(e["mission_id"] != mid for e in client.get(feed).json()["events"])
         assert not any(r["reservation"] for r in rerouted["edges"])
         assert client.post(url + "/plan", json=body).status_code == 409
         cancelled = client.post(url + "/cancel", json={}).json()["plan"]
@@ -362,6 +369,61 @@ def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(sce
         assert client.post(routing, json=route_body).json()["route"]["route_version"] == 2
 
 
+def test_api_advisory_replaces_overloaded_link_and_rejects_older_evidence(scene):
+    _, _, scheduler, now = scene
+    with TestClient(app) as client:
+        base = "/api/v2/dispatch/missions"
+        mission = client.post(
+            base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
+        ).json()
+        mid = mission["mission_id"]
+        url = f"{base}/{mid}"
+        edge = "e_3t2_1"
+        geometry = scheduler.graph.edges[edge].geometry
+        (ax, ay), (bx, by) = geometry[0], geometry[-1]
+        client.post(
+            url + "/gps",
+            json={"lon": ax + 0.82 * (bx - ax), "lat": ay + 0.82 * (by - ay), "speed_kmh": 40},
+        ).raise_for_status()
+        body = evidence(mission["plan"], now).model_dump()
+        for f in ("edges", "side_queues", "downstream"):
+            body[f][edge] = body[f].pop(EDGE)
+        sample = body["downstream"][edge]
+        sample["to_edge"] = "e_3t2_2"
+        for f in ("lanes", "turn_batch"):
+            sample[f] = {k.replace("edge_a_to_b", "edge_b_to_c"): v for k, v in sample[f].items()}
+        alternative = {
+            "edge_id": "e_conn_caothang_hv",
+            "observed_at": now,
+            "queued_vehicles": 5,
+            "storage_vehicles": 40,
+            "arrivals_upper": 3,
+            "diversion_upper": 4,
+            "exit_open": True,
+        }
+        body["advisory_alternatives"] = {edge: alternative}
+        response = client.post(url + "/plan", json=body)
+        response.raise_for_status()
+        row = edge_row(response.json(), edge)
+        assert row["reservation"] is None and row["advisory_window"]["signal_id"] == "node_b"
+        feed = "/api/v2/dispatch/advisories?zones=node_b"
+
+        def local():
+            return next(e for e in client.get(feed).json()["events"] if e["mission_id"] == mid)
+
+        assert local()["alternative_link"]["edge_id"] == "e_conn_caothang_hv"
+        new_body = body | {
+            "event_seq": 2,
+            "advisory_alternatives": {edge: alternative | {"queued_vehicles": 36}},
+        }
+        client.post(url + "/plan", json=new_body).raise_for_status()
+        assert local()["alternative_link"] is None
+        assert client.post(url + "/plan", json=body).status_code == 409
+        assert local()["alternative_link"] is None
+        assert client.get("/api/v2/dispatch/advisories?zones=node_z").status_code == 422
+        client.post(url + "/cancel", json={}).raise_for_status()
+
+
 def test_api_gate_is_released_and_auditable_after_cancellation(scene):
     _, _, scheduler, now = scene
     with TestClient(app) as client:
@@ -395,8 +457,23 @@ def test_api_gate_is_released_and_auditable_after_cancellation(scene):
         }
         accepted = client.post(url + "/plan", json=body).json()["inflow_gate"]
         assert accepted["action"] == "DEFER_TURN" and accepted["ends_at"] == now + 6
+        feed = "/api/v2/dispatch/advisories?zones=node_a"
+        publication = client.get(feed)
+        assert publication.headers["cache-control"] == "no-store"
+        public = next(
+            e for e in publication.json()["events"] if e["mission_id"] == mission["mission_id"]
+        )
+        assert public["gated_turn"] == {
+            "from_sumo_edge": accepted["from_edge"],
+            "to_sumo_edge": accepted["to_edge"],
+            "expires_at": now + 6,
+        }
         assert client.get(url + "/plan").json()["inflow_gate"] == accepted
+        assert client.get(feed).json() == publication.json()
         release = client.post(url + "/cancel", json={}).json()["plan"]["inflow_gate"]
         assert (release["action"], release["reason"]) == ("RELEASE", "CANCELLED")
         assert client.get(url + "/plan").json()["gate_history"] == [accepted, release]
         assert client.post(url + "/plan", json=body).status_code == 409
+        assert all(
+            e["mission_id"] != mission["mission_id"] for e in client.get(feed).json()["events"]
+        )

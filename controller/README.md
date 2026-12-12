@@ -127,17 +127,28 @@ Emulates a zero-trust hardware **Malfunction Management Unit (MMU)** / **Conflic
 ## 7. Variable Message Signs (VMS) Advisory System (Task 53 VERIFIED)
 
 Managed via `controller/vms/vms_manager.py`:
-- **Physical Gantry Placement:** 4 overhead gantries installed upstream of each intersection:
+- The simulated corridor places four gantries upstream of their junctions:
   - Gantry 1: $x = -80.0\text{ m}$ (Ahead of Node A at $x = 0\text{ m}$)
   - Gantry 2: $x = 170.0\text{ m}$ (Ahead of Node B at $x = 250\text{ m}$)
   - Gantry 3: $x = 420.0\text{ m}$ (Ahead of Node C at $x = 500\text{ m}$)
   - Gantry 4: $x = 670.0\text{ m}$ (Ahead of Node D at $x = 750\text{ m}$)
-- **4-Stage Advisory Hierarchy:**
-  1. `CLEAR_CORRIDOR` (Red banner, flashing): Activated when EV is $0\text{--}180\text{ m}$ upstream; prompts civil motorists to clear the center/left lane.
-  2. `PREPARE_TO_YIELD` (Amber banner): Activated when EV is $180\text{--}350\text{ m}$ upstream; advises merging right.
-  3. `CAUTION_EMERGENCY` (Yellow banner): Activated when EV is $350\text{--}550\text{ m}$ upstream; warns approaching traffic.
-  4. `NORMAL_SPEED` (Green banner): Nominal speed limit advisory ($50\text{--}60\text{ km/h}$) during non-emergency periods.
-- **Fail-Safe Override:** Operators can manually lock, override, or restore automated VMS logic via REST API (`/api/v1/corridor/vms`).
+- The legacy simulation uses `NOMINAL`, `PRE_CLEARANCE`, `EMERGENCY_CORRIDOR` and `CAUTION_RECOVERY`. Read its kinematic snapshot with `GET /api/v1/corridor/vms`. Drivers receive a priority-vehicle notice and a reminder to follow signals and officer directions.
+
+### Dispatch advisories by zone (T76)
+
+`GET /api/v2/dispatch/advisories?zones=node_a` returns the complete active simulator snapshot for one zone. Pass comma-separated zones A–D using IDs `node_a` through `node_d`. A SUMO-backed PREPARE or ACTIVE local reservation publishes its incoming/outgoing road edges, opaque mission ID, route version, severity and UTC validity interval in epoch seconds. A T74 turn deferral includes its SUMO movement and separate deadline. Clients replace their subscription view when the snapshot changes. A new publisher instance starts a new revision sequence.
+
+A mapped, upcoming turn can also publish a `NOTICE` with a fresh simulated GPS fix, fresh SUMO traffic evidence and an upper ETA inside the planner's local horizon. This permits an arrival notice at node B while the signal stays on its ordinary program.
+
+An optional `advisory_alternatives` field on the existing plan event supplies observations keyed by the affected incoming road edge. For a suggested link leaving node B, the input could contain the following object. Supply the actual SUMO observation time in `observed_at`.
+
+```json
+{"e_3t2_1":{"edge_id":"e_conn_caothang_hv","observed_at":100,"queued_vehicles":5,"arrivals_upper":3,"diversion_upper":4,"storage_vehicles":40,"exit_open":true}}
+```
+
+The publisher checks the directed turn, access dimensions, closure, exit status, observation age and capacity for existing, expected and diverted traffic. A suggested link expires with its evidence. Cancellation and rerouting withdraw the old mission advisories during the dispatch update. The UI removes expired notices on a local timer and clears them when the mock feed goes offline.
+
+Open **Dashboard → 2D Corridor Map & Timeline → HCMC routes** to select a mock map zone. **Digital Twin → Single view** shows the corresponding LED boards. [T76 verification and limits](../docs/v2/task-reports/T76.md)
 
 ---
 

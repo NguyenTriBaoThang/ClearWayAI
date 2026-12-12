@@ -17,7 +17,7 @@ Operational Advisory Modes:
    EN: "PRIORITY CORRIDOR AHEAD"
 3. EMERGENCY_CORRIDOR (Ambulance in immediate approach window):
    VI: "NHƯỜNG ĐƯỜNG XE CẤP CỨU"
-   EN: "MERGE RIGHT >>> AMB-339"
+   EN: "FOLLOW SIGNALS AND OFFICER DIRECTIONS"
 4. CAUTION_RECOVERY (Post-transit phase equilibrium adjustment):
    VI: "CHÚ Ý GIAO LỘ ĐIỀU TIẾT"
    EN: "RESUMING NORMAL TRAFFIC"
@@ -29,6 +29,8 @@ import sys
 import time
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+from controller.vms.network_advisory import AdvisoryPublisher
 
 if sys.version_info >= (3, 11):
     from enum import StrEnum
@@ -135,6 +137,7 @@ class VMSManager:
 
     def __init__(self) -> None:
         self.gantries = VMS_GANTRY_TOPOLOGY
+        self.network = AdvisoryPublisher()
 
     def evaluate_board(
         self,
@@ -213,7 +216,7 @@ class VMSManager:
                     timestamp_sec=sim_time,
                 )
 
-        # Case 3: EV is in immediate approach (< 180m from stopline) -> MERGE RIGHT
+        # Case 3: EV is in immediate approach (< 180m from stopline).
         if dist_to_stopline <= 180.0:
             return VMSBoardStatus(
                 board_id=info["board_id"],
@@ -222,10 +225,10 @@ class VMSManager:
                 target_stopline_x=stopline_x,
                 mode=VMSAdvisoryMode.EMERGENCY_CORRIDOR,
                 message_line_1_vi="NHƯỜNG ĐƯỜNG XE CẤP CỨU",
-                message_line_2_en=f"MERGE RIGHT >>> {ev_id}",
+                message_line_2_en="FOLLOW SIGNALS AND OFFICER DIRECTIONS",
                 recommended_speed_kmh=30,
                 flashing_strobe=True,
-                chevron_direction="RIGHT",
+                chevron_direction="NONE",
                 ev_distance_m=round(dist_to_stopline, 1),
                 ev_eta_sec=round(eta_sec, 1),
                 timestamp_sec=sim_time,
@@ -243,7 +246,7 @@ class VMSManager:
                 message_line_2_en="PRIORITY CORRIDOR AHEAD",
                 recommended_speed_kmh=40,
                 flashing_strobe=True,
-                chevron_direction="RIGHT",
+                chevron_direction="NONE",
                 ev_distance_m=round(dist_to_stopline, 1),
                 ev_eta_sec=round(eta_sec, 1),
                 timestamp_sec=sim_time,
@@ -291,7 +294,7 @@ class VMSManager:
             corridor_status=status_str,
             boards=boards,
             active_emergency=ev_active,
-            emergency_vehicle_id=ev_id if ev_active else None,
+            emergency_vehicle_id=None,
             emergency_position_m=round(ev_x, 1) if ev_x is not None else None,
             timestamp_sec=sim_time,
         )

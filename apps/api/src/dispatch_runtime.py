@@ -6,6 +6,7 @@ from apps.api.src.camera_providers import SourceError
 from controller.mission.dispatch_mission import DispatchMissionManagerV2, DispatchMissionV2
 from controller.routing.gis_router import HCMCRoadGraph, RouteReservationManager
 from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
+from controller.vms.vms_manager import vms_manager
 
 hcmc_graph = HCMCRoadGraph()
 reservation_manager = RouteReservationManager(hcmc_graph)
@@ -30,10 +31,19 @@ def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> 
         now = time.time()
         if mission.inactive_leg_reason(now):
             reservation_manager.release_reservation(mission.mission_id)
-        return planner.refresh(
+        plan = planner.refresh(
             mission,
             reservation_manager.get_reservation(mission.mission_id),
             now,
             event,
             camera_read,
         )
+        accepted = planner.plans[mission.mission_id].event
+        vms_manager.network.publish(
+            plan,
+            hcmc_graph,
+            accepted.advisory_alternatives if accepted else {},
+            mission.expires_at,
+            vms_manager.gantries,
+        )
+        return plan

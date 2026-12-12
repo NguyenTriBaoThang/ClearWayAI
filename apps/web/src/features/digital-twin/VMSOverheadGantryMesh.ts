@@ -8,7 +8,7 @@
  * - Large electronic LED matrix display board (8.0m wide x 1.8m high x 0.35m deep)
  * - Dynamic HTML5 1024x256 Canvas Texture with bilingual advisory rendering:
  *   * Line 1: Vietnamese alert ("NHƯỜNG ĐƯỜNG XE CẤP CỨU", "ĐANG GIẢI TỎA DÒNG XE", etc.)
- *   * Line 2: English actionable command ("MERGE RIGHT >>> AMB-339", "SPEED LIMIT 50 KM/H")
+ *   * Line 2: English driver advisory
  *   * High-contrast LED matrix styling with amber/red cyber glow
  * - Dual corner flashing warning strobe beacons (modulating pulse in EMERGENCY/PRE_CLEARANCE modes)
  */
@@ -23,7 +23,7 @@ export interface VMSBoardStatusInput {
   mode: 'NOMINAL' | 'PRE_CLEARANCE' | 'EMERGENCY_CORRIDOR' | 'CAUTION_RECOVERY' | string;
   message_line_1_vi: string;
   message_line_2_en: string;
-  recommended_speed_kmh: number;
+  recommended_speed_kmh: number | null;
   flashing_strobe: boolean;
   chevron_direction: 'RIGHT' | 'NONE' | 'BOTH' | string;
   ev_distance_m?: number | null;
@@ -94,8 +94,8 @@ export class VMSOverheadGantryMesh {
       target_stopline_x: gantryX + 80.0,
       mode: 'NOMINAL',
       message_line_1_vi: 'CHÚC QUÝ KHÁCH BÌNH AN',
-      message_line_2_en: 'SPEED LIMIT 50 KM/H',
-      recommended_speed_kmh: 50,
+      message_line_2_en: 'MOCK FEED UNAVAILABLE',
+      recommended_speed_kmh: null,
       flashing_strobe: false,
       chevron_direction: 'NONE',
     });
@@ -202,8 +202,10 @@ export class VMSOverheadGantryMesh {
 
     if (status.mode === 'EMERGENCY_CORRIDOR') {
       primaryColor = '#ff2b2b'; // Emergency Red
-      headerText = `🚨 ${status.board_id} • CẢNH BÁO XE CẤP CỨU KHẨN CẤP / PRIORITY PREEMPTION`;
+      headerText = `${status.board_id} • PRIORITY VEHICLE AHEAD`;
       isEmergency = true;
+    } else if (status.mode === 'PRIORITY_NOTICE') {
+      headerText = `${status.board_id} • APPROACHING PRIORITY VEHICLE`;
     } else if (status.mode === 'PRE_CLEARANCE') {
       primaryColor = '#ffaa00'; // Amber warning
       headerText = `⚡ ${status.board_id} • ĐIỀU PHỐI GIẢI TỎA DÒNG XE / PRE-CLEARANCE ACTIVE`;
@@ -224,7 +226,7 @@ export class VMSOverheadGantryMesh {
 
     // Speed Limit Badge on top right
     ctx.textAlign = 'right';
-    ctx.fillText(`MAX: ${status.recommended_speed_kmh} KM/H`, w - 24, 38);
+    ctx.fillText(status.recommended_speed_kmh === null ? 'VMS MOCK' : `MAX: ${status.recommended_speed_kmh} KM/H`, w - 24, 38);
 
     // Divider Line
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
@@ -238,12 +240,12 @@ export class VMSOverheadGantryMesh {
     ctx.fillStyle = isEmergency ? '#ff4d4d' : '#ffc400';
     ctx.font = 'bold 50px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(status.message_line_1_vi, w / 2, 122);
+    ctx.fillText(status.message_line_1_vi, w / 2, 122, w - 64);
 
     // 4. Line 2: English / Action Directive
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 44px "Consolas", monospace';
-    ctx.fillText(status.message_line_2_en, w / 2, 195);
+    ctx.fillText(status.message_line_2_en, w / 2, 195, w - 64);
 
     // 5. Chevron Direction Indicators if applicable
     if (status.chevron_direction === 'RIGHT') {

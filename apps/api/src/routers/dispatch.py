@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Header, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
 from apps.api.src.dispatch_runtime import (
@@ -28,8 +28,21 @@ from controller.mission.dispatch_mission import (
 )
 from controller.routing.gis_router import RouteUnavailableError
 from controller.scheduler.dispatch_planner import PlanEvent
+from controller.vms.vms_manager import vms_manager
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
+
+
+@router.get("/advisories")
+def zone_advisories(zones: str, response: Response):
+    requested = set(zones.split(","))
+    if not requested or requested - vms_manager.gantries.keys():
+        raise HTTPException(422, "Select corridor zones node_a through node_d")
+    response.headers["Cache-Control"] = "no-store"
+    with planner.lock:
+        return vms_manager.network.snapshot(
+            requested, time.time(), hcmc_graph, planner.inflow_gate.owner
+        )
 
 
 class GeoPointSchema(BaseModel):

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
 import { DownstreamStorage } from './DownstreamStorage';
+import { zones, type Zone, type Advisory } from './networkFeed';
+import { useNetworkAdvisories } from './useNetworkAdvisories';
 import './corridorGraph.css';
 
 type Point = [number, number];
@@ -30,7 +32,7 @@ const styles = [
   { role: 'egress', label: 'Scene exit', color: '#ffd768', width: 4, dash: '4 2' },
 ];
 
-function NetworkMap({ data }: { data: Corridor }) {
+function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
   const points = data.features.flatMap(f => f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates);
   const west = Math.min(...points.map(p => p[0]));
   const north = Math.max(...points.map(p => p[1]));
@@ -51,6 +53,18 @@ function NetworkMap({ data }: { data: Corridor }) {
           </polyline>;
         })}
       </g>)}
+      {data.features.map(f => {
+        if (f.properties.layer !== 'edge' || f.geometry.type !== 'LineString') return null;
+        const id = f.properties.edge_id;
+        const affected = events.some(e => e.from_edge === id || e.to_edge === id);
+        const alternative = events.some(e => e.alternative_link?.edge_id === id);
+        if (!affected && !alternative) return null;
+        return <polyline key={id} data-advisory-edge={id} fill="none" stroke={affected ? '#ff9359' : '#90e8b3'}
+          strokeWidth="5" strokeDasharray={affected ? undefined : '6 3'}
+          points={f.geometry.coordinates.map(pt => project(pt).join(',')).join(' ')}>
+          <title>{f.properties.name} · {affected ? 'Priority advisory' : 'Suggested alternative'}</title>
+        </polyline>;
+      })}
       {data.features.map((f, i) => {
         if (f.geometry.type !== 'Point') return null;
         const [x, y] = project(f.geometry.coordinates);
@@ -79,6 +93,8 @@ export function CorridorGraphMap() {
   const [data, setData] = useState<Corridor | null>(null);
   const [error, setError] = useState('');
   const [attempt, retry] = useState(0);
+  const [zone, setZone] = useState<Zone>('node_a');
+  const { events, connected } = useNetworkAdvisories(zone);
   useEffect(() => {
     const controller = new AbortController();
     const { dest_lat, dest_lon } = routes[selected];
@@ -104,7 +120,14 @@ export function CorridorGraphMap() {
       </select></label>
     </div>
     {error ? <p role="alert">Corridor unavailable ({error}). <button onClick={() => retry(attempt + 1)}>Retry</button></p>
-      : data ? <NetworkMap data={data} /> : <p role="status">Loading corridor…</p>}
+      : data ? <NetworkMap data={data} events={events} /> : <p role="status">Loading corridor…</p>}
+    <label>Map app mock · VMS zone <select value={zone} onChange={e => setZone(e.target.value as Zone)}>
+      {zones.map(z => <option key={z} value={z}>VMS-{z.slice(-1).toUpperCase()}</option>)}
+    </select></label>
+    <div aria-live="polite">{events.length ? events.map(e =>
+      <p key={e.mission_id + e.from_edge}>{e.message} <small>{e.from_edge} → {e.to_edge} · {e.mission_id} · v{e.route_version}</small>
+        {e.alternative_link && <> Cân nhắc đường {e.alternative_link.name}.</>}
+      </p>) : <p>{connected ? 'No current advisory in this zone.' : 'Advisory feed unavailable.'}</p>}</div>
     <DownstreamStorage />
   </section>;
 }

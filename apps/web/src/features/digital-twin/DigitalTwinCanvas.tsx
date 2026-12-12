@@ -24,6 +24,8 @@ import { InspectedSignalPole } from './TrafficSignal3D';
 import { CorridorPlanTelemetry } from './CorridorOverlay3D';
 import { CorridorSyncBridge, SyncTelemetry } from './CorridorSyncBridge';
 import { useSafeOperations } from '../dashboard/OperationsContext';
+import { zones } from '../corridor/networkFeed';
+import { useNetworkAdvisories } from '../corridor/useNetworkAdvisories';
 
 interface DigitalTwinCanvasProps {
   intersectionId?: string;
@@ -42,6 +44,9 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SceneController | null>(null);
   const environmentRef = useRef<SceneEnvironment | null>(null);
+  const networkFeed = useNetworkAdvisories(zones.join(','));
+  const feedRef = useRef(networkFeed);
+  useEffect(() => { feedRef.current = networkFeed; }, [networkFeed]);
   const bridgeRef = useRef<CorridorSyncBridge | null>(null);
 
   const [syncTelemetry, setSyncTelemetry] = useState<SyncTelemetry>({
@@ -168,6 +173,8 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       }
 
       // Update environment animation (vehicles, strobe lightbars, ambulance corridor motion)
+      environment.corridorCity.networkEvents = feedRef.current.events;
+      environment.corridorCity.networkFeedAvailable = feedRef.current.connected;
       const waypointPos = environment.update(now);
 
       // Update corridor synchronization bridge (dead reckoning, watchdog fallback)

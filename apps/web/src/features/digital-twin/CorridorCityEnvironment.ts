@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { ARTERIAL_NODES } from './MultiIntersectionRoadNetwork';
 import { VMSBoardStatusInput, VMSOverheadGantryMesh } from './VMSOverheadGantryMesh';
+import { boardEvent, type Advisory } from '../corridor/networkFeed';
 
 export class CorridorCityEnvironment {
   public group: THREE.Group;
@@ -22,6 +23,8 @@ export class CorridorCityEnvironment {
   public rsuPolesGroup: THREE.Group;
   public vmsGantriesGroup: THREE.Group;
   public vmsGantries: VMSOverheadGantryMesh[] = [];
+  public networkEvents: Advisory[] = [];
+  public networkFeedAvailable = false;
 
   private disposables: { dispose: () => void }[] = [];
   private beaconMaterial?: THREE.MeshBasicMaterial;
@@ -337,18 +340,20 @@ export class CorridorCityEnvironment {
       if (advisories && advisories[gantry.nodeId]) {
         gantry.updateAdvisory(advisories[gantry.nodeId], timeSec);
       } else {
-        // Default nominal advisory
+        const event = boardEvent(this.networkEvents, gantry.nodeId);
         gantry.updateAdvisory(
           {
             board_id: gantry.boardId,
             node_id: gantry.nodeId,
             gantry_x_m: gantry.gantryX,
             target_stopline_x: gantry.gantryX + 80.0,
-            mode: 'NOMINAL',
-            message_line_1_vi: 'CHÚC QUÝ KHÁCH BÌNH AN',
-            message_line_2_en: 'SPEED LIMIT 50 KM/H',
-            recommended_speed_kmh: 50,
-            flashing_strobe: false,
+            mode: event ? (event.severity === 'WARNING' ? 'EMERGENCY_CORRIDOR' : 'PRIORITY_NOTICE') : 'NOMINAL',
+            message_line_1_vi: event ? 'CÓ XE ƯU TIÊN · TUÂN THỦ ĐÈN VÀ HIỆU LỆNH' : 'CHÚC QUÝ KHÁCH BÌNH AN',
+            message_line_2_en: event?.alternative_link ? `CONSIDER ${event.alternative_link.name}`
+              : event ? 'FOLLOW SIGNALS AND OFFICER DIRECTIONS'
+              : this.networkFeedAvailable ? 'NO CURRENT ADVISORY' : 'MOCK FEED UNAVAILABLE',
+            recommended_speed_kmh: null,
+            flashing_strobe: event?.severity === 'WARNING',
             chevron_direction: 'NONE',
           },
           timeSec,

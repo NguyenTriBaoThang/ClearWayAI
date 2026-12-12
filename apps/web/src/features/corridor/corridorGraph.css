@@ -12,3 +12,6 @@
 .corridor-storage-table { overflow-x: auto; }
 .corridor-storage table { width: 100%; border-collapse: collapse; }
 .corridor-storage th, .corridor-storage td { padding: .4rem; border-bottom: 1px solid #355071; text-align: left; }
+.vms-board-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 0; }
+.vms-board-list dt { color: #edb86a; font-weight: 600; }
+.vms-board-list dd { margin: 4px 0 0; }

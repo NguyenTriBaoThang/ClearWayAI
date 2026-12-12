@@ -10,6 +10,7 @@ import { Route, Clock, Maximize2, Minimize2, MapPin } from 'lucide-react';
 import { CorridorRouteMap2D } from './CorridorRouteMap2D';
 import { CorridorTimeline } from './CorridorTimeline';
 import { CorridorGraphMap } from './CorridorGraphMap';
+import { VMSAdvisoryCard } from '../operations/VMSAdvisoryCard';
 
 export type CorridorViewTab = 'all' | 'map' | 'timeline' | 'graph';
 
@@ -146,6 +147,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
       {(activeTab === 'all' || activeTab === 'map') && <CorridorRouteMap2D />}
       {(activeTab === 'all' || activeTab === 'timeline') && <CorridorTimeline />}
       {activeTab === 'graph' && <CorridorGraphMap />}
+      {activeTab === 'all' && <VMSAdvisoryCard />}
     </div>
   );
 };

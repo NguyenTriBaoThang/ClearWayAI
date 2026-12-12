@@ -26,6 +26,7 @@ from controller.safety.signal_safety_gateway import SignalColor, SignalSafetyGat
 from controller.scheduler.corridor_coordinator import CorridorCoordinatorConfig
 from controller.scheduler.inflow_gating import GateObservation, InflowGate
 from controller.scheduler.link_storage import ExitWindow, route_storage
+from controller.vms.network_advisory import AlternativeObservation
 
 
 class SideQueue(Record):
@@ -35,6 +36,9 @@ class SideQueue(Record):
 
 
 class PlanEvent(ForecastRequest):
+    advisory_alternatives: dict[str, AlternativeObservation] = Field(
+        default_factory=dict, max_length=100
+    )
     inflow_gate: GateObservation | None = None
     route_id: Annotated[str, Field(min_length=1)]
     event_seq: Annotated[int, Field(ge=1, strict=True)]
@@ -163,6 +167,26 @@ class DispatchPlanner:
         if prediction["status"] != "UPCOMING":
             row["reason"] = prediction["status"]
             return
+        # A local arrival notice can inform drivers even when the phase model cannot authorize a lease.
+        stamp = prediction.get("traffic_timestamp")
+        if (
+            event
+            and event.source == "SUMO"
+            and prediction.get("traffic_source") == "SUMO"
+            and prediction["sumo_signal_id"]
+            and stamp is not None
+            and 0 <= now - stamp < 10
+            and mission.current_gps
+            and mission.current_gps.source == "SIMULATED_GPS"
+            and prediction["distance_to_junction_m"] is not None
+            and prediction["distance_to_junction_m"] <= self.config.horizon_distance_m
+            and prediction["eta_upper_s"] is not None
+            and prediction["eta_upper_s"] <= self.config.horizon_time_sec
+        ):
+            row["advisory_window"] = {
+                "signal_id": prediction["sumo_signal_id"],
+                "expires_at": min(plan.valid_until, stamp + 10, mission.current_gps.timestamp + 15),
+            }
         if not event or prediction["deadline_at"] is None:
             row["reason"] = (prediction["clearance"] or {}).get("reason", "AWAITING_EVIDENCE")
             return
@@ -293,7 +317,8 @@ class DispatchPlanner:
                     "Storage evidence does not match the directed route movement"
                 )
             if (event.route_id, event.route_version) != (state.route_id, state.version) or (
-                (set(event.edges) | set(event.side_queues)) - set(state.path)
+                (set(event.edges) | set(event.side_queues) | set(event.advisory_alternatives))
+                - set(state.path)
             ):
                 raise DispatchConflictError("Event does not match the active route")
             if state.event and (
