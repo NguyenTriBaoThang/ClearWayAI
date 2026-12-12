@@ -24,6 +24,11 @@ from controller.routing.gis_router import (
 )
 from controller.safety.signal_safety_gateway import SignalColor, SignalSafetyGateway
 from controller.scheduler.corridor_coordinator import CorridorCoordinatorConfig
+from controller.scheduler.corridor_readiness import (
+    ObservationHistory,
+    SegmentObservation,
+    corridor_readiness,
+)
 from controller.scheduler.inflow_gating import GateObservation, InflowGate
 from controller.scheduler.link_storage import ExitWindow, route_storage
 from controller.vms.network_advisory import AlternativeObservation
@@ -36,6 +41,7 @@ class SideQueue(Record):
 
 
 class PlanEvent(ForecastRequest):
+    readiness: dict[str, SegmentObservation] = Field(default_factory=dict, max_length=100)
     advisory_alternatives: dict[str, AlternativeObservation] = Field(
         default_factory=dict, max_length=100
     )
@@ -49,6 +55,8 @@ class PlanEvent(ForecastRequest):
 
 @dataclass
 class MissionPlan:
+    readiness: dict[str, ObservationHistory] = field(default_factory=dict)
+    current_edge: str | None = None
     route_id: str | None = None
     version: int = 0
     path: list[str] = field(default_factory=list)
@@ -306,6 +314,8 @@ class DispatchPlanner:
         valid_until = state.valid_until
         if event:
             next_edges = dict(zip(state.path, state.path[1:], strict=False))
+            if any(sample.observed_at > now for sample in event.readiness.values()):
+                raise DispatchValidationError("Readiness evidence cannot be observed in the future")
             if any(sample.observed_at > now for sample in event.downstream.values()):
                 raise DispatchValidationError(
                     "Downstream evidence cannot be observed in the future"
@@ -317,7 +327,12 @@ class DispatchPlanner:
                     "Storage evidence does not match the directed route movement"
                 )
             if (event.route_id, event.route_version) != (state.route_id, state.version) or (
-                (set(event.edges) | set(event.side_queues) | set(event.advisory_alternatives))
+                (
+                    set(event.edges)
+                    | set(event.side_queues)
+                    | set(event.advisory_alternatives)
+                    | set(event.readiness)
+                )
                 - set(state.path)
             ):
                 raise DispatchConflictError("Event does not match the active route")
@@ -333,6 +348,7 @@ class DispatchPlanner:
                     valid_until = min(valid_until, reservation.created_at + reservation.ttl_sec)
 
         rows = {eid: self._row(eid, roles) for eid, roles in state.roles.items()}
+        forecasts: dict = {}
         if stopped:
             for row in rows.values():
                 row.update(state="RELEASE", reason=stopped)
@@ -398,6 +414,9 @@ class DispatchPlanner:
             "route_version": state.version or mission.route_version,
             "route_edges": list(state.path),
             "previous_route": state.previous_route,
+            "readiness": corridor_readiness(
+                mission, state, self.graph, forecasts, rows, gate, current, stopped, now
+            ),
             "inflow_gate": gate,
             "gate_history": list(self.inflow_gate.history.get(mid, ())),
             "event_seq": state.event.event_seq if state.event else None,

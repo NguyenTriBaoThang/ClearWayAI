@@ -304,6 +304,23 @@ python -m simulation.experiments.evaluate_joint_drain_gate --sumo "$env:SUMO_HOM
 
 The command prints a JSON report for all seeds, profiles and policies. The optional `--output` argument saves it to a file. [T75 measurements and limitations](../docs/v2/task-reports/T75.md)
 
+### Corridor readiness and operator handover (T77)
+
+Read `GET /api/v2/corridor/readiness/{mission_id}` or the `readiness` field on a dispatch plan. On the HCMC routes map, open **Corridor readiness and handover**, enter the dispatch mission ID and select **Monitor readiness**. The table follows the remaining directed leg and shows each segment's state, reason, source and observation time. Only a whole-corridor `READY` result carries an expiring `OPERATOR_REVIEW` proposal.
+
+Submit observations through the existing versioned `POST /api/v2/dispatch/missions/{mission_id}/plan` event. Each event is a complete snapshot. For a turn, supply the T73 downstream window including an emergency ambulance in the lane-specific turn batch. Add a `readiness` object keyed by directed GIS edge ID. This abbreviated example constructs one entry in PowerShell for the protected west approach at A.
+
+```powershell
+$stamp = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0
+$roi = @{start=0; end=1; visibility='CLEAR'; confidence=0.95; obstruction_clear=$true; queue_m=0; occupancy=0.12}
+$phase = @{signal_id='node_a'; program_id='SUMO_A_PROTECTED_APPROACHES_V1'; from_edge='edge_west_to_a'; to_edge='edge_a_to_b'; protected_green=$true; conflicts_red=$true; pedestrian_clear=$true; valid_until=$stamp+5}
+$evidence.readiness = @{e_ntmk_1=@{observed_at=$stamp; regions=@($roi); phase=$phase}}
+```
+
+The region extents are fractions of distance along the edge. The observation timestamp covers its regions and phase or terminal measurement together. This fixture requires continuous coverage from 0 to 1, confidence of at least 0.8, no observed obstruction or queue, and occupancy of at most 0.2 in every region. A terminal observation supplies `terminal_stop_before_junction` and `terminal_free_m` for the stopping place. A snapshot from a configured camera can establish partial visibility. A lost camera produces an unknown segment.
+
+Readiness requires two successive observations with advancing segment and, for turns, downstream timestamps. Read requests and retries add no observations. Evidence expires at the earliest applicable phase, downstream, GPS, mission, event or ten-second observation deadline. Entering another edge or approaching within 50 m of its downstream end starts an arrival recheck. Passed segments are released. These thresholds apply to the isolated fixture. The simulation proposal asks an operator to review the evidence and does not grant right of way. [Verification report](../docs/v2/task-reports/T77.md)
+
 ## 10. V2X Cryptographic Security & Anti-Replay
 
 Managed via `controller/security/`:

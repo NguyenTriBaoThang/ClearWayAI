@@ -23,6 +23,226 @@ DEST = GeoCoordinate(10.757766, 106.659632)
 EDGE = "e_ntmk_1"
 
 
+def readiness_event(plan, now, seq):
+    roi = {
+        "start": 0,
+        "end": 1,
+        "visibility": "CLEAR",
+        "confidence": 0.9,
+        "obstruction_clear": True,
+        "occupancy": 0.1,
+        "queue_m": 0,
+    }
+    return evidence(
+        plan,
+        now,
+        seq,
+        edges={},
+        readiness={
+            EDGE: {
+                "observed_at": now,
+                "regions": [roi],
+                "phase": {
+                    "signal_id": "node_a",
+                    "program_id": PROGRAM,
+                    "protected_green": True,
+                    "from_edge": "edge_west_to_a",
+                    "to_edge": "edge_a_to_b",
+                    "conflicts_red": True,
+                    "pedestrian_clear": True,
+                    "valid_until": now + 5,
+                },
+            },
+            "e_3t2_1": {
+                "observed_at": now,
+                "regions": [roi],
+                "terminal_stop_before_junction": True,
+                "terminal_free_m": 8,
+            },
+        },
+    )
+
+
+def test_readiness_handover_arrival_expiry_and_cancel_via_api(scene, monkeypatch):
+    import time
+
+    _, _, planner, start = scene
+    node = planner.graph.nodes[planner.graph.edges["e_3t2_1"].to_node]
+    now = start
+    monkeypatch.setattr(time, "time", lambda: now)
+    with TestClient(app) as client:
+        mission = client.post(
+            "/api/v2/dispatch/missions",
+            json={
+                "vehicle_id": "AMB-339",
+                "origin": ORIGIN.to_dict(),
+                "scene": {"lat": node.lat, "lon": node.lon},
+            },
+        ).json()
+        mid = mission["mission_id"]
+        url = f"/api/v2/dispatch/missions/{mid}"
+        endpoint = f"/api/v2/corridor/readiness/{mid}"
+        plan = mission["plan"]
+        assert plan["route_edges"] == [EDGE, "e_3t2_1"]
+        assert client.get(endpoint).json()["state"] == "UNKNOWN"
+
+        def send(seq):
+            body = readiness_event(plan, now, seq).model_dump()
+            result = client.post(url + "/plan", json=body)
+            result.raise_for_status()
+            return result.json()["readiness"]
+
+        assert send(1)["state"] == "PREPARING"
+        assert client.get(endpoint).json()["segments"][0]["observations"] == 1
+        now += 1
+        ready = send(2)
+        assert ready["state"] == "READY"
+        assert ready["handover"] == {"action": "OPERATOR_REVIEW", "valid_until": now + 5}
+        now += 1
+        client.post(url + "/gps", json=position(planner.graph, 0.99)).raise_for_status()
+        arrival = client.get(endpoint).json()
+        assert arrival["state"] == "PREPARING" and arrival["handover"] is None
+        assert arrival["segments"][0]["arrival_recheck_at"] == now
+        assert send(3)["state"] == "PREPARING"
+        now += 1
+        assert send(4)["state"] == "READY"
+        now += 5
+        expired = client.get(endpoint).json()
+        assert expired["state"] == "PARTIAL" and expired["handover"] is None
+        assert send(5)["state"] == "PREPARING"
+        now += 1
+        assert send(6)["state"] == "READY"
+        client.post(url + "/cancel", json={}).raise_for_status()
+        released = client.get(endpoint).json()
+        assert released["state"] == "RELEASED" and released["handover"] is None
+
+
+@pytest.mark.parametrize(
+    ("fault", "expected"),
+    [
+        ("occlusion", "PARTIAL"),
+        ("blind_spot", "PARTIAL"),
+        ("low_confidence", "PARTIAL"),
+        ("queue", "NOT_READY"),
+        ("occupancy", "NOT_READY"),
+        ("obstacle", "BLOCKED"),
+        ("expired", "UNKNOWN"),
+        ("wrong_phase", "PARTIAL"),
+        ("conflict", "NOT_READY"),
+        ("absent", "UNKNOWN"),
+        ("no_ev_capacity", "PARTIAL"),
+        ("blocked_exit", "BLOCKED"),
+    ],
+)
+def test_readiness_revokes_segment_on_incomplete_or_unsafe_evidence(scene, fault, expected):
+    _, mission, planner, now = scene
+    plan = planner.refresh(mission, None, now)
+    for seq in (1, 2):
+        event = readiness_event(plan, now, seq)
+        result = planner.refresh(mission, None, now, event)["readiness"]
+        now += 1
+    # Longer default mission has unobserved edges beyond the protected turn.
+    assert result["state"] == "PARTIAL" and result["segments"][0]["state"] == "READY"
+    event = readiness_event(plan, now, 3)
+    sample = event.readiness[EDGE]
+    roi = sample.regions[0]
+    if fault == "occlusion":
+        roi.visibility = "OCCLUDED"
+    elif fault == "blind_spot":
+        roi.end = 0.9
+    elif fault == "low_confidence":
+        roi.confidence = 0.79
+    elif fault == "queue":
+        roi.queue_m = 3
+    elif fault == "occupancy":
+        roi.occupancy = 0.3
+    elif fault == "obstacle":
+        roi.obstruction_clear = False
+    elif fault == "expired":
+        sample.observed_at = now - 10
+    elif fault == "wrong_phase":
+        sample.phase.to_edge = "edge_a_to_na"
+    elif fault == "conflict":
+        sample.phase.conflicts_red = False
+    elif fault == "absent":
+        del event.readiness[EDGE]
+    elif fault == "blocked_exit":
+        event.downstream[EDGE].exit_open = False
+    else:
+        event.downstream[EDGE].turn_batch["edge_a_to_b_0"].pop("emergency_ambulance")
+    revoked = planner.refresh(mission, None, now, event)["readiness"]
+    assert revoked["segments"][0]["state"] == expected
+    assert revoked["handover"] is None
+    new = readiness_event(plan, now + 1, 4)
+    assert (
+        planner.refresh(mission, None, now + 1, new)["readiness"]["segments"][0]["state"]
+        == "PREPARING"
+    )
+
+
+def test_readiness_cannot_promote_camera_snapshot_or_missing_camera(scene):
+    from datetime import UTC, datetime
+
+    _, mission, planner, now = scene
+    plan = planner.refresh(mission, None, now)
+    event = readiness_event(plan, now, 1).model_dump()
+    event["edges"] = {EDGE: {"camera_id": "fixture-camera"}}
+    reading = {
+        "traffic_observation": {
+            "quality": "USABLE",
+            "edge_id": EDGE,
+            "captured_at": datetime.fromtimestamp(now, UTC),
+        },
+        "congestion": {"freshness": "FRESH", "occupancy_proxy": 0, "queue_length_m": 0},
+    }
+    result = planner.refresh(
+        mission, None, now, PlanEvent.model_validate(event), lambda _: reading
+    )["readiness"]
+    assert result["segments"][0]["reason"] == "CAMERA_SNAPSHOT_ONLY"
+    lost = planner.refresh(mission, None, now + 1, camera_read=lambda _: None)["readiness"]
+    assert lost["segments"][0]["state"] == "UNKNOWN" and lost["handover"] is None
+
+
+def test_readiness_requires_distinct_storage_and_resets_across_unobserved_expiry(scene):
+    _, mission, planner, now = scene
+    plan = planner.refresh(mission, None, now)
+
+    def row(event, clock):
+        return planner.refresh(mission, None, clock, event)["readiness"]["segments"][0]
+
+    assert row(readiness_event(plan, now, 1), now)["observations"] == 1
+    event = readiness_event(plan, now + 1, 2)
+    event.downstream[EDGE].observed_at = now
+    assert row(event, now + 1)["observations"] == 1
+    current = readiness_event(plan, now + 2, 3)
+    assert row(current, now + 2)["state"] == "READY"
+    repeated = current.model_copy(deep=True)
+    repeated.event_seq = 4
+    repeated.readiness[EDGE].phase.valid_until += 3
+    assert row(repeated, now + 3)["valid_until"] == now + 7
+    assert row(readiness_event(plan, now + 8, 5), now + 8)["observations"] == 1
+
+
+def test_readiness_roi_continuity_and_aggregate():
+    from controller.scheduler.corridor_readiness import Region, aggregate, region_status
+
+    fields = {
+        "visibility": "CLEAR",
+        "confidence": 0.8,
+        "queue_m": 0,
+        "occupancy": 0.2,
+        "obstruction_clear": True,
+    }
+    spans = [Region(start=0.4, end=1, **fields), Region(start=0, end=0.4, **fields)]
+    assert region_status(spans) is None
+    spans[1].end = 0.39
+    assert region_status(spans) == ("PARTIAL", "COVERAGE_GAP")
+    assert aggregate([]) == "UNKNOWN"
+    assert aggregate(["RELEASED", "READY"]) == "READY"
+    assert aggregate(["READY", "UNKNOWN"]) == "PARTIAL"
+    assert aggregate(["UNKNOWN", "BLOCKED"]) == "BLOCKED"
+
+
 def edge_row(plan, eid=EDGE):
     return next(row for row in plan["edges"] if row["edge_id"] == eid)
 

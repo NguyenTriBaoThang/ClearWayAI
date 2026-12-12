@@ -16,6 +16,7 @@ from apps.api.src.routers import (
     simulations_router,
 )
 from apps.api.src.routers.cameras import router as camera_router
+from apps.api.src.routers.dispatch import readiness_router
 from apps.api.src.schemas import HealthResponse, ModuleStatus, SystemStatusResponse, utc_now
 from apps.api.src.websocket import ws_manager
 
@@ -45,6 +46,7 @@ app.include_router(replay_router)
 app.include_router(audit_router)
 app.include_router(hardware_router)
 app.include_router(dispatch_router)
+app.include_router(readiness_router)
 app.include_router(routing_router)
 app.include_router(camera_router)
 

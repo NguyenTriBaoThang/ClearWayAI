@@ -21,7 +21,7 @@
 | **T74** | INFLOW GATING CONTROLLER | C | T72, T73 | **PASS** (bounded SUMO turn delay, paired backlog and feeder measurements) | [T74.md](task-reports/T74.md) |
 | **T75** | JOINT DRAIN–GATE OPTIMIZATION | C | T73, T74 | **PASS** (rolling SUMO rollout search, matched baselines and timeout fallback) | [T75.md](task-reports/T75.md) |
 | **T76** | NETWORK ADVISORY & VMS | C | T72, T75 | **PASS** (zone-scoped mock feed, expiring map and 3D LED advisories) | [T76.md](task-reports/T76.md) |
-| **T77** | CORRIDOR READINESS & HANDOVER | C | T75, T76 | PENDING | — |
+| **T77** | CORRIDOR READINESS & HANDOVER | C | T75, T76 | **PASS** (simulation readiness and expiring operator handover proposal) | [T77.md](task-reports/T77.md) |
 | **T78** | MISSION SAFETY, SECURITY & RECOVERY V2 | C | T72, T77 | PENDING | — |
 | **T79** | HCMC ROAD NETWORK SUMO SCENARIO | D | T64, T75 | PENDING | — |
 | **T80** | LIVE-SEEDED SHADOW SIMULATION | D | T66, T79 | PENDING | — |

@@ -31,6 +31,7 @@ from controller.scheduler.dispatch_planner import PlanEvent
 from controller.vms.vms_manager import vms_manager
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
+readiness_router = APIRouter(prefix="/api/v2/corridor", tags=["Dispatch V2"])
 
 
 @router.get("/advisories")
@@ -255,3 +256,8 @@ def update_dispatch_plan(mission_id: str, event: PlanEvent) -> dict:
         return refresh_plan(dispatch_manager_v2.get_mission(mission_id), event)
     except (DispatchConflictError, DispatchValidationError, DispatchNotFoundError) as exc:
         raise _handle_domain_error(exc) from exc
+
+
+@readiness_router.get("/readiness/{mission_id}")
+def get_corridor_readiness(mission_id: str) -> dict:
+    return get_dispatch_plan(mission_id)["readiness"]

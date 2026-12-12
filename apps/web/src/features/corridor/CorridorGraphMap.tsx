@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
 import { DownstreamStorage } from './DownstreamStorage';
+import { CorridorReadiness } from './CorridorReadiness';
 import { zones, type Zone, type Advisory } from './networkFeed';
 import { useNetworkAdvisories } from './useNetworkAdvisories';
 import './corridorGraph.css';
@@ -129,5 +130,6 @@ export function CorridorGraphMap() {
         {e.alternative_link && <> Cân nhắc đường {e.alternative_link.name}.</>}
       </p>) : <p>{connected ? 'No current advisory in this zone.' : 'Advisory feed unavailable.'}</p>}</div>
     <DownstreamStorage />
+    <CorridorReadiness />
   </section>;
 }
