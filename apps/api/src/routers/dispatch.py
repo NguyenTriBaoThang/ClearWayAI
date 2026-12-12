@@ -5,9 +5,12 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
+from apps.api.src import dispatch_access
+from apps.api.src.config import settings
+from apps.api.src.dispatch_access import require_operator
 from apps.api.src.dispatch_runtime import (
     camera_read,
     dispatch_manager_v2,
@@ -32,6 +35,25 @@ from controller.vms.vms_manager import vms_manager
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
 readiness_router = APIRouter(prefix="/api/v2/corridor", tags=["Dispatch V2"])
+
+
+@router.get("/security/context")
+def security_context(response: Response) -> dict:
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "instance_id": dispatch_access.access.boot,
+        "mode": settings.SAFETY_MODE,
+        "source": "DEMO_DISPATCH",
+        "as_of": time.time(),
+    }
+
+
+@router.get("/security/audit", dependencies=[Depends(require_operator)])
+def security_audit(response: Response) -> dict:
+    context = security_context(response)
+    authority = dispatch_access.access
+    with authority.lock:
+        return context | {"events": list(authority.audit)}
 
 
 @router.get("/advisories")
@@ -103,7 +125,9 @@ def _handle_domain_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-@router.post("/missions", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/missions", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_operator)]
+)
 def create_dispatch_mission(
     req: DispatchMissionCreateV2,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
@@ -137,13 +161,13 @@ def create_dispatch_mission(
         raise _handle_domain_error(exc) from exc
 
 
-@router.get("/missions")
+@router.get("/missions", dependencies=[Depends(require_operator)])
 def list_dispatch_missions() -> list[dict[str, Any]]:
     """List all V2 dispatch missions."""
     return [m.to_dict() for m in dispatch_manager_v2.list_missions()]
 
 
-@router.get("/missions/{mission_id}")
+@router.get("/missions/{mission_id}", dependencies=[Depends(require_operator)])
 def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
     """Retrieve a V2 dispatch mission and its full audit history."""
     try:
@@ -152,7 +176,7 @@ def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
         raise _handle_domain_error(exc) from exc
 
 
-@router.post("/missions/{mission_id}/transition")
+@router.post("/missions/{mission_id}/transition", dependencies=[Depends(require_operator)])
 def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> dict[str, Any]:
     """Transition a V2 mission through its validated state machine."""
     try:
@@ -160,7 +184,7 @@ def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> di
             mission = dispatch_manager_v2.transition_status(
                 mission_id=mission_id,
                 target_status=req.target_status,
-                actor=req.actor,
+                actor="demo-operator",
                 reason=req.reason,
             )
             return mission.to_dict() | {"plan": refresh_plan(mission)}
@@ -168,7 +192,9 @@ def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> di
         raise _handle_domain_error(exc) from exc
 
 
-@router.post("/missions/{mission_id}/confirm-patient-pickup")
+@router.post(
+    "/missions/{mission_id}/confirm-patient-pickup", dependencies=[Depends(require_operator)]
+)
 def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict[str, Any]:
     """Operator confirmation to initiate Stage 2 (SCENE_TO_HOSPITAL) from ON_SCENE."""
     try:
@@ -180,7 +206,7 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
         with planner.lock:
             mission = dispatch_manager_v2.confirm_patient_pickup(
                 mission_id=mission_id,
-                operator_id=req.operator_id,
+                operator_id="demo-operator",
                 hospital=hospital,
             )
             return mission.to_dict() | {"plan": refresh_plan(mission)}
@@ -188,14 +214,14 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
         raise _handle_domain_error(exc) from exc
 
 
-@router.post("/missions/{mission_id}/cancel")
+@router.post("/missions/{mission_id}/cancel", dependencies=[Depends(require_operator)])
 def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, Any]:
     """Cancel a V2 dispatch mission with audit reason."""
     try:
         with planner.lock:
             mission = dispatch_manager_v2.cancel_mission(
                 mission_id=mission_id,
-                actor=req.actor,
+                actor="demo-operator",
                 reason=req.reason,
             )
             return mission.to_dict() | {"plan": refresh_plan(mission)}
@@ -203,7 +229,7 @@ def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, 
         raise _handle_domain_error(exc) from exc
 
 
-@router.post("/missions/{mission_id}/gps")
+@router.post("/missions/{mission_id}/gps", dependencies=[Depends(require_operator)])
 def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, Any]:
     """Ingest simulated/authorized GPS coordinates for an active V2 mission."""
     try:
@@ -250,7 +276,7 @@ def get_dispatch_plan(mission_id: str) -> dict:
         raise _handle_domain_error(exc) from exc
 
 
-@router.post("/missions/{mission_id}/plan")
+@router.post("/missions/{mission_id}/plan", dependencies=[Depends(require_operator)])
 def update_dispatch_plan(mission_id: str, event: PlanEvent) -> dict:
     try:
         return refresh_plan(dispatch_manager_v2.get_mission(mission_id), event)

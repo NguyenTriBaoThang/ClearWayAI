@@ -201,12 +201,13 @@ fixture mode, graph version and attribution.
 
 Each upcoming edge reports seconds from the response's Unix `as_of` time to edge entry and junction arrival, with lower and upper arrival estimates. A GPS fix expires after 15 s. Edge travel times expire after 30 s and traffic observations after 10 s. Camera IDs refer to the T69 catalog. Camera photos and replay clocks cannot establish a current phase-specific clearance bound. An observed stationary stream without a fresh travel-time estimate leaves arrival at that junction and later arrivals unknown.
 
-For a local example, start the API on port 8000 and run this PowerShell block. It uses the public coordinates in the offline graph and supplies a simulated queue measurement.
+For a local example, configure the demo operator key under [Mission safety](#mission-safety-and-recovery-t78), start the API on port 8000 and run this PowerShell block. It uses the public coordinates in the offline graph and supplies a simulated queue measurement.
 
 ```powershell
 $base = 'http://localhost:8000/api/v2/dispatch/missions'
 $post = @{ Method = 'Post'; ContentType = 'application/json' }
-$mission = Invoke-RestMethod @post -Uri $base -Body '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}'
+$dispatch = '/api/v2/dispatch/missions'
+$mission = '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}' | python -m scripts.dispatch_request $dispatch --body - | ConvertFrom-Json
 $sample = @{ timestamp = $mission.created_at; queue_length_m = 10 }
 $edge = @{ plan_id = 'NODE_A_EB_THROUGH_90S'; history = @($sample) }
 $query = @{ route_version = $mission.route_version; source = 'SUMO'; transition_s = 6; buffer_s = 3; edges = @{ e_ntmk_1 = $edge } }
@@ -234,11 +235,10 @@ The moving horizon uses 750 m and 45 s. A signed T71 deadline, a fresh side-queu
 To inspect an active window, start the local API and run this PowerShell example with the public simulation fixture.
 
 ```powershell
-$base = 'http://localhost:8000/api/v2/dispatch/missions'
-$post = @{ Method = 'Post'; ContentType = 'application/json' }
-$mission = Invoke-RestMethod @post -Uri $base -Body '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}'
-$uri = "$base/$($mission.mission_id)"
-$gps = Invoke-RestMethod @post -Uri "$uri/gps" -Body '{"lat":10.77378202,"lon":106.69186308,"speed_kmh":40}'
+$dispatch = '/api/v2/dispatch/missions'
+$mission = '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}' | python -m scripts.dispatch_request $dispatch --body - | ConvertFrom-Json
+$uri = "$dispatch/$($mission.mission_id)"
+$gps = '{"lat":10.77378202,"lon":106.69186308,"speed_kmh":40}' | python -m scripts.dispatch_request "$uri/gps" --body - | ConvertFrom-Json
 $stamp = $gps.current_gps.timestamp
 $evidence = @{
     route_id = $gps.plan.route_id; route_version = $gps.plan.route_version; event_seq = 1
@@ -258,7 +258,7 @@ foreach ($i in 0..2) {
 }
 $batch['edge_a_to_b_0'] = @{car = 4; emergency_ambulance = 1}
 $evidence.downstream = @{e_ntmk_1 = @{to_edge = 'e_3t2_1'; profile = 'SUMO_SPILLBACK_SINGLE_FILE_V1'; observed_at = $stamp; window_s = 60; coverage = 'FULL'; exit_open = $true; lanes = $lanes; turn_batch = $batch}}
-$plan = Invoke-RestMethod @post -Uri "$uri/plan" -Body ($evidence | ConvertTo-Json -Depth 8)
+$plan = $evidence | ConvertTo-Json -Depth 8 | python -m scripts.dispatch_request "$uri/plan" --body - | ConvertFrom-Json
 $plan.edges | Where-Object edge_id -eq 'e_ntmk_1' | Select-Object state, deadline_at, reason, expected_benefit_s, confidence, reservation
 ```
 
@@ -320,6 +320,18 @@ $evidence.readiness = @{e_ntmk_1=@{observed_at=$stamp; regions=@($roi); phase=$p
 The region extents are fractions of distance along the edge. The observation timestamp covers its regions and phase or terminal measurement together. This fixture requires continuous coverage from 0 to 1, confidence of at least 0.8, no observed obstruction or queue, and occupancy of at most 0.2 in every region. A terminal observation supplies `terminal_stop_before_junction` and `terminal_free_m` for the stopping place. A snapshot from a configured camera can establish partial visibility. A lost camera produces an unknown segment.
 
 Readiness requires two successive observations with advancing segment and, for turns, downstream timestamps. Read requests and retries add no observations. Evidence expires at the earliest applicable phase, downstream, GPS, mission, event or ten-second observation deadline. Entering another edge or approaching within 50 m of its downstream end starts an arrival recheck. Passed segments are released. These thresholds apply to the isolated fixture. The simulation proposal asks an operator to review the evidence and does not grant right of way. [Verification report](../docs/v2/task-reports/T77.md)
+
+### Mission safety and recovery (T78)
+
+Run the demo API with one worker. Generate a random operator key in a local PowerShell session before starting the API, and give the local operator client the same environment through the parent process. The following command sets the key in that session.
+
+```powershell
+$env:CLEARWAY_DEMO_OPERATOR_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+The operator client signs the HTTP method, path, exact body digest, idempotency key, timestamp and nonce for the current server instance. Use a fresh signature for each retry and keep the same idempotency key when retrying mission creation. Missing credentials disable privileged access. Each signed request is valid for 30 seconds. A single operator credential allows 120 accepted requests per 30 seconds. Cancellation has a separate allowance so telemetry traffic cannot exhaust it. Mission writes, private mission reads, rerouting and LED emulator commands require this role. Operational plan and readiness views remain available to observers. Authentication decisions are recorded under the `clearway.dispatch.access` logger. A signed `GET /api/v2/dispatch/security/audit` returns the 256 most recent access decisions in the current process. [Local client](../scripts/dispatch_request.py)
+
+Only the server's `SAFETY_MODE=SIMULATION` with `SIMULATION_ONLY=true` enables control. `OBSERVE` and `REPLAY` allow inspection. The HTTP hardware bridge is restricted to the emulator. Synthetic junction timings are loaded per node from the bundled SUMO network. A restarted signal emulator starts in all-red clearance. Withdrawn and expired overrides rejoin the nominal program through the gateway. The mission plan lists passed and remaining links under `link_recovery`. A fresh simulated arrival fix within 50 m of the destination is required to end a passing leg. Cancellation releases outstanding reservations immediately. [Verification and scope](../docs/v2/task-reports/T78.md)
 
 ## 10. V2X Cryptographic Security & Anti-Replay
 

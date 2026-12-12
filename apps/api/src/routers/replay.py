@@ -13,6 +13,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, status
 
 from apps.api.src.database import db
+from apps.api.src.dispatch_access import require_simulation
 from apps.api.src.schemas import (
     ReplayLoadRequest,
     ReplayLoadResponse,
@@ -90,6 +91,7 @@ def load_replay(
 
     # 3. If still empty, generate synthetic demo baseline snapshots for playback testing
     if not snapshots:
+        require_simulation()
         runner = SimulationManager(step_length=0.1)
         runner.start()
         for _ in range(10):

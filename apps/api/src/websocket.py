@@ -14,6 +14,7 @@ from typing import Any
 
 from fastapi import WebSocket, WebSocketDisconnect
 
+from apps.api.src.dispatch_access import simulation_control_allowed
 from apps.api.src.schemas import TelemetrySnapshotSchema
 
 logger = logging.getLogger("clearway.websocket")
@@ -216,6 +217,12 @@ class WebSocketManager:
             }
 
         elif action in ("pause", "resume", "play", "step", "seek", "speed"):
+            if not simulation_control_allowed():
+                return {
+                    "event": "error",
+                    "simulation_id": channel,
+                    "message": "Read-only server mode",
+                }
             # Acknowledge control command dispatched over WebSocket
             return {
                 "event": f"command_ack_{action}",

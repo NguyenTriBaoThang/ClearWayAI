@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from apps.api.src.dispatch_access import require_operator, require_simulation
 from apps.api.src.schemas import (
     ESP32BridgeStatusResponse,
     ESP32CommandRequest,
@@ -52,9 +53,16 @@ def get_hardware_status() -> ESP32BridgeStatusResponse:
         ) from None
 
 
-@router.post("/command")
+def require_emulator():
+    require_simulation()
+    if not hardware_bridge.config.simulation_mode:
+        raise HTTPException(403, "HTTP bench commands require the isolated emulator")
+
+
+@router.post("/command", dependencies=[Depends(require_operator)])
 def send_hardware_command(cmd_req: ESP32CommandRequest) -> dict[str, Any]:
     """Execute a manual control command on the physical testbench (e.g. LAMP_TEST, RESET_FAULTS)."""
+    require_emulator()
     try:
         if cmd_req.command == "LAMP_TEST":
             return hardware_bridge.trigger_lamp_test()
@@ -76,9 +84,10 @@ def send_hardware_command(cmd_req: ESP32CommandRequest) -> dict[str, Any]:
         ) from None
 
 
-@router.post("/sync")
+@router.post("/sync", dependencies=[Depends(require_operator)])
 def sync_corridor_to_hardware(sync_req: ESP32SyncRequest) -> dict[str, Any]:
     """Synchronize multi-intersection signal phase states to physical hardware LEDs."""
+    require_emulator()
     try:
         ack = hardware_bridge.sync_corridor(
             nodes_state=sync_req.nodes,

@@ -246,10 +246,13 @@ def audit_corridor_safety(
     )
 
     # Audit via independent safety gateway
-    audit = safety_gateway.audit_corridor_phases(
-        proposed_phases=plan.commanded_phases,
-        sim_time=t_now,
-    )
+    try:
+        audit = safety_gateway.audit_corridor_phases(
+            proposed_phases=plan.commanded_phases,
+            sim_time=t_now,
+        )
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
     # Log any interventions
     for nid, report in audit.reports_by_node.items():

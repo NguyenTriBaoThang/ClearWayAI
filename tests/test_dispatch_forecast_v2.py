@@ -5,11 +5,9 @@ import json
 from datetime import UTC, datetime
 
 import pytest
-from fastapi.testclient import TestClient
 
 from ai.clearance import dispatch_prediction as dp
 from ai.clearance.calibrate_dispatch import LABELS, calibrate
-from apps.api.src.main import app
 from controller.mission.dispatch_forecast import ForecastRequest, forecast
 from controller.mission.dispatch_mission import (
     DispatchConflictError,
@@ -237,6 +235,8 @@ def test_second_leg_discards_first_leg_reservation(trip):
         mission.mission_id, first.route_id, 3, first.edge_ids, mission.created_at
     )
     for status in ("PLANNED", "PREPARING", "READY", "PASSING", "ON_SCENE"):
+        if status == "ON_SCENE":
+            manager.update_gps(mission.mission_id, TARGET.lat, TARGET.lon)
         manager.transition_status(mission.mission_id, DispatchMissionStatus(status))
     manager.confirm_patient_pickup(
         mission.mission_id, "operator", GeoCoordinate(10.762622, 106.660172)
@@ -253,8 +253,8 @@ def test_second_leg_discards_first_leg_reservation(trip):
     assert result["edges"] and result["route_id"] != prior.route_id
 
 
-def test_http_forecast_and_phase_gates():
-    with TestClient(app) as client:
+def test_http_forecast_and_phase_gates(operator_client):
+    with operator_client() as client:
         base = "/api/v2/dispatch/missions"
         mission = client.post(
             base, json={"origin": ORIGIN.to_dict(), "scene": TARGET.to_dict()}

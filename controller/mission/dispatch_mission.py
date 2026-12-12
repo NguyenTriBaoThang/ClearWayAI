@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 import time
 import uuid
@@ -340,7 +341,11 @@ class DispatchMissionManagerV2:
                 f"Vehicle '{vehicle_id}' is not authorized for priority dispatch."
             )
 
-        if ttl_sec <= 0:
+        if mode not in {"SIMULATION", "DEMO_FIXTURE"} or source != "SIMULATED_DISPATCH":
+            raise DispatchPermissionError(
+                "A demo mission requires a simulated dispatch source and mode"
+            )
+        if not math.isfinite(ttl_sec) or ttl_sec <= 0:
             raise DispatchValidationError("ttl_sec must be strictly positive.")
 
         payload_hash = self._compute_payload_hash(vehicle_id, origin, scene, hospital)
@@ -445,6 +450,28 @@ class DispatchMissionManagerV2:
 
         now = time.time()
         prev = str(mission.status)
+        if mission.status == DispatchMissionStatus.PASSING and target_status in {
+            DispatchMissionStatus.ON_SCENE,
+            DispatchMissionStatus.RECOVERY,
+        }:
+            from controller.routing.gis_router import haversine_meters
+
+            target = (
+                mission.scene
+                if mission.current_leg == MissionLeg.DISPATCH_TO_SCENE
+                else mission.hospital
+            )
+            gps = mission.current_gps
+            if (
+                not target
+                or not gps
+                or gps.source != "SIMULATED_GPS"
+                or not 0 <= now - gps.timestamp < 15
+                or haversine_meters(gps.lat, gps.lon, target.lat, target.lon) > 50
+            ):
+                raise DispatchConflictError(
+                    "A fresh arrival fix is required to release the remaining leg"
+                )
         mission.status = target_status
         mission.updated_at = now
         mission.audit_trail.append(

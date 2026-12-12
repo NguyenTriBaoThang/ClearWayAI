@@ -2,12 +2,16 @@
 
 import time
 
-from fastapi.testclient import TestClient
+import pytest
 
-from apps.api.src.main import app
 from controller.mission.dispatch_mission import DispatchMissionManagerV2
 
-client = TestClient(app)
+
+@pytest.fixture
+def client(operator_client):
+    with operator_client() as signed:
+        yield signed
+
 
 # Public / simulated HCMC coordinates (District 1 / Cho Ray Hospital area)
 ORIGIN_HCMC = {"lat": 10.776889, "lon": 106.700806, "label": "Ben Thanh Dispatch Hub"}
@@ -15,7 +19,7 @@ SCENE_HCMC = {"lat": 10.762622, "lon": 106.660172, "label": "Ly Thuong Kiet Scen
 HOSPITAL_HCMC = {"lat": 10.757766, "lon": 106.659632, "label": "Cho Ray Hospital"}
 
 
-def test_create_two_stage_mission_and_full_lifecycle():
+def test_create_two_stage_mission_and_full_lifecycle(client):
     """Verify full 2-stage lifecycle: Stage 1 (to scene) -> confirm pickup -> Stage 2 (to hospital)."""
     res = client.post(
         "/api/v2/dispatch/missions",
@@ -37,6 +41,10 @@ def test_create_two_stage_mission_and_full_lifecycle():
 
     # Stage 1 transitions: RECEIVED -> PLANNED -> PREPARING -> READY -> PASSING -> ON_SCENE
     for next_status in ["PLANNED", "PREPARING", "READY", "PASSING", "ON_SCENE"]:
+        if next_status == "ON_SCENE":
+            client.post(
+                f"/api/v2/dispatch/missions/{mission_id}/gps", json=SCENE_HCMC
+            ).raise_for_status()
         tr = client.post(
             f"/api/v2/dispatch/missions/{mission_id}/transition",
             json={"target_status": next_status, "actor": "scheduler_v2"},
@@ -58,6 +66,10 @@ def test_create_two_stage_mission_and_full_lifecycle():
 
     # Stage 2 transitions: PLANNED -> PREPARING -> PASSING -> RECOVERY -> CLOSED
     for next_status in ["PREPARING", "READY", "PASSING", "RECOVERY", "CLOSED"]:
+        if next_status == "RECOVERY":
+            client.post(
+                f"/api/v2/dispatch/missions/{mission_id}/gps", json=HOSPITAL_HCMC
+            ).raise_for_status()
         tr = client.post(
             f"/api/v2/dispatch/missions/{mission_id}/transition",
             json={"target_status": next_status, "actor": "scheduler_v2"},
@@ -71,7 +83,7 @@ def test_create_two_stage_mission_and_full_lifecycle():
     assert len(hist.json()["audit_trail"]) >= 11
 
 
-def test_stage_2_blocked_without_on_scene_or_hospital():
+def test_stage_2_blocked_without_on_scene_or_hospital(client):
     """Stage 2 cannot start before ON_SCENE and cannot start without hospital coordinates."""
     res = client.post(
         "/api/v2/dispatch/missions",
@@ -92,6 +104,7 @@ def test_stage_2_blocked_without_on_scene_or_hospital():
     assert early.status_code == 409
 
     # Move to ON_SCENE
+    client.post(f"/api/v2/dispatch/missions/{mission_id}/gps", json=SCENE_HCMC).raise_for_status()
     for st in ["PLANNED", "READY", "PASSING", "ON_SCENE"]:
         client.post(
             f"/api/v2/dispatch/missions/{mission_id}/transition",
@@ -106,7 +119,7 @@ def test_stage_2_blocked_without_on_scene_or_hospital():
     assert no_hosp.status_code == 422
 
 
-def test_wgs84_validation_and_swapped_lon_lat():
+def test_wgs84_validation_and_swapped_lon_lat(client):
     """Reject out-of-range coordinates and swapped (lon, lat) order."""
     # Swapped HCMC (lat=106.7, lon=10.7)
     res_swapped = client.post(
@@ -131,7 +144,7 @@ def test_wgs84_validation_and_swapped_lon_lat():
     assert res_oob.status_code == 422
 
 
-def test_unauthorized_vehicle_and_real_priority_forbidden():
+def test_unauthorized_vehicle_and_real_priority_forbidden(client):
     """Reject unauthorized vehicle and reject any client trying to grant real public priority."""
     res_unauth = client.post(
         "/api/v2/dispatch/missions",
@@ -155,7 +168,7 @@ def test_unauthorized_vehicle_and_real_priority_forbidden():
     assert res_real.status_code == 403
 
 
-def test_idempotency_retry_and_conflict():
+def test_idempotency_retry_and_conflict(client):
     """Same idempotency key + payload returns existing mission; different payload returns 409."""
     key = "idem-retry-key-777"
     r1 = client.post(
@@ -185,7 +198,7 @@ def test_idempotency_retry_and_conflict():
     assert r3.status_code == 409
 
 
-def test_cancellation_invalid_transition_gps_and_expiry():
+def test_cancellation_invalid_transition_gps_and_expiry(client):
     """Verify cancellation, invalid transitions, simulated GPS updates, and TTL expiry."""
     # 1. GPS update + cancellation
     r1 = client.post(

@@ -15,7 +15,7 @@ from controller.mission.dispatch_mission import (
     DispatchMissionV2,
     DispatchValidationError,
 )
-from controller.routing.corridor_graph import build_corridor_for_path
+from controller.routing.corridor_graph import SUMO_NETWORK, build_corridor_for_path
 from controller.routing.gis_router import (
     OSM_ODBL_ATTRIBUTION,
     HCMCRoadGraph,
@@ -74,7 +74,7 @@ class DispatchPlanner:
     def __init__(self, graph: HCMCRoadGraph):
         self.graph = graph
         self.config = CorridorCoordinatorConfig()
-        self.gateway = SignalSafetyGateway()
+        self.gateway = SignalSafetyGateway.for_simulation_network(SUMO_NETWORK)
         self.inflow_gate = InflowGate(self.gateway)
         self.lock = RLock()
         self.plans: dict[str, MissionPlan] = {}
@@ -242,7 +242,9 @@ class DispatchPlanner:
         if max(now, prediction["deadline_at"]) >= latest_start:
             row["reason"] = "STORAGE_HORIZON_TOO_SHORT"
             return
-        review = self.gateway.review_advisory_window(colors, event.transition_s, service)
+        review = self.gateway.review_advisory_window(
+            colors, event.transition_s, service, prediction["sumo_signal_id"]
+        )
         row["safety_review"] = review
         if review != "ADVISORY_WINDOW_ACCEPTED":
             row["reason"] = review
@@ -289,11 +291,12 @@ class DispatchPlanner:
         now: float,
         event: PlanEvent | None = None,
         camera_read=None,
+        control_enabled: bool = True,
     ) -> dict:
         with self.lock:
-            return self._refresh(mission, reservation, now, event, camera_read)
+            return self._refresh(mission, reservation, now, event, camera_read, control_enabled)
 
-    def _refresh(self, mission, reservation, now, event, camera_read):
+    def _refresh(self, mission, reservation, now, event, camera_read, control_enabled):
         mid = mission.mission_id
         state = self.plans.setdefault(mid, MissionPlan())
         self.claims = {k: v for k, v in self.claims.items() if v["expires_at"] > now}
@@ -311,6 +314,12 @@ class DispatchPlanner:
             if event:
                 raise DispatchConflictError(stopped) from exc
         accepted = state.event
+        if not control_enabled:
+            stopped = stopped or "OBSERVATION_ONLY"
+            self._release(mid)
+            state.valid_until = min(state.valid_until, now)
+            if event:
+                raise DispatchConflictError("Server mode is read-only")
         valid_until = state.valid_until
         if event:
             next_edges = dict(zip(state.path, state.path[1:], strict=False))
@@ -380,7 +389,20 @@ class DispatchPlanner:
             for edge in prediction["edges"]:
                 rows[edge["edge_id"]]["downstream"] = storage.get(edge["edge_id"])
                 self._schedule(mission, state, rows[edge["edge_id"]], edge, now)
+            if reservation and reservation.route_id == state.route_id:
+                reservation.passed_edges.update(state.passed)
         current = state.event if not stopped and now < state.valid_until else None
+        stream_lost = current and any(
+            inputs.camera_id and eid not in state.passed and not forecasts[eid].get("camera_roi")
+            for eid, inputs in current.edges.items()
+        )
+        if stream_lost:
+            self._release(mid)
+            for row in rows.values():
+                if row["reservation"]:
+                    row.update(state="MONITORING", reason="STREAM_LOST", reservation=None)
+        gps = mission.current_gps
+        gate_gps = gps and gps.source == "SIMULATED_GPS" and 0 <= now - gps.timestamp < 15
         gate_row: dict = next(
             (
                 row
@@ -398,9 +420,13 @@ class DispatchPlanner:
             gate_row,
             rows.get(turn["to_edge"], {}).get("downstream") if turn else None,
             current.side_queues.get(gate_row["edge_id"]) if current and gate_row else None,
-            active=not stopped and mission.mode in {"SIMULATION", "DEMO_FIXTURE"},
+            active=not stopped
+            and not stream_lost
+            and gate_gps
+            and mission.mode in {"SIMULATION", "DEMO_FIXTURE"},
             source=current.source if current else None,
-            stopped=stopped,
+            stopped=stopped
+            or ("STREAM_LOST" if stream_lost else "GPS_LOST" if not gate_gps else None),
         )
         priorities = {"SCENE_ZONE": 0, "FEEDER_DOWNSTREAM": 1, "ROUTE": 2}
         return {
@@ -413,6 +439,11 @@ class DispatchPlanner:
             "route_id": state.route_id,
             "route_version": state.version or mission.route_version,
             "route_edges": list(state.path),
+            "link_recovery": {
+                "passed_edges": [eid for eid in state.path if eid in state.passed],
+                "remaining_edges": [eid for eid in state.path if eid not in state.passed],
+                "reason": stopped or "GPS_CONFIRMED_PASSAGE",
+            },
             "previous_route": state.previous_route,
             "readiness": corridor_readiness(
                 mission, state, self.graph, forecasts, rows, gate, current, stopped, now

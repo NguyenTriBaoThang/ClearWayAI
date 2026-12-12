@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from apps.api.src.schemas import TelemetrySnapshotSchema
+from controller.safety.signal_safety_gateway import SignalSafetyGateway
 from simulation.traci.telemetry_collector import TelemetryCollector
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -39,17 +40,25 @@ class SyntheticCorridorEngine:
         # Active vehicles currently in the network
         self.active_vehicles: dict[str, dict[str, Any]] = {}
 
-        # Signal state (Nominal 72s NEMA cycle)
-        # 0-35s: EB/WB Green (Phase 0)
-        # 35-39s: EB/WB Yellow (Phase 1)
-        # 39-41s: All-Red (Phase 2)
-        # 41-66s: NB/SB Green (Phase 3)
-        # 66-70s: NB/SB Yellow (Phase 4)
-        # 70-72s: All-Red (Phase 5)
-        self.cycle_time: float = 72.0
-        self.current_phase: int = 0
-        self.override_phase: int | None = None
-        self.preemption_active: bool = False
+        self.gateway = SignalSafetyGateway.for_simulation_network(
+            SUMO_DIR / "corridor_4node.net.xml"
+        )
+        self.cycle_time = self.gateway.node_configs["node_c"].nominal_cycle_sec
+        self.phases = dict.fromkeys(self.gateway.node_ids, self.gateway.start_phase)
+        self.current_phase = self.phases["node_c"]
+        self._override: int | None = None
+        self._override_at = 0.0
+        self.preemption_active = False
+
+    @property
+    def override_phase(self):
+        return self._override
+
+    @override_phase.setter
+    def override_phase(self, phase):
+        # The existing benchmark command addresses the synthetic stop line at C.
+        self._override = phase
+        self._override_at = self.sim_time
 
     def _load_routes(self):
         """Parse vehicles and routes from route XML."""
@@ -77,22 +86,20 @@ class SyntheticCorridorEngine:
         self.sim_time += dt
 
         # 1. Update Signal Phases
-        if self.override_phase is not None:
-            self.current_phase = self.override_phase
-        else:
-            cycle_pos = self.sim_time % self.cycle_time
-            if cycle_pos < 35.0:
-                self.current_phase = 0
-            elif cycle_pos < 39.0:
-                self.current_phase = 1
-            elif cycle_pos < 41.0:
-                self.current_phase = 2
-            elif cycle_pos < 66.0:
-                self.current_phase = 3
-            elif cycle_pos < 70.0:
-                self.current_phase = 4
-            else:
-                self.current_phase = 5
+        for node in self.gateway.node_ids:
+            requested = self.gateway.get_nominal_phase(self.sim_time, node)
+            stamp = self.sim_time
+            if node == "node_c" and self._override is not None:
+                timeout = self.gateway.node_configs[node].heartbeat_timeout_sec
+                stamp = self._override_at
+                requested = self._override
+                if self.sim_time - stamp > timeout:
+                    self._override = None
+            report = self.gateway.verify_and_sanitize_command(
+                node, requested, self.sim_time, heartbeat_at=stamp
+            )
+            self.phases[node] = report.sanitized_phase
+        self.current_phase = self.phases["node_c"]
 
         # 2. Spawn Vehicles whose departure time has arrived
         while self.planned_vehicles and self.planned_vehicles[0]["depart"] <= self.sim_time:
@@ -143,13 +150,9 @@ class SyntheticCorridorEngine:
         for vid, vdata in self.active_vehicles.items():
             # Check traffic light stoplines if approaching red signal
             is_stopped = False
-            if (
-                self.current_phase not in [0, 1]
-                and (not vdata["is_emergency"] or not self.preemption_active)
-                and (
-                    ("eb" in vdata["route"] and 570.0 <= vdata["x"] < 595.0)
-                    or ("wb" in vdata["route"] and 605.0 < vdata["x"] <= 630.0)
-                )
+            if self.current_phase not in [0, 1] and (
+                ("eb" in vdata["route"] and 570.0 <= vdata["x"] < 595.0)
+                or ("wb" in vdata["route"] and 605.0 < vdata["x"] <= 630.0)
             ):
                 is_stopped = True
 
@@ -277,7 +280,7 @@ class SimulationManager:
         snapshot = self.collector.create_snapshot(
             sim_time_sec=sim_time,
             vehicles=vehicles_telemetry,
-            current_phase=self.engine.current_phase,
+            current_phase=self.engine.phases[self.intersection_id],
             avg_speed_kmh=42.0 if self.engine.preemption_active else 31.5,
             avg_queue_m=8.5 if self.engine.preemption_active else 24.0,
             occupancy_pct=25.0 if self.engine.preemption_active else 45.0,

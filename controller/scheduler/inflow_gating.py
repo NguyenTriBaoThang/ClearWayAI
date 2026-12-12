@@ -88,12 +88,12 @@ def gate_guard(obs, now, row, onward, side, gateway: SignalSafetyGateway):
     lease = row.get("reservation")
     if row.get("state") not in {"PREPARE", "ACTIVE"} or not lease or lease["expires_at"] < until:
         return "LOCAL_WINDOW_UNAVAILABLE"
-    if obs.all_red_elapsed_s < gateway.config.min_all_red_sec:
+    if obs.all_red_elapsed_s < gateway.node_configs.get("node_a", gateway.config).min_all_red_sec:
         return "ALL_RED_INCOMPLETE"
     colors = dict.fromkeys(("eb", "wb", "nb", "sb"), SignalColor.RED)
     colors["nb"] = SignalColor.GREEN
     review = gateway.review_advisory_window(
-        colors, YELLOW_S + obs.all_red_elapsed_s, SIDE_GREEN_S - HOLD_S
+        colors, YELLOW_S + obs.all_red_elapsed_s, SIDE_GREEN_S - HOLD_S, "node_a"
     )
     return None if review == "ADVISORY_WINDOW_ACCEPTED" else review
 

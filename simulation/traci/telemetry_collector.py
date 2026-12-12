@@ -93,13 +93,13 @@ class TelemetryCollector:
         ]
         curr_name = (
             "EMERGENCY PREEMPTION GREEN"
-            if is_preemption_active
+            if is_preemption_active and current_phase == 0
             else phase_names[current_phase % len(phase_names)]
         )
         next_name = phase_names[(current_phase + 1) % len(phase_names)]
 
         # Determine approach lights
-        if is_preemption_active:
+        if is_preemption_active and current_phase == 0:
             eb_color: SignalLightColor = "green"
             wb_color: SignalLightColor = "red"
             nb_color: SignalLightColor = "red"

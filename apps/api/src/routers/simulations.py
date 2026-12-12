@@ -5,9 +5,10 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from apps.api.src.database import SimulationRecord, db
+from apps.api.src.dispatch_access import require_simulation
 from apps.api.src.schemas import (
     SimulationCreateRequest,
     SimulationResponse,
@@ -23,7 +24,12 @@ router = APIRouter(prefix="/api/v1/simulations", tags=["Simulations"])
 _active_runners: dict[str, SimulationManager] = {}
 
 
-@router.post("", response_model=SimulationResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=SimulationResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_simulation)],
+)
 def create_simulation(req: SimulationCreateRequest) -> SimulationResponse:
     """Instantiate and start a new corridor simulation episode."""
     sim_id = f"sim-{uuid.uuid4().hex[:8]}"
@@ -102,7 +108,11 @@ def get_simulation(simulation_id: str) -> SimulationResponse:
     )
 
 
-@router.post("/{simulation_id}/step", response_model=SimulationStepResponse)
+@router.post(
+    "/{simulation_id}/step",
+    response_model=SimulationStepResponse,
+    dependencies=[Depends(require_simulation)],
+)
 def step_simulation(
     simulation_id: str,
     req: SimulationStepRequest,
@@ -128,8 +138,9 @@ def step_simulation(
     snapshot = runner.step(dt=req.dt)
     sim_time = runner.get_sim_time()
     active_count = len(runner.engine.active_vehicles) if runner.engine else 0
-    curr_phase = runner.engine.current_phase if runner.engine else 0
-    lights: dict[str, int] = dict.fromkeys(["node_a", "node_b", "node_c", "node_d"], curr_phase)
+    assert runner.engine is not None
+    lights = dict(runner.engine.phases)
+    curr_phase = runner.engine.current_phase
 
     # Update database step counter
     new_step_count = record.total_steps + 1
@@ -160,7 +171,11 @@ def step_simulation(
     )
 
 
-@router.post("/{simulation_id}/stop", response_model=SimulationResponse)
+@router.post(
+    "/{simulation_id}/stop",
+    response_model=SimulationResponse,
+    dependencies=[Depends(require_simulation)],
+)
 def stop_simulation(simulation_id: str) -> SimulationResponse:
     """Halt and finalize a simulation episode."""
     record = db.get_simulation(simulation_id)

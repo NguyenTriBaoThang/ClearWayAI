@@ -3,6 +3,7 @@
 import time
 
 from apps.api.src.camera_providers import SourceError
+from apps.api.src.dispatch_access import simulation_control_allowed
 from controller.mission.dispatch_mission import DispatchMissionManagerV2, DispatchMissionV2
 from controller.routing.gis_router import HCMCRoadGraph, RouteReservationManager
 from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
@@ -37,6 +38,7 @@ def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> 
             now,
             event,
             camera_read,
+            control_enabled=simulation_control_allowed(),
         )
         accepted = planner.plans[mission.mission_id].event
         vms_manager.network.publish(

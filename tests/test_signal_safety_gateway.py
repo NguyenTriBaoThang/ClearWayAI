@@ -65,14 +65,18 @@ def test_mutual_exclusion_invariant_inv_01(gateway: SignalSafetyGateway):
     }
     assert gateway.check_conflict_free(hazardous_colors) is False
 
-    # Out of range invalid phase (-1 or 99) drops to Fail-Safe All-Red
+    # An invalid demand clears the current approach through yellow to all-red.
     rep_inv = gateway.verify_and_sanitize_command(
         node_id="node_a",
         proposed_phase=99,
         sim_time=10.0,
     )
     assert rep_inv.operational_mode == GatewayOperationalMode.FAILSAFE_ALL_RED
-    assert rep_inv.sanitized_phase == gateway.config.arterial_phase_all_red
+    assert rep_inv.sanitized_phase == gateway.config.arterial_phase_yellow
+    assert (
+        gateway.verify_and_sanitize_command("node_a", 99, 13).sanitized_phase
+        == gateway.config.arterial_phase_all_red
+    )
     assert rep_inv.intervention is not None
     assert rep_inv.intervention.trip_reason == GatewayTripReason.INVALID_PHASE_INDEX
 
@@ -202,7 +206,11 @@ def test_corridor_wide_safety_audit(gateway: SignalSafetyGateway):
     assert isinstance(audit, CorridorSafetyAudit)
     assert audit.all_nodes_safe is False
     assert audit.total_interventions_corridor >= 1
-    assert audit.sanitized_phases["node_d"] == gateway.config.arterial_phase_all_red
+    assert audit.sanitized_phases["node_d"] == gateway.config.arterial_phase_yellow
+    assert (
+        gateway.audit_corridor_phases(proposed, sim_time=18.0).sanitized_phases["node_d"]
+        == gateway.config.arterial_phase_all_red
+    )
     assert audit.reports_by_node["node_a"].is_safe is True
     assert audit.reports_by_node["node_d"].is_safe is False
 

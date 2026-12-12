@@ -733,6 +733,11 @@ class SoftRouteReservation:
     ttl_sec: float = 180.0
     consecutive_off_route_ticks: int = 0
     soft_locked: bool = True
+    passed_edges: set[str] = field(default_factory=set)
+
+    @property
+    def active_edges(self) -> list[str]:
+        return [edge for edge in self.reserved_edges if edge not in self.passed_edges]
 
 
 class RouteReservationManager:
@@ -797,10 +802,10 @@ class RouteReservationManager:
 
         # Check if any reserved edge became closed
         route_infeasible = any(
-            self.graph.edges[eid].closed for eid in res.reserved_edges if eid in self.graph.edges
+            self.graph.edges[eid].closed for eid in res.active_edges if eid in self.graph.edges
         )
         match = self.graph.map_match_gps(
-            current_lat, current_lon, active_route_edges=res.reserved_edges
+            current_lat, current_lon, active_route_edges=res.active_edges
         )
 
         if not match.on_route or route_infeasible:
@@ -834,7 +839,7 @@ class RouteReservationManager:
                 "released_edges": [],
             }
 
-        released_edges = list(res.reserved_edges)
+        released_edges = res.active_edges
         new_route = self.graph.compute_route(
             current_lat,
             current_lon,

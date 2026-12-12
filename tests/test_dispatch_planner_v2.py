@@ -4,10 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
-from fastapi.testclient import TestClient
 
 from ai.clearance.dispatch_prediction import PLAN
-from apps.api.src.main import app
 from controller.mission.dispatch_mission import (
     DispatchConflictError,
     DispatchMissionManagerV2,
@@ -63,14 +61,14 @@ def readiness_event(plan, now, seq):
     )
 
 
-def test_readiness_handover_arrival_expiry_and_cancel_via_api(scene, monkeypatch):
+def test_readiness_handover_arrival_expiry_and_cancel_via_api(scene, monkeypatch, operator_client):
     import time
 
     _, _, planner, start = scene
     node = planner.graph.nodes[planner.graph.edges["e_3t2_1"].to_node]
     now = start
     monkeypatch.setattr(time, "time", lambda: now)
-    with TestClient(app) as client:
+    with operator_client() as client:
         mission = client.post(
             "/api/v2/dispatch/missions",
             json={
@@ -482,9 +480,9 @@ def test_contending_missions_can_only_hold_one_lease_and_cancel_releases_it(scen
     assert edge_row(scheduler.refresh(other, None, now))["state"] == "ACTIVE"
 
 
-def test_api_registration_gps_reroute_duplicate_and_cancel(scene):
+def test_api_registration_gps_reroute_duplicate_and_cancel(scene, operator_client):
     _, _, scheduler, now = scene
-    with TestClient(app) as client:
+    with operator_client() as client:
         base = "/api/v2/dispatch/missions"
         create = {"vehicle_id": "AMB-339", "origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
         headers = {"Idempotency-Key": f"rolling-{now}"}
@@ -540,11 +538,13 @@ def test_api_registration_gps_reroute_duplicate_and_cancel(scene):
         assert client.post(route_api, json=off).status_code == 409
 
 
-def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(scene):
+def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(
+    scene, operator_client
+):
     from apps.api.src.dispatch_runtime import reservation_manager
 
     _, _, _, now = scene
-    with TestClient(app) as client:
+    with operator_client() as client:
         base = "/api/v2/dispatch/missions"
         scene_point = {"lat": 10.762622, "lon": 106.660172}
         mission = client.post(
@@ -573,6 +573,8 @@ def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(sce
         renewed = client.post(routing, json=route_body | {"operator_confirmed": True}).json()
         assert renewed["route"]["route_version"] == 2
         for status in ("PLANNED", "PREPARING", "READY", "PASSING", "ON_SCENE"):
+            if status == "ON_SCENE":
+                client.post(url + "/gps", json=scene_point).raise_for_status()
             client.post(url + "/transition", json={"target_status": status}).raise_for_status()
         assert reservation_manager.get_reservation(mid) is None
         second = client.post(
@@ -589,9 +591,9 @@ def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(sce
         assert client.post(routing, json=route_body).json()["route"]["route_version"] == 2
 
 
-def test_api_advisory_replaces_overloaded_link_and_rejects_older_evidence(scene):
+def test_api_advisory_replaces_overloaded_link_and_rejects_older_evidence(scene, operator_client):
     _, _, scheduler, now = scene
-    with TestClient(app) as client:
+    with operator_client() as client:
         base = "/api/v2/dispatch/missions"
         mission = client.post(
             base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
@@ -644,9 +646,14 @@ def test_api_advisory_replaces_overloaded_link_and_rejects_older_evidence(scene)
         client.post(url + "/cancel", json={}).raise_for_status()
 
 
-def test_api_gate_is_released_and_auditable_after_cancellation(scene):
+@pytest.mark.parametrize("fault", ["cancel", "stream", "gps"])
+def test_api_gate_is_released_and_auditable_after_fault(scene, operator_client, fault, monkeypatch):
+    from apps.api.src.dispatch_runtime import planner
+    from controller.scheduler.inflow_gating import InflowGate
+
+    monkeypatch.setattr(planner, "inflow_gate", InflowGate(planner.gateway))
     _, _, scheduler, now = scene
-    with TestClient(app) as client:
+    with operator_client() as client:
         base = "/api/v2/dispatch/missions"
         mission = client.post(
             base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
@@ -690,9 +697,22 @@ def test_api_gate_is_released_and_auditable_after_cancellation(scene):
         }
         assert client.get(url + "/plan").json()["inflow_gate"] == accepted
         assert client.get(feed).json() == publication.json()
-        release = client.post(url + "/cancel", json={}).json()["plan"]["inflow_gate"]
-        assert (release["action"], release["reason"]) == ("RELEASE", "CANCELLED")
-        assert client.get(url + "/plan").json()["gate_history"] == [accepted, release]
+        if fault == "stream":
+            body["edges"]["e_3t2_1"] = {"camera_id": "unavailable-test-camera"}
+            body["event_seq"] += 1
+            release = client.post(url + "/plan", json=body).json()["inflow_gate"]
+            assert release["reason"] == "STREAM_LOST"
+        elif fault == "gps":
+            data = position(scheduler.graph, 0.82) | {"source": "GPS_UNAVAILABLE"}
+            release = client.post(url + "/gps", json=data).json()["plan"]["inflow_gate"]
+            assert release["reason"] == "GPS_LOST"
+        else:
+            release = client.post(url + "/cancel", json={}).json()["plan"]["inflow_gate"]
+            assert release["reason"] == "CANCELLED"
+        assert release["action"] == "RELEASE"
+        assert client.get(url + "/plan").json()["gate_history"][:2] == [accepted, release]
+        if fault != "cancel":
+            client.post(url + "/cancel", json={}).raise_for_status()
         assert client.post(url + "/plan", json=body).status_code == 409
         assert all(
             e["mission_id"] != mission["mission_id"] for e in client.get(feed).json()["events"]

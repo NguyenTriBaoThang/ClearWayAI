@@ -5,9 +5,10 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from apps.api.src.dispatch_access import require_operator
 from apps.api.src.dispatch_runtime import (
     dispatch_manager_v2,
     hcmc_graph,
@@ -124,7 +125,7 @@ def map_match_gps_point(req: MapMatchRequestV2) -> dict[str, Any]:
         ) from exc
 
 
-@router.post("/reroute")
+@router.post("/reroute", dependencies=[Depends(require_operator)])
 def evaluate_hysteresis_reroute(req: RerouteRequestV2) -> dict[str, Any]:
     """Evaluate hysteresis reroute with operator confirmation and safe reservation release."""
     try:

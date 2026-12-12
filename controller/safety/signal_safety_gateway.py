@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import math
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 if sys.version_info >= (3, 11):
@@ -64,7 +66,7 @@ class GatewayOperationalMode(StrEnum):
 
 @dataclass
 class SafetyGatewayConfig:
-    """Safety thresholds adhering to ITE standards and CW-SAFE-001 specification."""
+    """Timing bounds for a particular simulation profile."""
 
     min_green_sec: float = 10.0
     max_green_sec: float = 75.0
@@ -72,6 +74,7 @@ class SafetyGatewayConfig:
     min_all_red_sec: float = 2.0
     heartbeat_timeout_sec: float = 2.0
     nominal_cycle_sec: float = 72.0
+    phase_durations: tuple[float, ...] = (35, 3, 2, 25, 3, 4)
 
     # NEMA 6-Phase Standard Mapping
     arterial_phase_green: int = 0
@@ -192,14 +195,16 @@ class SignalSafetyGateway:
         self,
         config: SafetyGatewayConfig | None = None,
         node_ids: list[str] | None = None,
+        node_configs: dict[str, SafetyGatewayConfig] | None = None,
+        start_all_red: bool = False,
     ) -> None:
         self.config = config or SafetyGatewayConfig()
         self.node_ids = node_ids or ["node_a", "node_b", "node_c", "node_d"]
+        self.node_configs = node_configs or {}
+        self.start_phase = 5 if start_all_red else 0
 
         # Hardware-emulated internal registers
-        self._current_phases: dict[str, int] = dict.fromkeys(
-            self.node_ids, self.config.arterial_phase_green
-        )
+        self._current_phases: dict[str, int] = dict.fromkeys(self.node_ids, self.start_phase)
         self._phase_start_times: dict[str, float] = dict.fromkeys(self.node_ids, 0.0)
         self._last_heartbeats: dict[str, float] = dict.fromkeys(self.node_ids, 0.0)
         self._operational_modes: dict[str, GatewayOperationalMode] = dict.fromkeys(
@@ -207,16 +212,47 @@ class SignalSafetyGateway:
         )
         self._interventions: list[SafetyInterventionRecord] = []
         self._interventions_count: dict[str, int] = dict.fromkeys(self.node_ids, 0)
+        self._last_tick: dict[str, float] = {}
+
+    @classmethod
+    def for_simulation_network(cls, network: Path):
+        """Load per-node timing bounds for the synthetic six-phase model only."""
+        profiles = {}
+        for program in ET.parse(network).getroot().findall("tlLogic[@programID='0']"):
+            phases = program.findall("phase")
+            if len(phases) != 6:
+                raise ValueError("Expected a six-phase simulator program")
+            durations = tuple(float(p.attrib["duration"]) for p in phases)
+            greens = (phases[0], phases[3])
+            lo = max(float(p.attrib["minDur"]) for p in greens)
+            hi = min(float(p.attrib["maxDur"]) for p in greens)
+            if not (
+                all(math.isfinite(n) and n > 0 for n in (*durations, lo, hi))
+                and all(lo <= durations[i] <= hi for i in (0, 3))
+            ):
+                raise ValueError("Invalid simulation phase bounds")
+            profiles[program.attrib["id"]] = SafetyGatewayConfig(
+                min_green_sec=lo,
+                max_green_sec=hi,
+                min_yellow_sec=min(durations[1::3]),
+                min_all_red_sec=min(durations[2::3]),
+                nominal_cycle_sec=sum(durations),
+                phase_durations=durations,
+            )
+        if set(profiles) != {"node_a", "node_b", "node_c", "node_d"}:
+            raise ValueError("Incomplete corridor timing profiles")
+        return cls(node_ids=list(profiles), node_configs=profiles, start_all_red=True)
 
     def reset(self) -> None:
         """Reset internal hardware registers to initial baseline."""
         for nid in self.node_ids:
-            self._current_phases[nid] = self.config.arterial_phase_green
+            self._current_phases[nid] = self.start_phase
             self._phase_start_times[nid] = 0.0
             self._last_heartbeats[nid] = 0.0
             self._operational_modes[nid] = GatewayOperationalMode.NORMAL_PASSTHROUGH
             self._interventions_count[nid] = 0
         self._interventions.clear()
+        self._last_tick.clear()
 
     @staticmethod
     def get_approach_colors(phase: int) -> dict[str, SignalColor]:
@@ -242,25 +278,22 @@ class SignalSafetyGateway:
         ) in (SignalColor.GREEN, SignalColor.YELLOW)
         return not (ew_active and ns_active)
 
-    def get_nominal_phase(self, sim_time: float) -> int:
+    def get_nominal_phase(self, sim_time: float, node_id: str | None = None) -> int:
         """Standard Webster cycle phase timing for fail-safe fallback."""
-        cfg = self.config
+        cfg = self.node_configs[node_id] if node_id and self.node_configs else self.config
         t_cycle = sim_time % cfg.nominal_cycle_sec
-        if t_cycle < 35.0:
-            return cfg.arterial_phase_green
-        elif t_cycle < 38.0:
-            return cfg.arterial_phase_yellow
-        elif t_cycle < 40.0:
-            return cfg.arterial_phase_all_red
-        elif t_cycle < 65.0:
-            return cfg.cross_phase_green
-        elif t_cycle < 68.0:
-            return cfg.cross_phase_yellow
-        else:
-            return cfg.cross_phase_all_red
+        for phase, duration in enumerate(cfg.phase_durations):
+            if t_cycle < duration:
+                return phase
+            t_cycle -= duration
+        return cfg.cross_phase_all_red
 
     def review_advisory_window(
-        self, colors: dict[str, SignalColor], transition_s: float, service_s: float
+        self,
+        colors: dict[str, SignalColor],
+        transition_s: float,
+        service_s: float,
+        node_id: str | None = None,
     ) -> str:
         """Screen a tentative scheduling window without changing signal registers."""
         if not math.isfinite(transition_s) or not math.isfinite(service_s):
@@ -274,11 +307,14 @@ class SignalSafetyGateway:
             or not self.check_conflict_free(colors)
         ):
             return "MOVEMENT_CONFLICT"
-        if transition_s < self.config.min_yellow_sec + self.config.min_all_red_sec:
+        if node_id and self.node_configs and node_id not in self.node_configs:
+            return "UNCONFIGURED_NODE"
+        cfg = self.node_configs.get(node_id, self.config) if node_id else self.config
+        if transition_s < cfg.min_yellow_sec + cfg.min_all_red_sec:
             return "TRANSITION_TOO_SHORT"
-        if service_s > self.config.max_green_sec:
+        if service_s > cfg.max_green_sec:
             return "SERVICE_EXCEEDS_MAX_GREEN"
-        if service_s < self.config.min_green_sec:
+        if service_s < cfg.min_green_sec:
             return "SERVICE_BELOW_MIN_GREEN"
         return "ADVISORY_WINDOW_ACCEPTED"
 
@@ -349,35 +385,41 @@ class SignalSafetyGateway:
         proposed_phase: int,
         sim_time: float,
         heartbeat: bool = True,
+        heartbeat_at: float | None = None,
     ) -> SafetyGatewayReport:
         """Inspect proposed phase command against all formal safety invariants and clamp if unsafe."""
-        cfg = self.config
+        cfg = self.node_configs[node_id] if self.node_configs else self.config
+        if not math.isfinite(sim_time) or sim_time < self._last_tick.get(node_id, 0.0):
+            raise ValueError("Signal clock must be finite and monotonic")
+        stamp = sim_time if heartbeat_at is None else heartbeat_at
+        if heartbeat and not self._last_heartbeats.get(node_id, 0.0) <= stamp <= sim_time:
+            raise ValueError("Signal heartbeat must be current or monotonically advancing")
+        self._last_tick[node_id] = sim_time
 
         # Register node if not seen before
         if node_id not in self._current_phases:
             self._current_phases[node_id] = cfg.arterial_phase_green
             self._phase_start_times[node_id] = sim_time
-            self._last_heartbeats[node_id] = sim_time
+            self._last_heartbeats[node_id] = stamp
             self._operational_modes[node_id] = GatewayOperationalMode.NORMAL_PASSTHROUGH
             self._interventions_count[node_id] = 0
 
         # Update heartbeat
         if heartbeat:
-            self._last_heartbeats[node_id] = sim_time
+            self._last_heartbeats[node_id] = stamp
 
         last_hb = self._last_heartbeats[node_id]
         current_phase = self._current_phases[node_id]
         phase_start = self._phase_start_times[node_id]
         phase_elapsed = max(0.0, sim_time - phase_start)
 
-        intervention: SafetyInterventionRecord | None = None
-        sanitized_phase = proposed_phase
-        mode = GatewayOperationalMode.NORMAL_PASSTHROUGH
-
         # Invariant 6 (INV-06): Heartbeat Watchdog Check
         if (sim_time - last_hb) > cfg.heartbeat_timeout_sec:
             mode = GatewayOperationalMode.FALLBACK_WEBSTER
-            sanitized_phase = self.get_nominal_phase(sim_time)
+            target = self.get_nominal_phase(sim_time, node_id)
+            # Rejoin the nominal program through the same timed phase transitions.
+            report = self._transition(node_id, target, sim_time, cfg, current_phase, phase_elapsed)
+            sanitized_phase = report.sanitized_phase
             intervention = SafetyInterventionRecord(
                 timestamp_sec=sim_time,
                 node_id=node_id,
@@ -388,45 +430,56 @@ class SignalSafetyGateway:
                 description=f"Heartbeat timeout ({(sim_time - last_hb):.2f}s > {cfg.heartbeat_timeout_sec}s). Reverting to autonomous Webster fallback.",
             )
             self._record_intervention(intervention)
-            self._current_phases[node_id] = sanitized_phase
-            return self._build_report(node_id, mode, sanitized_phase, phase_elapsed, intervention)
+            return self._build_report(
+                node_id, mode, sanitized_phase, report.phase_elapsed_sec, intervention
+            )
 
-        # Invariant check: Valid Phase Index [0, 5]
-        if proposed_phase not in range(0, 6):
+        return self._transition(
+            node_id, proposed_phase, sim_time, cfg, current_phase, phase_elapsed
+        )
+
+    def _transition(self, node_id, proposed_phase, sim_time, cfg, current_phase, phase_elapsed):
+        yellow_min = cfg.min_yellow_sec
+        red_min = cfg.min_all_red_sec
+        if node_id in self.node_configs:
+            if current_phase in (1, 4):
+                yellow_min = cfg.phase_durations[current_phase]
+            elif current_phase in (2, 5):
+                red_min = cfg.phase_durations[current_phase]
+        invalid = type(proposed_phase) is not int or proposed_phase not in range(6)
+        if invalid or not self.check_conflict_free(self.get_approach_colors(proposed_phase)):
+            # Reject the request, then clear the *current* approach at its own timed boundary.
+            phase = current_phase
+            if (
+                current_phase in (0, 3)
+                and phase_elapsed >= cfg.min_green_sec
+                or current_phase in (1, 4)
+                and phase_elapsed >= yellow_min
+            ):
+                phase += 1
+            if not self.check_conflict_free(self.get_approach_colors(phase)):
+                phase = cfg.arterial_phase_all_red
+            if phase != current_phase:
+                self._current_phases[node_id] = phase
+                self._phase_start_times[node_id] = sim_time
+                phase_elapsed = 0.0
             mode = GatewayOperationalMode.FAILSAFE_ALL_RED
-            sanitized_phase = cfg.arterial_phase_all_red
+            reason = (
+                GatewayTripReason.INVALID_PHASE_INDEX
+                if invalid
+                else GatewayTripReason.CONFLICT_GREEN_GREEN
+            )
             intervention = SafetyInterventionRecord(
-                timestamp_sec=sim_time,
-                node_id=node_id,
-                proposed_phase=proposed_phase,
-                sanitized_phase=sanitized_phase,
-                trip_reason=GatewayTripReason.INVALID_PHASE_INDEX,
-                operational_mode=mode,
-                description=f"Proposed phase {proposed_phase} is invalid. Dropping to Fail-Safe All-Red.",
+                sim_time,
+                node_id,
+                proposed_phase,
+                phase,
+                reason,
+                mode,
+                "Unsafe command rejected; clearing to all-red.",
             )
             self._record_intervention(intervention)
-            self._current_phases[node_id] = sanitized_phase
-            self._phase_start_times[node_id] = sim_time
-            return self._build_report(node_id, mode, sanitized_phase, 0.0, intervention)
-
-        # Check Mutual Exclusion (INV-01) on proposed phase
-        proposed_colors = self.get_approach_colors(proposed_phase)
-        if not self.check_conflict_free(proposed_colors):
-            mode = GatewayOperationalMode.FAILSAFE_ALL_RED
-            sanitized_phase = cfg.arterial_phase_all_red
-            intervention = SafetyInterventionRecord(
-                timestamp_sec=sim_time,
-                node_id=node_id,
-                proposed_phase=proposed_phase,
-                sanitized_phase=sanitized_phase,
-                trip_reason=GatewayTripReason.CONFLICT_GREEN_GREEN,
-                operational_mode=mode,
-                description=f"Proposed phase {proposed_phase} creates green-green conflict. Dropping to Fail-Safe All-Red.",
-            )
-            self._record_intervention(intervention)
-            self._current_phases[node_id] = sanitized_phase
-            self._phase_start_times[node_id] = sim_time
-            return self._build_report(node_id, mode, sanitized_phase, 0.0, intervention)
+            return self._build_report(node_id, mode, phase, phase_elapsed, intervention)
 
         # Transition Invariants
         if proposed_phase == current_phase:
@@ -517,7 +570,7 @@ class SignalSafetyGateway:
         # Case 2: Currently Yellow (Phase 1 or Phase 4)
         if current_phase in (cfg.arterial_phase_yellow, cfg.cross_phase_yellow):
             # Check Invariant 4 (INV-04): Yellow Duration cannot be truncated
-            if phase_elapsed < (cfg.min_yellow_sec - 1e-4):
+            if phase_elapsed < (yellow_min - 1e-4):
                 mode = GatewayOperationalMode.CLAMPED_SAFE
                 sanitized_phase = current_phase
                 intervention = SafetyInterventionRecord(
@@ -527,7 +580,7 @@ class SignalSafetyGateway:
                     sanitized_phase=sanitized_phase,
                     trip_reason=GatewayTripReason.YELLOW_TRUNCATION_VIOLATION,
                     operational_mode=mode,
-                    description=f"Yellow duration ({cfg.min_yellow_sec}s) not completed (elapsed: {phase_elapsed:.1f}s). Clamping Yellow.",
+                    description=f"Yellow duration ({yellow_min}s) not completed (elapsed: {phase_elapsed:.1f}s). Clamping Yellow.",
                 )
                 self._record_intervention(intervention)
                 return self._build_report(
@@ -567,7 +620,7 @@ class SignalSafetyGateway:
         # Case 3: Currently All-Red (Phase 2 or Phase 5)
         if current_phase in (cfg.arterial_phase_all_red, cfg.cross_phase_all_red):
             # Check Invariant 5 (INV-05): All-Red Duration cannot be truncated
-            if phase_elapsed < (cfg.min_all_red_sec - 1e-4):
+            if phase_elapsed < (red_min - 1e-4):
                 mode = GatewayOperationalMode.CLAMPED_SAFE
                 sanitized_phase = current_phase
                 intervention = SafetyInterventionRecord(
@@ -577,7 +630,7 @@ class SignalSafetyGateway:
                     sanitized_phase=sanitized_phase,
                     trip_reason=GatewayTripReason.ALL_RED_SKIPPED_VIOLATION,
                     operational_mode=mode,
-                    description=f"All-red clearance ({cfg.min_all_red_sec}s) not completed (elapsed: {phase_elapsed:.1f}s). Clamping All-Red.",
+                    description=f"All-red clearance ({red_min}s) not completed (elapsed: {phase_elapsed:.1f}s). Clamping All-Red.",
                 )
                 self._record_intervention(intervention)
                 return self._build_report(
@@ -585,6 +638,10 @@ class SignalSafetyGateway:
                 )
 
             # All-Red has elapsed: transition to opposing Green is permitted
+            if proposed_phase not in (cfg.arterial_phase_green, cfg.cross_phase_green):
+                return self._build_report(
+                    node_id, GatewayOperationalMode.CLAMPED_SAFE, current_phase, phase_elapsed, None
+                )
             self._current_phases[node_id] = proposed_phase
             self._phase_start_times[node_id] = sim_time
             return self._build_report(
