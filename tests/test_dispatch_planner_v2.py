@@ -16,6 +16,7 @@ from controller.mission.dispatch_mission import (
 from controller.routing.gis_router import HCMCRoadGraph
 from controller.safety.signal_safety_gateway import SignalColor
 from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
+from controller.scheduler.inflow_gating import PROGRAM
 
 ORIGIN = GeoCoordinate(10.776889, 106.700806)
 DEST = GeoCoordinate(10.757766, 106.659632)
@@ -359,3 +360,43 @@ def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(sce
             dest_lon=DEST.lon,
         )
         assert client.post(routing, json=route_body).json()["route"]["route_version"] == 2
+
+
+def test_api_gate_is_released_and_auditable_after_cancellation(scene):
+    _, _, scheduler, now = scene
+    with TestClient(app) as client:
+        base = "/api/v2/dispatch/missions"
+        mission = client.post(
+            base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
+        ).json()
+        url = f"{base}/{mission['mission_id']}"
+        client.post(url + "/gps", json=position(scheduler.graph, 0.82)).raise_for_status()
+        body = evidence(mission["plan"], now).model_dump()
+        storage = body["downstream"][EDGE]
+        onward = storage | {"to_edge": "e_3t2_2"}
+        for field in ("lanes", "turn_batch"):
+            onward[field] = {
+                k.replace("edge_a_to_b", "edge_b_to_c"): v for k, v in storage[field].items()
+            }
+        body["downstream"]["e_3t2_1"] = onward
+        body["inflow_gate"] = {
+            "program_id": PROGRAM,
+            "observed_at": now,
+            "service_start_at": now,
+            "phase": "WEST_ALL_RED",
+            "all_red_elapsed_s": 3,
+            "oldest_wait_s": 2,
+            "arrivals_upper": 1,
+            "service_vps_lower": 0.5,
+            "pedestrian_clear": True,
+            "other_priority_clear": True,
+            "alternate_access_open": True,
+            "egress_open": True,
+        }
+        accepted = client.post(url + "/plan", json=body).json()["inflow_gate"]
+        assert accepted["action"] == "DEFER_TURN" and accepted["ends_at"] == now + 6
+        assert client.get(url + "/plan").json()["inflow_gate"] == accepted
+        release = client.post(url + "/cancel", json={}).json()["plan"]["inflow_gate"]
+        assert (release["action"], release["reason"]) == ("RELEASE", "CANCELLED")
+        assert client.get(url + "/plan").json()["gate_history"] == [accepted, release]
+        assert client.post(url + "/plan", json=body).status_code == 409

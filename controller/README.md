@@ -272,6 +272,14 @@ Submit storage evidence under the incoming route edge in the existing plan event
 
 The queue and stock forecasts use the background arrivals bound and capped recent discharge. The response also includes the stock if the entire proposed batch enters and the queue if that batch stops. Admission reserves room for all competing arrivals and gives zero credit for predicted departures. Actual signal service remains subject to T72 and the Safety Gateway. [T73 evidence and calibration](../docs/v2/task-reports/T73.md)
 
+### Turn-specific inflow gating in SUMO (T74)
+
+At node A the fixture can defer the south-to-east turn into `edge_a_to_b` for the first 6 s of a 20 s south green. The south-to-north movement keeps its green and the turn receives the remaining 14 s. The fixture program uses 4 s yellow, 3 s all-red and a 112 s cycle. The SUMO runner resolves link indices from the generated network and submits the complete cycle and its conflict matrix to the Safety Gateway before replay.
+
+`POST /api/v2/dispatch/missions/{id}/plan` accepts an optional `inflow_gate` alongside the T72 event. Supply a SUMO observation of program `SUMO_A_PROTECTED_APPROACHES_V1`, its `observed_at`, the south `service_start_at` (both mission-clock seconds), `phase`, elapsed all-red seconds, oldest feeder wait, an upper arrival count and a lower service rate in vehicles/s. The event also requires explicit pedestrian clearance, priority clearance, alternate access and open egress, a fresh T72 side queue on the approach, a local lease and two T73 windows covering A→B and B→C. The replay constructs a complete request from a vehicle trace. [Runnable example](../simulation/experiments/evaluate_inflow_gate.py)
+
+Read `inflow_gate` and `gate_history` from the plan response. `DEFER_TURN` includes the movement, reason and fixed start/end. `BLOCKED` withholds the requested delay, `RELEASE` hands the movement back to its normal program, and `NOMINAL` indicates ordinary service. The planner keeps the latest 32 distinct decisions per mission in memory. A retry retains the original deadline. The isolated SUMO replay applies a granted duration once. [Policy and observation schema](scheduler/inflow_gating.py) · [Measured effects and reproduction](../docs/v2/task-reports/T74.md)
+
 ## 10. V2X Cryptographic Security & Anti-Replay
 
 Managed via `controller/security/`:

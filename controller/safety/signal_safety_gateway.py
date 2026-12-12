@@ -282,6 +282,67 @@ class SignalSafetyGateway:
             return "SERVICE_BELOW_MIN_GREEN"
         return "ADVISORY_WINDOW_ACCEPTED"
 
+    def review_sumo_cycle(
+        self, phases: list[tuple[float, str]], origins: list[str], foes: list[str]
+    ) -> None:
+        """Validate the isolated protected-approach program against the netconvert conflict matrix."""
+        if (
+            not phases
+            or not origins
+            or len(foes) != len(origins)
+            or any(len(bits) != len(origins) or set(bits) - {"0", "1"} for bits in foes)
+        ):
+            raise ValueError("Unknown signal conflict matrix")
+        for duration, state in phases:
+            if (
+                not math.isfinite(duration)
+                or duration <= 0
+                or len(state) != len(origins)
+                or set(state) - set("Gyr")
+            ):
+                raise ValueError("Unsupported SUMO phase")
+            active = [i for i, color in enumerate(state) if color != "r"]
+            if len({origins[i] for i in active}) > 1 or any(
+                foes[i][::-1][j] == "1" for i in active for j in active
+            ):
+                raise ValueError("Conflicting protected movements")
+        # Coalesce a signal's unchanged color across split phases and across the cycle boundary.
+        for index in range(len(origins)):
+            runs: list[tuple[str, float]] = []
+            for duration, state in phases:
+                color = state[index]
+                if runs and runs[-1][0] == color:
+                    runs[-1] = (color, runs[-1][1] + duration)
+                else:
+                    runs.append((color, duration))
+            if len(runs) > 1 and runs[0][0] == runs[-1][0]:
+                color, last = runs.pop()
+                runs[0] = (color, runs[0][1] + last)
+            if len(runs) < 3:
+                raise ValueError("Movement has no complete service cycle")
+            for i, (color, seconds) in enumerate(runs):
+                following = runs[(i + 1) % len(runs)][0]
+                if following != {"G": "y", "y": "r", "r": "G"}[color]:
+                    raise ValueError("Unsafe phase transition")
+                if (
+                    color == "G"
+                    and not self.config.min_green_sec <= seconds <= self.config.max_green_sec
+                ):
+                    raise ValueError("Green duration outside gateway limits")
+                if color == "y" and seconds < self.config.min_yellow_sec:
+                    raise ValueError("Yellow clearance too short")
+        for i, (_, state) in enumerate(phases):
+            following = phases[(i + 1) % len(phases)][1]
+            if (
+                "y" in state
+                and "y" not in following
+                and (
+                    set(following) != {"r"}
+                    or phases[(i + 1) % len(phases)][0] < self.config.min_all_red_sec
+                )
+            ):
+                raise ValueError("All-red clearance too short")
+
     def verify_and_sanitize_command(
         self,
         node_id: str,

@@ -24,6 +24,7 @@ from controller.routing.gis_router import (
 )
 from controller.safety.signal_safety_gateway import SignalColor, SignalSafetyGateway
 from controller.scheduler.corridor_coordinator import CorridorCoordinatorConfig
+from controller.scheduler.inflow_gating import GateObservation, InflowGate
 from controller.scheduler.link_storage import ExitWindow, route_storage
 
 
@@ -34,6 +35,7 @@ class SideQueue(Record):
 
 
 class PlanEvent(ForecastRequest):
+    inflow_gate: GateObservation | None = None
     route_id: Annotated[str, Field(min_length=1)]
     event_seq: Annotated[int, Field(ge=1, strict=True)]
     ttl_s: Annotated[float, Field(gt=0, le=30)] = 10
@@ -61,6 +63,7 @@ class DispatchPlanner:
         self.graph = graph
         self.config = CorridorCoordinatorConfig()
         self.gateway = SignalSafetyGateway()
+        self.inflow_gate = InflowGate(self.gateway)
         self.lock = RLock()
         self.plans: dict[str, MissionPlan] = {}
         self.claims: dict[str, dict] = {}  # One unexpired tentative owner per SUMO signal.
@@ -336,6 +339,28 @@ class DispatchPlanner:
             for edge in prediction["edges"]:
                 rows[edge["edge_id"]]["downstream"] = storage.get(edge["edge_id"])
                 self._schedule(mission, state, rows[edge["edge_id"]], edge, now)
+        current = state.event if not stopped and now < state.valid_until else None
+        gate_row: dict = next(
+            (
+                row
+                for row in rows.values()
+                if (row.get("downstream") or {}).get("from_sumo_edge") == "edge_west_to_a"
+            ),
+            {},
+        )
+        turn = gate_row.get("downstream") or {}
+        gate = self.inflow_gate.evaluate(
+            mid,
+            state.route_id,
+            now,
+            current.inflow_gate if current else None,
+            gate_row,
+            rows.get(turn["to_edge"], {}).get("downstream") if turn else None,
+            current.side_queues.get(gate_row["edge_id"]) if current and gate_row else None,
+            active=not stopped and mission.mode in {"SIMULATION", "DEMO_FIXTURE"},
+            source=current.source if current else None,
+            stopped=stopped,
+        )
         priorities = {"SCENE_ZONE": 0, "FEEDER_DOWNSTREAM": 1, "ROUTE": 2}
         return {
             "mission_id": mid,
@@ -348,6 +373,8 @@ class DispatchPlanner:
             "route_version": state.version or mission.route_version,
             "route_edges": list(state.path),
             "previous_route": state.previous_route,
+            "inflow_gate": gate,
+            "gate_history": list(self.inflow_gate.history.get(mid, ())),
             "event_seq": state.event.event_seq if state.event else None,
             "evidence_source": state.event.source if state.event else None,
             "gps_observed_at": mission.current_gps.timestamp if mission.current_gps else None,

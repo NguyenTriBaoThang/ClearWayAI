@@ -1,0 +1,211 @@
+{
+  "mode": "ISOLATED_SUMO",
+  "program": "SUMO_A_PROTECTED_APPROACHES_V1",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "from_sim_s": 43,
+  "until_sim_s": 160,
+  "step_s": 0.5,
+  "runs": [
+    {
+      "scenario": "short_drain",
+      "seed": 74,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 1242.5,
+        "link_stopped_vehicle_s": 741.0,
+        "side_stopped_vehicle_s": 9.0,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 4
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 1208.0,
+        "link_stopped_vehicle_s": 741.0,
+        "side_stopped_vehicle_s": 45.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 4
+      }
+    },
+    {
+      "scenario": "short_drain",
+      "seed": 75,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 1347.0,
+        "link_stopped_vehicle_s": 805.5,
+        "side_stopped_vehicle_s": 9.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 5
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 1310.0,
+        "link_stopped_vehicle_s": 809.5,
+        "side_stopped_vehicle_s": 45.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 5
+      }
+    },
+    {
+      "scenario": "short_drain",
+      "seed": 76,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 1343.0,
+        "link_stopped_vehicle_s": 809.0,
+        "side_stopped_vehicle_s": 9.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 5
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 1305.0,
+        "link_stopped_vehicle_s": 814.5,
+        "side_stopped_vehicle_s": 45.0,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 5
+      }
+    },
+    {
+      "scenario": "sustained_drain",
+      "seed": 74,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 865.5,
+        "link_stopped_vehicle_s": 490.0,
+        "side_stopped_vehicle_s": 9.0,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 0
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 837.0,
+        "link_stopped_vehicle_s": 455.0,
+        "side_stopped_vehicle_s": 45.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 0
+      }
+    },
+    {
+      "scenario": "sustained_drain",
+      "seed": 75,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 867.0,
+        "link_stopped_vehicle_s": 488.5,
+        "side_stopped_vehicle_s": 9.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 0
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 827.5,
+        "link_stopped_vehicle_s": 449.0,
+        "side_stopped_vehicle_s": 45.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 0
+      }
+    },
+    {
+      "scenario": "sustained_drain",
+      "seed": 76,
+      "decision": {
+        "action": "DEFER_TURN",
+        "reason": "DRAIN_WITH_RECEIVING_SPACE",
+        "duration_s": 6.0,
+        "start_sim_s": 43,
+        "oldest_side_wait_s": 19.0,
+        "side_queue": 6
+      },
+      "drain_only": {
+        "link_stock_vehicle_s": 866.5,
+        "link_stopped_vehicle_s": 484.5,
+        "side_stopped_vehicle_s": 9.5,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 19.0,
+        "end_link_vehicles": 0
+      },
+      "drain_and_gate": {
+        "link_stock_vehicle_s": 835.5,
+        "link_stopped_vehicle_s": 452.0,
+        "side_stopped_vehicle_s": 45.0,
+        "turns_entered": 6,
+        "escape_vehicles_served": 1,
+        "max_side_wait_s": 25.0,
+        "end_link_vehicles": 0
+      }
+    }
+  ],
+  "cancellation": {
+    "scenario": "sustained_drain",
+    "seed": 74,
+    "release": {
+      "action": "RELEASE",
+      "reason": "CANCELLED",
+      "duration_s": 2.0,
+      "start_sim_s": 43,
+      "oldest_side_wait_s": 19.0,
+      "side_queue": 6
+    },
+    "metrics": {
+      "link_stock_vehicle_s": 850.0,
+      "link_stopped_vehicle_s": 478.0,
+      "side_stopped_vehicle_s": 21.5,
+      "turns_entered": 6,
+      "escape_vehicles_served": 1,
+      "max_side_wait_s": 21.0,
+      "end_link_vehicles": 0
+    }
+  }
+}
