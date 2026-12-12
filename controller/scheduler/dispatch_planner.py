@@ -24,6 +24,7 @@ from controller.routing.gis_router import (
 )
 from controller.safety.signal_safety_gateway import SignalColor, SignalSafetyGateway
 from controller.scheduler.corridor_coordinator import CorridorCoordinatorConfig
+from controller.scheduler.link_storage import ExitWindow, route_storage
 
 
 class SideQueue(Record):
@@ -37,6 +38,7 @@ class PlanEvent(ForecastRequest):
     event_seq: Annotated[int, Field(ge=1, strict=True)]
     ttl_s: Annotated[float, Field(gt=0, le=30)] = 10
     side_queues: dict[str, SideQueue] = Field(default_factory=dict, max_length=100)
+    downstream: dict[str, ExitWindow] = Field(default_factory=dict, max_length=100)
 
 
 @dataclass
@@ -135,6 +137,7 @@ class DispatchPlanner:
             "safety_review": None,
             "service_window_s": None,
             "reservation": None,
+            "downstream": None,
         }
 
     def _schedule(self, mission, plan, row, prediction, now):
@@ -195,6 +198,15 @@ class DispatchPlanner:
         colors["eb"] = SignalColor.GREEN
         service = max(self.gateway.config.min_green_sec, clearance["upper_s"] + event.buffer_s)
         row["service_window_s"] = service
+        storage = row["downstream"]
+        if storage is None or storage["action"] != "CAN_RECEIVE":
+            row["reason"] = storage["reason"] if storage else "NO_CONFIRMED_EXIT"
+            row["expected_benefit_s"] = None
+            return
+        latest_start = storage["window_end"] - event.transition_s - service
+        if max(now, prediction["deadline_at"]) >= latest_start:
+            row["reason"] = "STORAGE_HORIZON_TOO_SHORT"
+            return
         review = self.gateway.review_advisory_window(colors, event.transition_s, service)
         row["safety_review"] = review
         if review != "ADVISORY_WINDOW_ACCEPTED":
@@ -211,6 +223,8 @@ class DispatchPlanner:
             mission.current_gps.timestamp + 15,
             prediction["traffic_timestamp"] + 10,
             side.observed_at + 10,
+            storage["valid_until"],
+            latest_start,
         )
         if expiry <= now:
             row.update(state="RELEASE", reason="EVIDENCE_EXPIRED")
@@ -264,6 +278,17 @@ class DispatchPlanner:
         accepted = state.event
         valid_until = state.valid_until
         if event:
+            next_edges = dict(zip(state.path, state.path[1:], strict=False))
+            if any(sample.observed_at > now for sample in event.downstream.values()):
+                raise DispatchValidationError(
+                    "Downstream evidence cannot be observed in the future"
+                )
+            if any(
+                next_edges.get(eid) != sample.to_edge for eid, sample in event.downstream.items()
+            ):
+                raise DispatchConflictError(
+                    "Storage evidence does not match the directed route movement"
+                )
             if (event.route_id, event.route_version) != (state.route_id, state.version) or (
                 (set(event.edges) | set(event.side_queues)) - set(state.path)
             ):
@@ -298,7 +323,18 @@ class DispatchPlanner:
             state.event, state.valid_until = accepted, valid_until
             # Reconcile all local leases under the same lock, including withdrawn windows.
             self._release(mid)
+            forecasts = {e["edge_id"]: e for e in prediction["edges"]}
+            current = state.event if now < state.valid_until else None
+            storage = route_storage(
+                self.graph,
+                state.path,
+                current.downstream if current else {},
+                now,
+                current.source if current else None,
+                forecasts,
+            )
             for edge in prediction["edges"]:
+                rows[edge["edge_id"]]["downstream"] = storage.get(edge["edge_id"])
                 self._schedule(mission, state, rows[edge["edge_id"]], edge, now)
         priorities = {"SCENE_ZONE": 0, "FEEDER_DOWNSTREAM": 1, "ROUTE": 2}
         return {

@@ -238,11 +238,39 @@ $evidence = @{
     } }
     side_queues = @{ e_ntmk_1 = @{observed_at = $stamp; queued_vehicles = 1; storage_vehicles = 10} }
 }
+$lanes = @{}
+$batch = @{}
+foreach ($i in 0..2) {
+    $lane = "edge_a_to_b_$i"
+    $lanes[$lane] = @{stock = @{car = 3; motorcycle = 4}; queued = @{car = 2; motorcycle = 3}; arrivals_upper = @{car = 1}; previous_departures = @{car = 4; motorcycle = 1}; entry_free_m = 100}
+    $batch[$lane] = @{}
+}
+$batch['edge_a_to_b_0'] = @{car = 4; emergency_ambulance = 1}
+$evidence.downstream = @{e_ntmk_1 = @{to_edge = 'e_3t2_1'; profile = 'SUMO_SPILLBACK_SINGLE_FILE_V1'; observed_at = $stamp; window_s = 60; coverage = 'FULL'; exit_open = $true; lanes = $lanes; turn_batch = $batch}}
 $plan = Invoke-RestMethod @post -Uri "$uri/plan" -Body ($evidence | ConvertTo-Json -Depth 8)
 $plan.edges | Where-Object edge_id -eq 'e_ntmk_1' | Select-Object state, deadline_at, reason, expected_benefit_s, confidence, reservation
 ```
 
 The regression suite exercises the four states, rerouting and simultaneous claims. [T72 report](../docs/v2/task-reports/T72.md)
+
+### Downstream storage and discharge (T73)
+
+Each movement in the mission plan carries a `downstream` assessment. In the dashboard, open **2D Corridor Map & Timeline → HCMC routes → Downstream storage forecast**, enter the dispatch mission ID and load a snapshot. The table shows remaining receiving space in queued-car equivalents, the background queue forecast in vehicles, its time horizon and the decision reason. Load another snapshot after a new observation.
+
+Submit storage evidence under the incoming route edge in the existing plan event. `to_edge` must be the following directed edge on the current route. Use the SUMO lane IDs and lengths from the mapped network. The optional `downstream` field also accepts older clients that omit observations. Those missions continue monitoring until receiving space is known. See the PowerShell example above.
+
+| Input | Interpretation for the spillback simulation fixture |
+| --- | --- |
+| `stock`, `queued` | Counts by vehicle type for each receiving lane. Stopped vehicles are a subset of stock. |
+| `entry_free_m` | Contiguous vacant length at the lane entrance at `observed_at`. |
+| `arrivals_upper` | Scenario upper bound on competing inflow during the next `window_s`, excluding the proposed turn batch. |
+| `previous_departures` | Observed departures during the preceding window of equal length. |
+| `turn_batch` | Full upper-bound release cohort assigned to each legally reachable receiving lane, including the priority vehicle where applicable. Supply an empty histogram for a lane with an observed zero allocation. |
+| `coverage`, `exit_open` | Full visibility requires observations of every lane on the receiving link. An unknown exit condition withholds a reservation. |
+
+`{ }` represents a known empty histogram. Missing measurements retain unknown status. Supported classes are motorcycle, car, SUV (`suv`), bus, truck and `emergency_ambulance`. Counts and standing lengths use separate units. Freshness is limited to 10 s and the window must cover the proposed service and transition. A fresh, edge-matched T69 camera ROI can supply visible counts and occupancy. Its spatial coverage is partial for this model.
+
+The queue and stock forecasts use the background arrivals bound and capped recent discharge. The response also includes the stock if the entire proposed batch enters and the queue if that batch stops. Admission reserves room for all competing arrivals and gives zero credit for predicted departures. Actual signal service remains subject to T72 and the Safety Gateway. [T73 evidence and calibration](../docs/v2/task-reports/T73.md)
 
 ## 10. V2X Cryptographic Security & Anti-Replay
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
+import { DownstreamStorage } from './DownstreamStorage';
 import './corridorGraph.css';
 
 type Point = [number, number];
@@ -104,5 +105,6 @@ export function CorridorGraphMap() {
     </div>
     {error ? <p role="alert">Corridor unavailable ({error}). <button onClick={() => retry(attempt + 1)}>Retry</button></p>
       : data ? <NetworkMap data={data} /> : <p role="status">Loading corridor…</p>}
+    <DownstreamStorage />
   </section>;
 }

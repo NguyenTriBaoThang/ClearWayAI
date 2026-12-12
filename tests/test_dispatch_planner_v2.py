@@ -33,6 +33,16 @@ def position(graph, fraction):
 
 
 def evidence(plan, now, seq=1, **overrides):
+    lanes = {
+        f"edge_a_to_b_{i}": {
+            "stock": {"car": 2},
+            "queued": {"car": 1},
+            "arrivals_upper": {"car": 1},
+            "previous_departures": {"car": 1},
+            "entry_free_m": 200,
+        }
+        for i in range(3)
+    }
     return PlanEvent.model_validate(
         {
             "route_id": plan["route_id"],
@@ -51,6 +61,21 @@ def evidence(plan, now, seq=1, **overrides):
             },
             "side_queues": {
                 EDGE: {"observed_at": now, "queued_vehicles": 1, "storage_vehicles": 10}
+            },
+            "downstream": {
+                EDGE: {
+                    "to_edge": "e_3t2_1",
+                    "profile": "SUMO_SPILLBACK_SINGLE_FILE_V1",
+                    "observed_at": now,
+                    "window_s": 60,
+                    "coverage": "FULL",
+                    "exit_open": True,
+                    "lanes": lanes,
+                    "turn_batch": {
+                        k: ({"car": 4, "emergency_ambulance": 1} if k.endswith("_0") else {})
+                        for k in lanes
+                    },
+                }
             },
         }
         | overrides
@@ -100,6 +125,39 @@ def test_gateway_reviews_window_without_altering_phase(scene):
     assert gateway.review_advisory_window(colors, float("nan"), 15) == "INVALID_WINDOW_DURATION"
     colors["nb"] = SignalColor.GREEN
     assert gateway.review_advisory_window(colors, 5, 10) == "MOVEMENT_CONFLICT"
+
+
+def test_downstream_storage_revokes_reservation_and_bounds_its_expiry(scene):
+    manager, mission, scheduler, now = scene
+    initial = scheduler.refresh(mission, None, now)
+    manager.update_gps(mission.mission_id, **position(scheduler.graph, 0.82))
+    event = evidence(initial, now)
+    event.downstream[EDGE].observed_at = now - 7
+    row = edge_row(scheduler.refresh(mission, None, now, event))
+    assert row["state"] == "ACTIVE" and row["reservation"]["expires_at"] == now + 3
+    assert edge_row(scheduler.refresh(mission, None, now + 3))["state"] == "MONITORING"
+    event = evidence(initial, now, seq=2)
+    for lane in event.downstream[EDGE].lanes.values():
+        lane.entry_free_m = 0
+    row = edge_row(scheduler.refresh(mission, None, now + 4, event))
+    assert (
+        row["downstream"]["receiving_car_equivalents"] == 0
+        and row["reason"] == "NO_RECEIVING_SPACE"
+    )
+    assert not scheduler.claims
+    legacy = evidence(initial, now, seq=3, downstream={})
+    row = edge_row(scheduler.refresh(mission, None, now + 4, legacy))
+    assert row["reason"] == "NO_DOWNSTREAM_SENSOR" and row["reservation"] is None
+    short = evidence(initial, now, seq=4)
+    short.downstream[EDGE].window_s = 8
+    assert (
+        edge_row(scheduler.refresh(mission, None, now + 4, short))["reason"]
+        == "STORAGE_HORIZON_TOO_SHORT"
+    )
+    wrong = evidence(initial, now, seq=5)
+    wrong.downstream[EDGE].to_edge = EDGE
+    with pytest.raises(DispatchConflictError):
+        scheduler.refresh(mission, None, now + 4, wrong)
 
 
 def test_rolling_window_retracts_on_later_eta_and_releases_after_passage(scene):

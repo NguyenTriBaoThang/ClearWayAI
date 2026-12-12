@@ -244,6 +244,13 @@ def forecast(
             ):
                 quality = "CAMERA_UNAVAILABLE_OR_STALE"
             else:
+                row["camera_roi"] = {
+                    "source": evidence.camera_id,
+                    "observed_at": captured.timestamp(),
+                    "count": metrics.get("count"),
+                    "visible_area_m2": metrics.get("visible_area_m2"),
+                    "occupancy_proxy": metrics.get("occupancy_proxy"),
+                }
                 samples = [
                     TrafficSample(
                         timestamp=min(captured.timestamp(), now),

@@ -17,7 +17,7 @@
 | **T70** | HCMC REAL-DATA VALIDATION & DATASET | B | T68, T69 | **PASS** (pilot protocol, QA and replay evaluation), HCMC field collection and validation **BLOCKED_EXTERNAL** | [T70.md](task-reports/T70.md) |
 | **T71** | DISPATCH ETA & CLEARANCE PREDICTION V2 | C | T63, T64, T69 | **PASS** (versioned ETA and SUMO phase-specific clearance), field validation **BLOCKED_EXTERNAL** | [T71.md](task-reports/T71.md) |
 | **T72** | DISPATCH LOCKING & ROLLING SCHEDULER | C | T64, T71 | **PASS** (offline dispatch planner and expiring local reservations) | [T72.md](task-reports/T72.md) |
-| **T73** | DOWNSTREAM DRAIN & STORAGE MODEL | C | T64, T69, T71 | PENDING | — |
+| **T73** | DOWNSTREAM DRAIN & STORAGE MODEL | C | T64, T69, T71 | **PASS** (SUMO-calibrated lane storage, admission checks and dashboard) | [T73.md](task-reports/T73.md) |
 | **T74** | INFLOW GATING CONTROLLER | C | T72, T73 | PENDING | — |
 | **T75** | JOINT DRAIN–GATE OPTIMIZATION | C | T73, T74 | PENDING | — |
 | **T76** | NETWORK ADVISORY & VMS | C | T72, T75 | PENDING | — |

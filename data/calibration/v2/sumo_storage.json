@@ -1,0 +1,40 @@
+{
+  "profile": "SUMO_SPILLBACK_SINGLE_FILE_V1",
+  "source": "simulation/scenarios/corridor_spillback_emergency.rou.xml",
+  "mode": "SUMO",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "seed": 73,
+  "simulation_time_s": 149.5,
+  "classes": {
+    "motorcycle": {
+      "observed_max_pitch_m": 2.3011,
+      "pitch_m": 2.31,
+      "pairs": 7
+    },
+    "car": {
+      "observed_max_pitch_m": 6.1011,
+      "pitch_m": 6.11,
+      "pairs": 7
+    },
+    "suv": {
+      "observed_max_pitch_m": 6.5011,
+      "pitch_m": 6.51,
+      "pairs": 7
+    },
+    "bus": {
+      "observed_max_pitch_m": 13.0011,
+      "pitch_m": 13.01,
+      "pairs": 7
+    },
+    "truck": {
+      "observed_max_pitch_m": 11.0011,
+      "pitch_m": 11.01,
+      "pairs": 7
+    },
+    "emergency_ambulance": {
+      "observed_max_pitch_m": 7.5011,
+      "pitch_m": 7.51,
+      "pairs": 7
+    }
+  }
+}
