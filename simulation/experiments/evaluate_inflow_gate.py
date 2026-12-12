@@ -165,22 +165,23 @@ def run(work, sumo, tree, seed, hold_s, scenario):
     return trace
 
 
-def audit_trace(path, phases):
+def audit_trace(path, phases, end_s=END):
     states = {
         float(s.attrib["time"]): s.attrib["state"]
         for s in ET.parse(path.with_suffix(".xml")).getroot()
     }
     # Independently compare the actual traffic-light log to every approved stage.
     end = 0
-    for duration, state in phases * (1 + int(END / sum(d for d, _ in phases))):
+    for duration, state in phases * (1 + int(end_s / sum(d for d, _ in phases))):
         start, end = end, end + duration
         if any(actual != state for t, actual in states.items() if start <= t < end):
             raise ValueError("Observed signal diverged from gateway-reviewed schedule")
-    if set(states) != {i * STEP for i in range(int(END / STEP))}:
+    if set(states) != {i * STEP for i in range(int(end_s / STEP))}:
         raise ValueError("Incomplete signal trace")
+    return states
 
 
-def snapshot(trace, tree, cancel_after=None):
+def snapshot(trace, tree, cancel_after=None, *, require_grant=True):
     stamp = START - STEP
     veh = trace[stamp]
 
@@ -292,7 +293,7 @@ def snapshot(trace, tree, cancel_after=None):
     )
     plan = planner.refresh(mission, None, clock, event)
     action = plan["inflow_gate"]
-    if action["action"] != "DEFER_TURN":
+    if require_grant and action["action"] != "DEFER_TURN":
         row = next(r for r in plan["edges"] if r["edge_id"] == EDGE)
         raise ValueError(
             f"Controller declined: {action['reason']}, {row['reason']}, {row['downstream']}"

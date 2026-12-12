@@ -280,6 +280,19 @@ At node A the fixture can defer the south-to-east turn into `edge_a_to_b` for th
 
 Read `inflow_gate` and `gate_history` from the plan response. `DEFER_TURN` includes the movement, reason and fixed start/end. `BLOCKED` withholds the requested delay, `RELEASE` hands the movement back to its normal program, and `NOMINAL` indicates ordinary service. The planner keeps the latest 32 distinct decisions per mission in memory. A retry retains the original deadline. The isolated SUMO replay applies a granted duration once. [Policy and observation schema](scheduler/inflow_gating.py) · [Measured effects and reproduction](../docs/v2/task-reports/T74.md)
 
+### Rolling downstream discharge and feeder gating in SUMO (T75)
+
+At a protected service boundary, the isolated runner passes a T74 gate decision and observed receiving space to `joint_drain_gate.choose`. It considers up to four combinations of 0 or 6 s of additional B discharge and 0 or 6 s of turn deferral at A. At the next boundary it uses new vehicle observations. An expired turn grant cannot carry over and a downstream green that has ended cannot restart. The runner checks each complete phase plan through the Safety Gateway before SUMO executes it. [Controller](scheduler/joint_drain_gate.py) · [SUMO adapter](../simulation/experiments/evaluate_joint_drain_gate.py)
+
+The search ranks feasible actions by their worst 60 s cost under early and late side arrivals. The cost includes EV and civilian stopped time, physical spillback, extended holds and signal switches. Each decision records the source time, candidate masks, forecast costs, selected action and fallback reason. On timeout, the controller returns to the reviewed T74 policy. When every candidate is vetoed, it issues no new override. The two comparison policies use the ordinary downstream split with either nominal feeder service or the bounded T74 gate.
+
+```powershell
+$env:SUMO_HOME = (Resolve-Path .venv/Lib/site-packages/sumo).Path
+python -m simulation.experiments.evaluate_joint_drain_gate --sumo "$env:SUMO_HOME/bin/sumo.exe" --netconvert "$env:SUMO_HOME/bin/netconvert.exe"
+```
+
+The command prints a JSON report for all seeds, profiles and policies. The optional `--output` argument saves it to a file. [T75 measurements and limitations](../docs/v2/task-reports/T75.md)
+
 ## 10. V2X Cryptographic Security & Anti-Replay
 
 Managed via `controller/security/`:

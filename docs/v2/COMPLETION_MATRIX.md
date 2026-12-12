@@ -19,7 +19,7 @@
 | **T72** | DISPATCH LOCKING & ROLLING SCHEDULER | C | T64, T71 | **PASS** (offline dispatch planner and expiring local reservations) | [T72.md](task-reports/T72.md) |
 | **T73** | DOWNSTREAM DRAIN & STORAGE MODEL | C | T64, T69, T71 | **PASS** (SUMO-calibrated lane storage, admission checks and dashboard) | [T73.md](task-reports/T73.md) |
 | **T74** | INFLOW GATING CONTROLLER | C | T72, T73 | **PASS** (bounded SUMO turn delay, paired backlog and feeder measurements) | [T74.md](task-reports/T74.md) |
-| **T75** | JOINT DRAIN–GATE OPTIMIZATION | C | T73, T74 | PENDING | — |
+| **T75** | JOINT DRAIN–GATE OPTIMIZATION | C | T73, T74 | **PASS** (rolling SUMO rollout search, matched baselines and timeout fallback) | [T75.md](task-reports/T75.md) |
 | **T76** | NETWORK ADVISORY & VMS | C | T72, T75 | PENDING | — |
 | **T77** | CORRIDOR READINESS & HANDOVER | C | T75, T76 | PENDING | — |
 | **T78** | MISSION SAFETY, SECURITY & RECOVERY V2 | C | T72, T77 | PENDING | — |
