@@ -183,7 +183,8 @@ def test_models_use_real_history_schema_and_pins(monkeypatch):
 
 def test_catalog_speed_only_when_fresh_and_matched(trip):
     _, mission, graph = trip
-    now = mission.created_at
+    # datetime capture clocks round this Unix float up to the next microsecond.
+    now = int(mission.created_at) + 1.00000075
     req = request(now, edges={EDGE: {"camera_id": "camera", "plan_id": dp.PLAN}})
     traffic = {
         "quality": "USABLE",

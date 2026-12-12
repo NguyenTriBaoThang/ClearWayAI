@@ -89,6 +89,35 @@ def build_corridor(
     width_m: float,
     height_m: float,
 ) -> dict[str, Any]:
+    return build_corridor_for_path(
+        graph,
+        route.edge_ids,
+        scene_node,
+        buffer_m,
+        width_m,
+        height_m,
+        route_id=route.route_id,
+        version=route.route_version,
+        timestamp=route.timestamp,
+        attribution=route.attribution,
+        alternatives=route.alternatives,
+    )
+
+
+def build_corridor_for_path(
+    graph: HCMCRoadGraph,
+    path: list[str],
+    scene_node: str,
+    buffer_m: float,
+    width_m: float,
+    height_m: float,
+    *,
+    route_id: str,
+    version: int,
+    timestamp: float,
+    attribution: str,
+    alternatives: list[dict],
+) -> dict[str, Any]:
     if scene_node not in graph.nodes or buffer_m <= 0:
         raise DispatchValidationError(
             "A known scene node and positive network buffer are required."
@@ -119,7 +148,6 @@ def build_corridor(
             forward[eid].append(other)
             backward[other].append(eid)
 
-    path = route.edge_ids
     if any(eid not in usable for eid in path) or any(
         b not in forward[a] for a, b in pairwise(path)
     ):
@@ -138,7 +166,7 @@ def build_corridor(
         for other in forward[eid]:
             if other not in orders:
                 roles[other].add("exit")
-    for alt in route.alternatives:
+    for alt in alternatives:
         for eid in alt["edge_ids"]:
             if eid not in orders:
                 roles[eid].add("alternative")
@@ -244,13 +272,13 @@ def build_corridor(
         "features": features,
         "mode": "OFFLINE_FIXTURE",
         "source": graph.graph_version,
-        "attribution": route.attribution,
-        "timestamp": route.timestamp,
-        "route_id": route.route_id,
-        "route_version": route.route_version,
+        "attribution": attribution,
+        "timestamp": timestamp,
+        "route_id": route_id,
+        "route_version": version,
         "buffer_m": buffer_m,
         "movements": movements,
-        "alternative_paths": [alt["edge_ids"] for alt in route.alternatives],
+        "alternative_paths": [alt["edge_ids"] for alt in alternatives],
         "sumo_mapping": mapping,
         "manual_review": review,
     }

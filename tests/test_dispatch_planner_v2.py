@@ -1,0 +1,303 @@
+"""T72 tests use the actual T64 topology, T71 forecasts and simulated mission GPS."""
+
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+import pytest
+from fastapi.testclient import TestClient
+
+from ai.clearance.dispatch_prediction import PLAN
+from apps.api.src.main import app
+from controller.mission.dispatch_mission import (
+    DispatchConflictError,
+    DispatchMissionManagerV2,
+    GeoCoordinate,
+)
+from controller.routing.gis_router import HCMCRoadGraph
+from controller.safety.signal_safety_gateway import SignalColor
+from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
+
+ORIGIN = GeoCoordinate(10.776889, 106.700806)
+DEST = GeoCoordinate(10.757766, 106.659632)
+EDGE = "e_ntmk_1"
+
+
+def edge_row(plan, eid=EDGE):
+    return next(row for row in plan["edges"] if row["edge_id"] == eid)
+
+
+def position(graph, fraction):
+    points = graph.edges[EDGE].geometry
+    (ax, ay), (bx, by) = points[0], points[-1]
+    return {"lat": ay + fraction * (by - ay), "lon": ax + fraction * (bx - ax), "speed_kmh": 40}
+
+
+def evidence(plan, now, seq=1, **overrides):
+    return PlanEvent.model_validate(
+        {
+            "route_id": plan["route_id"],
+            "route_version": plan["route_version"],
+            "event_seq": seq,
+            "source": "SUMO",
+            "transition_s": 6,
+            "buffer_s": 3,
+            "ttl_s": 8,
+            "edges": {
+                EDGE: {
+                    "plan_id": PLAN,
+                    "history": [{"timestamp": now, "queue_length_m": 25}],
+                    "travel_time": {"observed_at": now, "seconds": 114, "uncertainty_s": 2},
+                }
+            },
+            "side_queues": {
+                EDGE: {"observed_at": now, "queued_vehicles": 1, "storage_vehicles": 10}
+            },
+        }
+        | overrides
+    )
+
+
+@pytest.fixture
+def scene(monkeypatch):
+    # Keep event retries and expiry boundaries independent of workstation speed.
+    import time
+
+    start = time.time()
+    monkeypatch.setattr(time, "time", lambda: start)
+    graph = HCMCRoadGraph()
+    manager = DispatchMissionManagerV2()
+    mission, _ = manager.create_mission("AMB-339", ORIGIN, DEST)
+    scheduler = DispatchPlanner(graph)
+    return manager, mission, scheduler, start
+
+
+def test_dispatch_registers_route_and_priority_neighborhood_before_evidence(scene):
+    _, mission, scheduler, now = scene
+    initial = scheduler.refresh(mission, None, now)
+    edges = initial["edges"]
+    assert set(initial["route_edges"]) == {r["edge_id"] for r in edges if "route" in r["roles"]}
+    assert {"SCENE_ZONE", "FEEDER_DOWNSTREAM", "ROUTE"} <= {r["monitor_priority"] for r in edges}
+    assert edges[0]["monitor_priority"] == "SCENE_ZONE"
+    assert all(r["state"] == "MONITORING" and r["reservation"] is None for r in edges)
+    far = scheduler.refresh(mission, None, now, evidence(initial, now))
+    assert edge_row(far)["reason"] == "OUTSIDE_LOCAL_WINDOW" and not scheduler.claims
+    optimistic = evidence(initial, now, 2)
+    optimistic.edges[EDGE].travel_time.seconds = 20
+    row = edge_row(scheduler.refresh(mission, None, now, optimistic))
+    assert row["distance_to_junction_m"] > scheduler.config.horizon_distance_m
+    assert row["reason"] == "OUTSIDE_LOCAL_WINDOW"
+    assert not far["real_actuator_permitted"]
+
+
+def test_gateway_reviews_window_without_altering_phase(scene):
+    _, _, scheduler, _ = scene
+    gateway = scheduler.gateway
+    colors = dict.fromkeys(("eb", "wb", "sb", "nb"), SignalColor.RED)
+    colors["eb"] = SignalColor.GREEN
+    assert gateway.review_advisory_window(colors, 5, 10) == "ADVISORY_WINDOW_ACCEPTED"
+    assert gateway.review_advisory_window(colors, 5, 9) == "SERVICE_BELOW_MIN_GREEN"
+    assert gateway.review_advisory_window(colors, 5, 76) == "SERVICE_EXCEEDS_MAX_GREEN"
+    assert gateway.review_advisory_window(colors, float("nan"), 15) == "INVALID_WINDOW_DURATION"
+    colors["nb"] = SignalColor.GREEN
+    assert gateway.review_advisory_window(colors, 5, 10) == "MOVEMENT_CONFLICT"
+
+
+def test_rolling_window_retracts_on_later_eta_and_releases_after_passage(scene):
+    manager, mission, scheduler, now = scene
+    initial = scheduler.refresh(mission, None, now)
+    event = evidence(initial, now)
+    scheduler.refresh(mission, None, now, event)
+
+    def move(fraction):
+        manager.update_gps(mission.mission_id, **position(scheduler.graph, fraction))
+        return edge_row(scheduler.refresh(mission, None, now))
+
+    preparing = move(0.75)
+    assert preparing["state"] == "PREPARE" and preparing["deadline_at"] > now
+    due = move(0.82)
+    assert due["state"] == "ACTIVE" and due["deadline_at"] <= now
+    assert due["safety_review"] == "ADVISORY_WINDOW_ACCEPTED"
+    assert 0 < due["expected_benefit_s"] <= 12 and due["confidence"] == "QUEUE_ONLY"
+    slow = evidence(initial, now, 2)
+    slow.edges[EDGE].travel_time.seconds = 600
+    later = edge_row(scheduler.refresh(mission, None, now, slow))
+    assert later["eta_lower_s"] is not None and later["state"] == "MONITORING"
+    assert later["reservation"] is None and not scheduler.claims
+    assert move(1)["state"] == "RELEASE"
+    assert move(0.82)["reason"] == "VEHICLE_PASSED" and not scheduler.claims
+
+
+def test_duplicate_timeout_and_stale_event_never_rearm_a_lease(scene):
+    manager, mission, scheduler, now = scene
+    initial = scheduler.refresh(mission, None, now)
+    manager.update_gps(mission.mission_id, **position(scheduler.graph, 0.82))
+    first = evidence(initial, now, ttl_s=3)
+    lease = edge_row(scheduler.refresh(mission, None, now, first))["reservation"]
+    assert lease["expires_at"] == now + 3
+    retry = scheduler.refresh(mission, None, now + 1, first)
+    assert edge_row(retry)["reservation"] == lease
+    with pytest.raises(DispatchConflictError):
+        scheduler.refresh(mission, None, now + 2, evidence(initial, now, ttl_s=20))
+    assert edge_row(scheduler.refresh(mission, None, now + 3, first))["reason"] == "EVENT_EXPIRED"
+    assert not scheduler.claims
+    renewed = scheduler.refresh(mission, None, now + 4, evidence(initial, now + 4, 2))
+    assert edge_row(renewed)["reservation"]["event_seq"] == 2
+    with pytest.raises(DispatchConflictError):
+        scheduler.refresh(mission, None, now + 4, first)
+    expired = scheduler.refresh(mission, None, mission.expires_at)
+    assert expired["status"] == "MISSION_EXPIRED"
+    assert all(r["state"] == "RELEASE" for r in expired["edges"]) and not scheduler.claims
+
+
+@pytest.mark.parametrize(
+    ("case", "reason"),
+    [
+        ("high", "SIDE_QUEUE_PRESSURE"),
+        ("absent", "SIDE_QUEUE_UNKNOWN"),
+        ("stale", "SIDE_QUEUE_UNKNOWN"),
+        ("transition", "TRANSITION_TOO_SHORT"),
+        ("uncertain", "ETA_WINDOW_TOO_WIDE"),
+        ("unobserved", "QUEUE_UNKNOWN"),
+    ],
+)
+def test_local_evidence_and_gateway_gates(scene, case, reason):
+    manager, mission, scheduler, now = scene
+    initial = scheduler.refresh(mission, None, now)
+    manager.update_gps(mission.mission_id, **position(scheduler.graph, 0.82))
+    event = evidence(initial, now)
+    if case == "high":
+        event.side_queues[EDGE].queued_vehicles = 5
+    elif case == "absent":
+        event.side_queues = {}
+    elif case == "stale":
+        event.side_queues[EDGE].observed_at = now - 10
+    elif case == "transition":
+        event.transition_s = 4
+    elif case == "uncertain":
+        event.edges[EDGE].travel_time.uncertainty_s = 400
+    else:
+        event.edges[EDGE].history[-1].queue_length_m = None
+    row = edge_row(scheduler.refresh(mission, None, now, event))
+    assert row["state"] == "MONITORING" and row["reason"] == reason
+    assert row["reservation"] is None
+
+
+def test_contending_missions_can_only_hold_one_lease_and_cancel_releases_it(scene):
+    manager, first, scheduler, now = scene
+    second, _ = manager.create_mission("AMB-115", ORIGIN, DEST)
+    barrier = Barrier(2)
+
+    def submit(mission):
+        plan = scheduler.refresh(mission, None, now)
+        manager.update_gps(mission.mission_id, **position(scheduler.graph, 0.82))
+        barrier.wait(timeout=10)
+        return scheduler.refresh(mission, None, now, evidence(plan, now))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        plans = list(pool.map(submit, (first, second)))
+    assert sorted(edge_row(p)["state"] for p in plans) == ["ACTIVE", "MONITORING"]
+    owner = scheduler.claims["node_a"]["mission_id"]
+    other = second if owner == first.mission_id else first
+    cancelled = scheduler.refresh(manager.cancel_mission(owner), None, now)
+    assert all(r["state"] == "RELEASE" for r in cancelled["edges"])
+    assert edge_row(scheduler.refresh(other, None, now))["state"] == "ACTIVE"
+
+
+def test_api_registration_gps_reroute_duplicate_and_cancel(scene):
+    _, _, scheduler, now = scene
+    with TestClient(app) as client:
+        base = "/api/v2/dispatch/missions"
+        create = {"vehicle_id": "AMB-339", "origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
+        headers = {"Idempotency-Key": f"rolling-{now}"}
+        first = client.post(base, json=create, headers=headers).json()
+        mid = first["mission_id"]
+        url = f"{base}/{mid}"
+        assert first["plan"]["route_edges"] and first["plan"]["event_seq"] is None
+        assert client.post(base, json=create, headers=headers).json()["mission_id"] == mid
+        reroute = {
+            "mission_id": mid,
+            "current_lat": ORIGIN.lat,
+            "current_lon": ORIGIN.lon,
+            "dest_lat": DEST.lat,
+            "dest_lon": DEST.lon,
+        }
+        route_api = "/api/v2/routing/reroute"
+        assert client.post(route_api, json=reroute).json()["action"] == "INITIAL_PLAN"
+        initial = client.get(url + "/plan").json()
+        body = evidence(initial, now).model_dump()
+        first_edge = edge_row(client.post(url + "/plan", json=body).json())
+        assert first_edge["state"] == "MONITORING"
+        near = client.post(url + "/gps", json=position(scheduler.graph, 0.82)).json()["plan"]
+        assert edge_row(near)["state"] == "ACTIVE"
+        assert (
+            edge_row(client.post(url + "/plan", json=body).json())["reservation"]
+            == edge_row(near)["reservation"]
+        )
+        node = scheduler.graph.nodes["n_hungvuong_nguyentriphuong"]
+        off = reroute | {
+            "current_lat": node.lat,
+            "current_lon": node.lon,
+            "operator_confirmed": True,
+        }
+        client.post(route_api, json=off).raise_for_status()
+        result = client.post(route_api, json=off).json()
+        assert result["action"] == "REROUTED_AND_RELEASED"
+        rerouted = client.get(url + "/plan").json()
+        assert rerouted["route_edges"] == result["route"]["edge_ids"]
+        assert rerouted["previous_route"]["route_id"] == initial["route_id"]
+        assert rerouted["previous_route"]["state"] == "RELEASE"
+        assert not any(r["reservation"] for r in rerouted["edges"])
+        assert client.post(url + "/plan", json=body).status_code == 409
+        cancelled = client.post(url + "/cancel", json={}).json()["plan"]
+        assert cancelled["status"] == "CANCELLED"
+        assert all(r["state"] == "RELEASE" for r in client.get(url + "/plan").json()["edges"])
+        assert client.post(route_api, json=off).status_code == 409
+
+
+def test_expired_route_requires_confirmation_and_stage_two_registers_new_leg(scene):
+    from apps.api.src.dispatch_runtime import reservation_manager
+
+    _, _, _, now = scene
+    with TestClient(app) as client:
+        base = "/api/v2/dispatch/missions"
+        scene_point = {"lat": 10.762622, "lon": 106.660172}
+        mission = client.post(
+            base,
+            json={"origin": ORIGIN.to_dict(), "scene": scene_point, "hospital": DEST.to_dict()},
+        ).json()
+        mid = mission["mission_id"]
+        url = f"{base}/{mid}"
+        routing = "/api/v2/routing/reroute"
+        route_body = {
+            "mission_id": mid,
+            "current_lat": ORIGIN.lat,
+            "current_lon": ORIGIN.lon,
+            "dest_lat": scene_point["lat"],
+            "dest_lon": scene_point["lon"],
+        }
+        client.post(routing, json=route_body).raise_for_status()
+        res = reservation_manager.get_reservation(mid)
+        res.ttl_sec = 0
+        released = client.get(url + "/plan").json()
+        assert all(r["state"] == "RELEASE" for r in released["edges"])
+        assert (
+            client.post(routing, json=route_body).json()["action"]
+            == "AWAITING_OPERATOR_CONFIRMATION"
+        )
+        renewed = client.post(routing, json=route_body | {"operator_confirmed": True}).json()
+        assert renewed["route"]["route_version"] == 2
+        for status in ("PLANNED", "PREPARING", "READY", "PASSING", "ON_SCENE"):
+            client.post(url + "/transition", json={"target_status": status}).raise_for_status()
+        assert reservation_manager.get_reservation(mid) is None
+        second = client.post(
+            url + "/confirm-patient-pickup", json={"operator_id": "dispatcher"}
+        ).json()["plan"]
+        assert second["leg"] == "SCENE_TO_HOSPITAL" and second["route_version"] == 2
+        assert second["previous_route"]["state"] == "RELEASE" and second["route_edges"]
+        route_body.update(
+            current_lat=scene_point["lat"],
+            current_lon=scene_point["lon"],
+            dest_lat=DEST.lat,
+            dest_lon=DEST.lon,
+        )
+        assert client.post(routing, json=route_body).json()["route"]["route_version"] == 2

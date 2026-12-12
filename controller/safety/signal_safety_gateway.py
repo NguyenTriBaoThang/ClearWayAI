@@ -15,6 +15,7 @@ Enforces formal safety invariants:
 
 from __future__ import annotations
 
+import math
 import sys
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -257,6 +258,29 @@ class SignalSafetyGateway:
             return cfg.cross_phase_yellow
         else:
             return cfg.cross_phase_all_red
+
+    def review_advisory_window(
+        self, colors: dict[str, SignalColor], transition_s: float, service_s: float
+    ) -> str:
+        """Screen a tentative scheduling window without changing signal registers."""
+        if not math.isfinite(transition_s) or not math.isfinite(service_s):
+            return "INVALID_WINDOW_DURATION"
+        if (
+            set(colors) != {"eb", "wb", "nb", "sb"}
+            or any(
+                c not in (SignalColor.RED, SignalColor.GREEN, SignalColor.YELLOW)
+                for c in colors.values()
+            )
+            or not self.check_conflict_free(colors)
+        ):
+            return "MOVEMENT_CONFLICT"
+        if transition_s < self.config.min_yellow_sec + self.config.min_all_red_sec:
+            return "TRANSITION_TOO_SHORT"
+        if service_s > self.config.max_green_sec:
+            return "SERVICE_EXCEEDS_MAX_GREEN"
+        if service_s < self.config.min_green_sec:
+            return "SERVICE_BELOW_MIN_GREEN"
+        return "ADVISORY_WINDOW_ACCEPTED"
 
     def verify_and_sanitize_command(
         self,

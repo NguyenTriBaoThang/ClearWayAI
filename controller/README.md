@@ -205,6 +205,45 @@ $forecast.edges[0] | Select-Object edge_id, eta_lower_s, eta_s, eta_upper_s, tri
 
 `trigger_in_s = eta_lower_s - clearance.upper_s - transition_s - buffer_s`. A negative value means the recommended start time has passed. Unknown clearance leaves the deadline null. The 25 s nominal planning allowance cannot authorize a trigger. To replay a SUMO history, map simulation seconds to the mission's Unix clock while preserving the sample cadence. Optional edge inputs include a T69 `camera_id` or `travel_time` with `seconds`, `uncertainty_s` and Unix `observed_at`. The response identifies the basis used on each upcoming edge. [Calibration and test results](../docs/v2/task-reports/T71.md)
 
+### Rolling dispatch plan (T72)
+
+Creating a V2 mission returns a `plan` that monitors the complete active route, scene approaches and egress, feeders and downstream exits from T64. `GET /api/v2/dispatch/missions/{mission_id}/plan` reads the current schedule. GPS, lifecycle, confirmed route changes and plan reads reevaluate the schedule. The planner shares the V2 service's in-memory, single-process lifetime.
+
+`POST /api/v2/dispatch/missions/{mission_id}/plan` accepts a full evidence snapshot. Copy `route_id` and `route_version` from the current plan and send an increasing integer `event_seq` for that route. Use T71 edge inputs and timestamped side-queue counts keyed by the affected route edge. Timestamps use Unix seconds. Retrying the same sequence and body preserves its original expiry. Older sequences, changed bodies at the same sequence and superseded routes return HTTP 409.
+
+| Edge state | Meaning |
+| --- | --- |
+| `MONITORING` | The edge is watched. The reason identifies missing evidence, distance, cross-street pressure or another reservation owner. |
+| `PREPARE` | A local window passed the advisory Safety Gateway checks and its T71 deadline is within 10 s. |
+| `ACTIVE` | The deadline is due and a local tentative reservation is valid. This state describes the schedule. Signal color is unobserved. |
+| `RELEASE` | The vehicle passed, the evidence snapshot expired or the leg ended. A replaced route appears under `previous_route`. |
+
+The moving horizon uses 750 m and 45 s. A signed T71 deadline, a fresh side-queue observation below half the side street's storage, and a positive service opportunity are required for a reservation. The planner also checks the ETA interval width against the time horizon. `expected_benefit_s` estimates how much queue service could finish before the earliest arrival after the transition. Actual travel-time savings require a separate evaluation. `confidence` identifies the clearance evidence tier. Each reservation publishes its absolute expiry. The default event TTL is 10 s and fresh data or an earlier lifecycle deadline can shorten it.
+
+To inspect an active window, start the local API and run this PowerShell example with the public simulation fixture.
+
+```powershell
+$base = 'http://localhost:8000/api/v2/dispatch/missions'
+$post = @{ Method = 'Post'; ContentType = 'application/json' }
+$mission = Invoke-RestMethod @post -Uri $base -Body '{"origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.757766,"lon":106.659632}}'
+$uri = "$base/$($mission.mission_id)"
+$gps = Invoke-RestMethod @post -Uri "$uri/gps" -Body '{"lat":10.77378202,"lon":106.69186308,"speed_kmh":40}'
+$stamp = $gps.current_gps.timestamp
+$evidence = @{
+    route_id = $gps.plan.route_id; route_version = $gps.plan.route_version; event_seq = 1
+    source = 'SUMO'; transition_s = 6; buffer_s = 3; ttl_s = 8
+    edges = @{ e_ntmk_1 = @{
+        plan_id = 'NODE_A_EB_THROUGH_90S'; history = @(@{timestamp = $stamp; queue_length_m = 25})
+        travel_time = @{observed_at = $stamp; seconds = 114; uncertainty_s = 2}
+    } }
+    side_queues = @{ e_ntmk_1 = @{observed_at = $stamp; queued_vehicles = 1; storage_vehicles = 10} }
+}
+$plan = Invoke-RestMethod @post -Uri "$uri/plan" -Body ($evidence | ConvertTo-Json -Depth 8)
+$plan.edges | Where-Object edge_id -eq 'e_ntmk_1' | Select-Object state, deadline_at, reason, expected_benefit_s, confidence, reservation
+```
+
+The regression suite exercises the four states, rerouting and simultaneous claims. [T72 report](../docs/v2/task-reports/T72.md)
+
 ## 10. V2X Cryptographic Security & Anti-Replay
 
 Managed via `controller/security/`:

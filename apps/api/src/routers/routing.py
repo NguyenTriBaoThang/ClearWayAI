@@ -2,25 +2,28 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
-from controller.mission.dispatch_mission import DispatchValidationError
+from apps.api.src.dispatch_runtime import (
+    dispatch_manager_v2,
+    hcmc_graph,
+    planner,
+    refresh_plan,
+    reservation_manager,
+)
+from controller.mission.dispatch_mission import DispatchValidationError, MissionLeg
 from controller.routing.corridor_graph import build_corridor
 from controller.routing.gis_router import (
     OSM_ODBL_ATTRIBUTION,
-    HCMCRoadGraph,
-    RouteReservationManager,
     RouteUnavailableError,
     haversine_meters,
 )
 
 router = APIRouter(prefix="/api/v2/routing", tags=["Routing V2"])
-
-hcmc_graph = HCMCRoadGraph()
-reservation_manager = RouteReservationManager(hcmc_graph)
 
 
 class RouteRequestV2(BaseModel):
@@ -125,16 +128,39 @@ def map_match_gps_point(req: MapMatchRequestV2) -> dict[str, Any]:
 def evaluate_hysteresis_reroute(req: RerouteRequestV2) -> dict[str, Any]:
     """Evaluate hysteresis reroute with operator confirmation and safe reservation release."""
     try:
-        return reservation_manager.evaluate_reroute(
-            mission_id=req.mission_id,
-            current_lat=req.current_lat,
-            current_lon=req.current_lon,
-            dest_lat=req.dest_lat,
-            dest_lon=req.dest_lon,
-            operator_confirmed=req.operator_confirmed,
-            vehicle_width_m=req.vehicle_width_m,
-            vehicle_height_m=req.vehicle_height_m,
-        )
+        with planner.lock:
+            mission = (
+                dispatch_manager_v2.get_mission(req.mission_id)
+                if req.mission_id in planner.plans
+                else None
+            )
+            if mission and mission.inactive_leg_reason(time.time()):
+                refresh_plan(mission)
+                raise HTTPException(409, "No active dispatch leg")
+            if mission:
+                target = (
+                    mission.scene
+                    if mission.current_leg == MissionLeg.DISPATCH_TO_SCENE
+                    else mission.hospital
+                )
+                if target is None or hcmc_graph.nearest_node(
+                    target.lat, target.lon
+                ) != hcmc_graph.nearest_node(req.dest_lat, req.dest_lon):
+                    raise HTTPException(409, "Reroute destination does not match the dispatch leg")
+            result = reservation_manager.evaluate_reroute(
+                mission_id=req.mission_id,
+                current_lat=req.current_lat,
+                current_lon=req.current_lon,
+                dest_lat=req.dest_lat,
+                dest_lon=req.dest_lon,
+                operator_confirmed=req.operator_confirmed,
+                vehicle_width_m=req.vehicle_width_m,
+                vehicle_height_m=req.vehicle_height_m,
+                initial_version=mission.route_version if mission else 1,
+            )
+            if mission:
+                refresh_plan(mission)
+            return result
     except DispatchValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)

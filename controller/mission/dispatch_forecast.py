@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
@@ -78,23 +80,17 @@ def edge_position(edge: RoadEdge, lat: float, lon: float) -> tuple[float, float]
     return offset, min(1.0, along / total) if total else 0.0
 
 
-def forecast(
+def active_dispatch_route(
     mission: DispatchMissionV2,
     graph: HCMCRoadGraph,
     reservation: SoftRouteReservation | None,
-    req: ForecastRequest,
     now: float,
-    camera_read=None,
-) -> dict:
+) -> tuple[list[str], int, str, str]:
     second = mission.current_leg == MissionLeg.SCENE_TO_HOSPITAL
     origin, target = (
         (mission.scene, mission.hospital) if second else (mission.origin, mission.scene)
     )
-    if (
-        target is None
-        or mission.status.value in {"CANCELLED", "CLOSED", "RECOVERY", "BLOCKED", "ON_SCENE"}
-        or mission.expires_at <= now
-    ):
+    if target is None or mission.inactive_leg_reason(now):
         raise DispatchConflictError("No active dispatch leg")
     version = mission.route_version
     target_node = graph.nearest_node(target.lat, target.lon)
@@ -126,7 +122,21 @@ def forecast(
         path = graph.compute_route(
             origin.lat, origin.lon, target.lat, target.lon, route_version=version
         ).edge_ids
-        route_id = f"{mission.mission_id}/{mission.current_leg.value}/{version}"
+        # A closure can change the computed path before a T63 reservation exists.
+        fingerprint = hashlib.sha256("\0".join(path).encode()).hexdigest()[:16]
+        route_id = f"{mission.mission_id}/{mission.current_leg.value}/{version}/{fingerprint}"
+    return path, version, route_id, target_node.node_id
+
+
+def forecast(
+    mission: DispatchMissionV2,
+    graph: HCMCRoadGraph,
+    reservation: SoftRouteReservation | None,
+    req: ForecastRequest,
+    now: float,
+    camera_read=None,
+) -> dict:
+    path, version, route_id, _ = active_dispatch_route(mission, graph, reservation, now)
     if req.route_version != version or set(req.edges) - set(path):
         raise DispatchConflictError(
             "Inputs do not match the current route version and directed edges"
@@ -174,6 +184,7 @@ def forecast(
             reason = "GPS_MATCH_UNCERTAIN"
     result["status"] = reason or ("COINCIDENT" if not path else "OK")
     elapsed = lower = upper = 0.0
+    distance_to_junction = 0.0
     network_ids, signals = sumo_topology()
     mapped = [mapped_sumo_edge(graph.edges[eid], network_ids) for eid in path]
     for i, eid in enumerate(path):
@@ -191,6 +202,7 @@ def forecast(
             "eta_s": None,
             "eta_lower_s": None,
             "eta_upper_s": None,
+            "distance_to_junction_m": None,
             "eta_startup_margin_s": None,
             "trigger_in_s": None,
             "deadline_at": None,
@@ -204,6 +216,8 @@ def forecast(
             row["status"] = "PASSED"
             continue
         fraction = 1 - progress if i == current else 1.0
+        distance_to_junction += edge.length_m * fraction
+        row["distance_to_junction_m"] = distance_to_junction
         duration = edge.length_m / (edge.free_flow_speed_kmh / 3.6)
         spread = 0.35 * duration
         basis = "GRAPH_FREE_FLOW"
@@ -226,13 +240,13 @@ def forecast(
                 and metrics.get("freshness") == "FRESH"
                 and traffic.get("edge_id") == eid
                 and captured
-                and 0 <= now - captured.timestamp() <= 10
+                and 0 <= (datetime.fromtimestamp(now, UTC) - captured).total_seconds() <= 10
             ):
                 quality = "CAMERA_UNAVAILABLE_OR_STALE"
             else:
                 samples = [
                     TrafficSample(
-                        timestamp=captured.timestamp(),
+                        timestamp=min(captured.timestamp(), now),
                         queue_length_m=metrics.get("queue_length_m"),
                         approach_occupancy=metrics.get("occupancy_proxy"),
                     )

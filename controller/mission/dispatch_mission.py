@@ -247,6 +247,19 @@ class DispatchMissionV2:
     current_gps: SimulatedGPSPoint | None = None
     audit_trail: list[MissionAuditEvent] = field(default_factory=list)
 
+    def inactive_leg_reason(self, now: float) -> str | None:
+        if self.expires_at <= now:
+            return "MISSION_EXPIRED"
+        if self.status in {
+            DispatchMissionStatus.CANCELLED,
+            DispatchMissionStatus.CLOSED,
+            DispatchMissionStatus.RECOVERY,
+            DispatchMissionStatus.BLOCKED,
+            DispatchMissionStatus.ON_SCENE,
+        }:
+            return self.status.value
+        return None
+
     @property
     def is_expired(self) -> bool:
         return time.time() > self.expires_at and self.status not in (

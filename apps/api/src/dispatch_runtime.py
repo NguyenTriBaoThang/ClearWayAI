@@ -1,0 +1,39 @@
+"""Shared in-process state for the V2 dispatch and routing routers."""
+
+import time
+
+from apps.api.src.camera_providers import SourceError
+from controller.mission.dispatch_mission import DispatchMissionManagerV2, DispatchMissionV2
+from controller.routing.gis_router import HCMCRoadGraph, RouteReservationManager
+from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
+
+hcmc_graph = HCMCRoadGraph()
+reservation_manager = RouteReservationManager(hcmc_graph)
+dispatch_manager_v2 = DispatchMissionManagerV2()
+planner = DispatchPlanner(hcmc_graph)
+
+
+def camera_read(camera_id: str):
+    from apps.api.src.routers.cameras import camera_catalog
+
+    stream = camera_catalog().streams.get(camera_id)
+    if stream is None:
+        return None
+    try:
+        return stream.observe(False)[0]
+    except SourceError:
+        return None
+
+
+def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> dict:
+    with planner.lock:
+        now = time.time()
+        if mission.inactive_leg_reason(now):
+            reservation_manager.release_reservation(mission.mission_id)
+        return planner.refresh(
+            mission,
+            reservation_manager.get_reservation(mission.mission_id),
+            now,
+            event,
+            camera_read,
+        )

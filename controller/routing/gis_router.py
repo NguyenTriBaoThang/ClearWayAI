@@ -760,6 +760,9 @@ class RouteReservationManager:
     def get_reservation(self, mission_id: str) -> SoftRouteReservation | None:
         return self._reservations.get(mission_id)
 
+    def release_reservation(self, mission_id: str) -> None:
+        self._reservations.pop(mission_id, None)
+
     def evaluate_reroute(
         self,
         mission_id: str,
@@ -770,6 +773,7 @@ class RouteReservationManager:
         operator_confirmed: bool = False,
         vehicle_width_m: float = 2.1,
         vehicle_height_m: float = 2.8,
+        initial_version: int = 1,
     ) -> dict[str, Any]:
         """Evaluate whether a reroute is needed using hysteresis and operator confirmation."""
         res = self._reservations.get(mission_id)
@@ -781,7 +785,7 @@ class RouteReservationManager:
                 dest_lon,
                 vehicle_width_m,
                 vehicle_height_m,
-                route_version=1,
+                route_version=initial_version,
             )
             self.create_soft_reservation(mission_id, new_route)
             return {
@@ -804,7 +808,12 @@ class RouteReservationManager:
         else:
             res.consecutive_off_route_ticks = 0
 
-        if not route_infeasible and res.consecutive_off_route_ticks < self.hysteresis_ticks:
+        expired = time.time() >= res.created_at + res.ttl_sec
+        if (
+            not expired
+            and not route_infeasible
+            and res.consecutive_off_route_ticks < self.hysteresis_ticks
+        ):
             return {
                 "action": "HOLD_SOFT_RESERVATION",
                 "rerouted": False,
@@ -819,6 +828,7 @@ class RouteReservationManager:
                 "action": "AWAITING_OPERATOR_CONFIRMATION",
                 "rerouted": False,
                 "route_infeasible": route_infeasible,
+                "reservation_expired": expired,
                 "consecutive_off_route_ticks": res.consecutive_off_route_ticks,
                 "match": match.to_dict(),
                 "released_edges": [],

@@ -8,14 +8,18 @@ from typing import Any
 from fastapi import APIRouter, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
-from apps.api.src.camera_providers import SourceError
-from apps.api.src.routers.cameras import camera_catalog
-from apps.api.src.routers.routing import hcmc_graph, reservation_manager
+from apps.api.src.dispatch_runtime import (
+    camera_read,
+    dispatch_manager_v2,
+    hcmc_graph,
+    planner,
+    refresh_plan,
+    reservation_manager,
+)
 from controller.mission.dispatch_forecast import ForecastRequest, forecast
 from controller.mission.dispatch_mission import (
     DispatchConflictError,
     DispatchExpiredError,
-    DispatchMissionManagerV2,
     DispatchMissionStatus,
     DispatchNotFoundError,
     DispatchPermissionError,
@@ -23,10 +27,9 @@ from controller.mission.dispatch_mission import (
     GeoCoordinate,
 )
 from controller.routing.gis_router import RouteUnavailableError
+from controller.scheduler.dispatch_planner import PlanEvent
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
-
-dispatch_manager_v2 = DispatchMissionManagerV2()
 
 
 class GeoPointSchema(BaseModel):
@@ -100,20 +103,22 @@ def create_dispatch_mission(
             if req.hospital
             else None
         )
-        mission, created = dispatch_manager_v2.create_mission(
-            vehicle_id=req.vehicle_id,
-            origin=origin,
-            scene=scene,
-            hospital=hospital,
-            mode=req.mode,
-            source=req.source,
-            ttl_sec=req.ttl_sec,
-            idempotency_key=idempotency_key,
-            grant_real_priority=req.grant_real_priority,
-        )
-        res = mission.to_dict()
-        res["idempotent_replay"] = not created
-        return res
+        with planner.lock:
+            mission, created = dispatch_manager_v2.create_mission(
+                vehicle_id=req.vehicle_id,
+                origin=origin,
+                scene=scene,
+                hospital=hospital,
+                mode=req.mode,
+                source=req.source,
+                ttl_sec=req.ttl_sec,
+                idempotency_key=idempotency_key,
+                grant_real_priority=req.grant_real_priority,
+            )
+            return mission.to_dict() | {
+                "idempotent_replay": not created,
+                "plan": refresh_plan(mission),
+            }
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -137,13 +142,14 @@ def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
 def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> dict[str, Any]:
     """Transition a V2 mission through its validated state machine."""
     try:
-        mission = dispatch_manager_v2.transition_status(
-            mission_id=mission_id,
-            target_status=req.target_status,
-            actor=req.actor,
-            reason=req.reason,
-        )
-        return mission.to_dict()
+        with planner.lock:
+            mission = dispatch_manager_v2.transition_status(
+                mission_id=mission_id,
+                target_status=req.target_status,
+                actor=req.actor,
+                reason=req.reason,
+            )
+            return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -157,12 +163,13 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
             if req.hospital
             else None
         )
-        mission = dispatch_manager_v2.confirm_patient_pickup(
-            mission_id=mission_id,
-            operator_id=req.operator_id,
-            hospital=hospital,
-        )
-        return mission.to_dict()
+        with planner.lock:
+            mission = dispatch_manager_v2.confirm_patient_pickup(
+                mission_id=mission_id,
+                operator_id=req.operator_id,
+                hospital=hospital,
+            )
+            return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -171,12 +178,13 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
 def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, Any]:
     """Cancel a V2 dispatch mission with audit reason."""
     try:
-        mission = dispatch_manager_v2.cancel_mission(
-            mission_id=mission_id,
-            actor=req.actor,
-            reason=req.reason,
-        )
-        return mission.to_dict()
+        with planner.lock:
+            mission = dispatch_manager_v2.cancel_mission(
+                mission_id=mission_id,
+                actor=req.actor,
+                reason=req.reason,
+            )
+            return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -185,16 +193,17 @@ def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, 
 def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, Any]:
     """Ingest simulated/authorized GPS coordinates for an active V2 mission."""
     try:
-        mission = dispatch_manager_v2.update_gps(
-            mission_id=mission_id,
-            lat=req.lat,
-            lon=req.lon,
-            speed_kmh=req.speed_kmh,
-            heading_deg=req.heading_deg,
-            source=req.source,
-            observed_at=req.observed_at,
-        )
-        return mission.to_dict()
+        with planner.lock:
+            mission = dispatch_manager_v2.update_gps(
+                mission_id=mission_id,
+                lat=req.lat,
+                lon=req.lon,
+                speed_kmh=req.speed_kmh,
+                heading_deg=req.heading_deg,
+                source=req.source,
+                observed_at=req.observed_at,
+            )
+            return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -202,15 +211,6 @@ def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, A
 @router.post("/missions/{mission_id}/forecast")
 def dispatch_forecast(mission_id: str, req: ForecastRequest) -> dict[str, Any]:
     """Compute advisory arrival windows and phase-conditional deadlines for the active leg."""
-
-    def camera_read(camera_id: str):
-        stream = camera_catalog().streams.get(camera_id)
-        if stream is None:
-            return None
-        try:
-            return stream.observe(False)[0]
-        except SourceError:
-            return None
 
     try:
         mission = dispatch_manager_v2.get_mission(mission_id)
@@ -224,5 +224,21 @@ def dispatch_forecast(mission_id: str, req: ForecastRequest) -> dict[str, Any]:
         )
     except RouteUnavailableError as exc:
         raise HTTPException(409, "No feasible route for the current leg") from exc
+    except (DispatchConflictError, DispatchValidationError, DispatchNotFoundError) as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.get("/missions/{mission_id}/plan")
+def get_dispatch_plan(mission_id: str) -> dict:
+    try:
+        return refresh_plan(dispatch_manager_v2.get_mission(mission_id))
+    except DispatchNotFoundError as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/missions/{mission_id}/plan")
+def update_dispatch_plan(mission_id: str, event: PlanEvent) -> dict:
+    try:
+        return refresh_plan(dispatch_manager_v2.get_mission(mission_id), event)
     except (DispatchConflictError, DispatchValidationError, DispatchNotFoundError) as exc:
         raise _handle_domain_error(exc) from exc
