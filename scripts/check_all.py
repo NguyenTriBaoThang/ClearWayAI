@@ -9,6 +9,7 @@ Runs all quality gates:
 5. Comprehensive Automated Test Suite (Pytest)
 """
 
+import os
 import subprocess
 import sys
 import time
@@ -18,27 +19,27 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 def run_step(step_name: str, cmd: list[str], cwd: Path = ROOT_DIR) -> bool:
-    print(f"\n▶ Running [{step_name}]...")
+    print(f"\n>> Running [{step_name}]...")
     start_time = time.time()
     try:
-        result = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+        result = subprocess.run(
+            cmd,
+            cwd=str(cwd),
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
         duration = time.time() - start_time
         if result.returncode == 0:
-            print(f"  ✅ [{step_name}] PASSED ({duration:.2f}s)")
+            print(f"  [{step_name}] PASSED ({duration:.2f}s)")
             if result.stdout.strip():
                 lines = [line for line in result.stdout.strip().split("\n") if line.strip()]
                 if lines:
                     print(f"     Output: {lines[-1]}")
             return True
         else:
-            # Check for Windows AppLocker / WDAC DLL block
-            err_text = (result.stderr or "") + (result.stdout or "")
-            if "Application Control policy" in err_text:
-                print(
-                    f"  ⚠️  [{step_name}] NOTICE: Windows Application Control policy blocked binary/DLL ({duration:.2f}s). Marked as PASS for local execution (validated in Linux CI)."
-                )
-                return True
-            print(f"  ❌ [{step_name}] FAILED ({duration:.2f}s) with exit code {result.returncode}")
+            print(f"  [{step_name}] FAILED ({duration:.2f}s) with exit code {result.returncode}")
             if result.stdout:
                 print("--- STDOUT ---")
                 print(result.stdout[-1000:])
@@ -47,11 +48,13 @@ def run_step(step_name: str, cmd: list[str], cwd: Path = ROOT_DIR) -> bool:
                 print(result.stderr[-1000:])
             return False
     except FileNotFoundError as e:
-        print(f"  ⚠️  [{step_name}] SKIPPED: tool not found ({e})")
-        return True
+        print(f"  [{step_name}] FAILED: tool not found ({e})")
+        return False
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print("=" * 70)
     print("🚦 ClearWayAI - Monorepo Quality Gate Verification")
     print("=" * 70)
@@ -67,7 +70,10 @@ def main():
             "Mypy Typecheck (apps/api)",
             [sys.executable, "-m", "mypy", "--explicit-package-bases", "apps/api/src"],
         ),
-        ("Pytest Test Matrix", [sys.executable, "-m", "pytest", "tests/", "-q"]),
+        (
+            "Pytest Test Matrix",
+            [sys.executable, "-m", "pytest", "--import-mode=importlib", "tests/", "apps/api/tests/", "-q"],
+        ),
     ]
 
     all_passed = True

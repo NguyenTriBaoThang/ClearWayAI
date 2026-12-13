@@ -22,6 +22,7 @@ interface VehicleRouteDef {
 export class VehicleSnapshotFixture implements VehicleTrajectorySource {
   public readonly sourceId = 'DEMO_FIXTURE' as const;
 
+  demo?: { x:number; speed:number; trafficFactor:number };
   private vehicleDefs: VehicleRouteDef[] = [];
   private cachedSnapshots: Map<string, VehicleSnapshot> = new Map();
 
@@ -244,8 +245,8 @@ export class VehicleSnapshotFixture implements VehicleTrajectorySource {
         const speedMs = def.nominalSpeedKmh / 3.6; // ~17.2 m/s
         const totalTravelTimeSec = corridorLength / speedMs;
         const progressSec = ((timeMs / 1000) + def.cycleOffsetSec) % (totalTravelTimeSec + 2);
-        const posX = Math.min(-38 + progressSec * speedMs, 38);
-        const isRunning = posX < 37.5;
+        const posX = this.demo?.x ?? Math.min(-38 + progressSec * speedMs, 38);
+        const isRunning = this.demo ? this.demo.speed > 0 : posX < 37.5;
 
         const snap: VehicleSnapshot = {
           id: def.id,
@@ -254,15 +255,15 @@ export class VehicleSnapshotFixture implements VehicleTrajectorySource {
           y: 0,
           z: 1.75, // Centered on 5TH_EB_L1
           heading: 90, // Facing East (+X)
-          speed_ms: isRunning ? speedMs : 0,
-          speed_kmh: isRunning ? def.nominalSpeedKmh : 0,
+          speed_ms: this.demo?.speed ?? (isRunning ? speedMs : 0),
+          speed_kmh: this.demo ? this.demo.speed*3.6 : isRunning ? def.nominalSpeedKmh : 0,
           current_lane_id: def.laneId,
           route: 'PRIORITY_CORRIDOR_EB',
           is_priority_vehicle: true,
           mission_id: def.mission_id,
           provenance: this.sourceId,
           timestamp: timeMs,
-          status: isRunning ? 'PRIORITY_CORRIDOR' : 'ARRIVED',
+          status: isRunning ? 'PRIORITY_CORRIDOR' : this.demo && posX < 850 ? 'WAITING_SIGNAL' : 'ARRIVED',
           waiting_time_s: 0,
         };
         this.cachedSnapshots.set(def.id, snap);
@@ -273,7 +274,7 @@ export class VehicleSnapshotFixture implements VehicleTrajectorySource {
       // 3. Regular traffic streams with signal compliance
       const isEW = def.routeType === 'EB_STRAIGHT' || def.routeType === 'WB_STRAIGHT' || def.routeType === 'EB_LEFT';
       const approachPhase = isEW ? ewPhase : nsPhase;
-      const nominalSpeedMs = def.nominalSpeedKmh / 3.6;
+      const nominalSpeedMs = (def.nominalSpeedKmh / 3.6) * (this.demo?.trafficFactor ?? 1);
 
       // Base offset and cyclic progression
       const tSec = (timeMs / 1000) + def.cycleOffsetSec;

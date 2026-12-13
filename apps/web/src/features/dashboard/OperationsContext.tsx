@@ -14,6 +14,7 @@ import {
   SafetyAuditResult,
   SnapshotSummary,
 } from '../../types';
+import { demoTrip, DemoScenario } from './demoTrip';
 import * as api from '../../services/api';
 import { useWebSocketStream } from '../../services/websocket';
 
@@ -23,6 +24,14 @@ interface OperationsContextType {
   latencyMs: number;
   fps: number;
   simulationId: string;
+  scenario: DemoScenario;
+  setScenario: (scenario: DemoScenario) => void;
+  reset: () => void;
+  priority: boolean;
+  setPriority: (enabled: boolean) => void;
+  blocked: boolean;
+  setBlocked: (blocked: boolean) => void;
+  trip: ReturnType<typeof demoTrip>;
   simTimeSec: number;
   isPlaying: boolean;
   playbackSpeed: number;
@@ -47,26 +56,40 @@ interface OperationsContextType {
 const OperationsContext = createContext<OperationsContextType | null>(null);
 
 export const OperationsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [simulationId] = useState<string>('sim-corridor-oak');
-  const [simTimeSec, setSimTimeSec] = useState<number>(14.2);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [playbackSpeed, setPlaybackSpeedState] = useState<number>(1.0);
-
+  const simulationId = 'sim-corridor-oak';
+  const [simTimeSec, setSimTimeSec] = useState(9);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [playbackSpeed, setPlaybackSpeed] = useState(() => {
+    const saved = Number(localStorage.getItem('clearway.speed'));
+    return [0.5, 1, 2, 5].includes(saved) ? saved : 1;
+  });
+  const [scenario, changeScenario] = useState<DemoScenario>('amb_emergency');
+  const [priority, setPriority] = useState(true);
+  const [blocked, setBlocked] = useState(false);
   const [activeMission, setActiveMission] = useState<MissionItem | null>(null);
   const [multiNodeETA, setMultiNodeETA] = useState<MultiNodeETAReport | null>(null);
+  const trip = demoTrip(simTimeSec, scenario, priority, blocked);
+  const reset = () => {
+    setSimTimeSec(0);
+    setIsPlaying(false);
+    setBlocked(false);
+  };
+  const setScenario = (next: DemoScenario) => {
+    changeScenario(next);
+    setSimTimeSec(0);
+    setPriority(next !== 'normal_mixed');
+    setBlocked(false);
+  };
   const [corridorPlan, setCorridorPlan] = useState<CorridorPlanResult | null>(null);
   const [safetyAudit, setSafetyAudit] = useState<SafetyAuditResult | null>(null);
   const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [latestSnapshot, setLatestSnapshot] = useState<any | null>(null);
 
   // Real-time WebSocket hook
-  const { status, latencyMs, fps, sendCommand } = useWebSocketStream({
+  const { status, latencyMs, fps } = useWebSocketStream({
     simulationId,
     onSnapshot: (snapData) => {
       setLatestSnapshot(snapData);
-      if (typeof snapData.sim_time_sec === 'number') {
-        setSimTimeSec(snapData.sim_time_sec);
-      }
     },
     onEvent: (event, payload) => {
       console.log(`[WebSocket Event] ${event}:`, payload);
@@ -85,30 +108,9 @@ export const OperationsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setCorridorPlan(plan);
       setSafetyAudit(audit);
 
-      if (missionsList && missionsList.length > 0) {
-        const primary = missionsList[0];
-        setActiveMission(primary);
-        const eta = await api.getMissionETA(primary.mission_id);
-        setMultiNodeETA(eta);
-      } else {
-        // Fallback default mission for interactive demonstration
-        const eta = await api.getMissionETA('mission-amb-339');
-        setMultiNodeETA(eta);
-        setActiveMission({
-          mission_id: 'mission-amb-339',
-          vehicle_id: 'AMB-339',
-          vehicle_type: 'emergency_ambulance',
-          status: 'ACTIVE',
-          origin: 'West Feeder Gate',
-          destination: 'Metropolitan Trauma Center',
-          dispatched_at: new Date().toISOString(),
-          current_position_m: -150.0,
-          current_speed_kmh: 66.6,
-          progress_ratio: 0.18,
-          is_active: true,
-          route_nodes: ['node_a', 'node_b', 'node_c', 'node_d'],
-        });
-      }
+      const primary = missionsList.find((m) => m.is_active);
+      setActiveMission(primary ?? null);
+      setMultiNodeETA(primary ? await api.getMissionETA(primary.mission_id) : null);
     } catch (err) {
       console.warn('Could not refresh corridor state from API:', err);
     }
@@ -118,60 +120,31 @@ export const OperationsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     refreshCorridorState();
   }, [refreshCorridorState]);
 
-  // Periodic simulation time advancement if isPlaying
+  // The dashboard demonstrates a local fixture. Server episodes have their own clock.
   useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      setSimTimeSec((prev) => Math.round((prev + 0.1 * playbackSpeed) * 10) / 10);
-    }, 100);
-    return () => clearInterval(interval);
-  }, [isPlaying, playbackSpeed]);
+    if (!isPlaying || blocked) return;
+    const timer = setInterval(
+      () => setSimTimeSec((t) => Math.round((t + 0.1 * playbackSpeed) * 100) / 100),
+      100,
+    );
+    return () => clearInterval(timer);
+  }, [isPlaying, playbackSpeed, blocked]);
+  const togglePlay = useCallback(() => setIsPlaying((value) => !value), []);
+  const stepSimulation = async (dt = 1) => {
+    setIsPlaying(false);
+    if (!blocked) setSimTimeSec((t) => t + dt);
+  };
 
-  const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      const next = !prev;
-      sendCommand(next ? 'resume' : 'pause');
-      return next;
-    });
-  }, [sendCommand]);
-
-  const stepSimulation = useCallback(
-    async (dt = 0.1) => {
-      sendCommand('step', { dt });
-      try {
-        const res = await api.stepSimulation(simulationId, dt, activeMission?.mission_id);
-        setSimTimeSec(res.sim_time_sec);
-        if ((res as any).snapshot) {
-          setLatestSnapshot((res as any).snapshot);
-        }
-      } catch {
-        setSimTimeSec((prev) => Math.round((prev + dt) * 10) / 10);
-      }
-    },
-    [sendCommand, simulationId, activeMission]
-  );
-
-  const setPlaybackSpeed = useCallback(
-    (speed: number) => {
-      setPlaybackSpeedState(speed);
-      sendCommand('speed', { multiplier: speed });
-    },
-    [sendCommand]
-  );
-
-  const dispatchMission = useCallback(
-    async (vehicleId = 'AMB-339') => {
-      try {
-        const newMission = await api.createMission(vehicleId, 1);
-        setActiveMission(newMission);
-        const eta = await api.getMissionETA(newMission.mission_id);
-        setMultiNodeETA(eta);
-      } catch (err) {
-        console.warn('Failed to dispatch mission:', err);
-      }
-    },
-    []
-  );
+  const dispatchMission = useCallback(async (vehicleId = 'AMB-339') => {
+    try {
+      const newMission = await api.createMission(vehicleId, 1);
+      setActiveMission(newMission);
+      const eta = await api.getMissionETA(newMission.mission_id);
+      setMultiNodeETA(eta);
+    } catch (err) {
+      console.warn('Failed to dispatch mission:', err);
+    }
+  }, []);
 
   const evaluateNodePreclearance = useCallback(async (nodeId: string) => {
     try {
@@ -189,6 +162,14 @@ export const OperationsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         latencyMs,
         fps,
         simulationId,
+        scenario,
+        setScenario,
+        reset,
+        priority,
+        setPriority,
+        blocked,
+        setBlocked,
+        trip,
         simTimeSec,
         isPlaying,
         playbackSpeed,
@@ -222,4 +203,3 @@ export const useOperations = (): OperationsContextType => {
 export const useSafeOperations = (): OperationsContextType | null => {
   return useContext(OperationsContext);
 };
-

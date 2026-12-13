@@ -1,4 +1,5 @@
 import React from 'react';
+import { API_BASE_URL } from '../services/api';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,9 +19,9 @@ export const Sidebar: React.FC = () => {
     { to: '/', icon: Home, label: 'System Overview' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'Digital Twin Operations Dashboard' },
     { to: '/digital-twin', icon: Box, label: '3D Scene Viewport & Instancing' },
-    { to: '/simulation', icon: Cpu, label: 'SUMO TraCI & Adaptive Controllers' },
-    { to: '/experiments', icon: BarChart2, label: 'RL Benchmarks & Emissions Analytics' },
-    { to: '/settings', icon: Sliders, label: 'System Configuration & Safety Locks' },
+    { to: '/simulation', icon: Cpu, label: 'Traffic simulation and run history' },
+    { to: '/experiments', icon: BarChart2, label: 'Experiments and SUMO comparisons' },
+    { to: '/settings', icon: Sliders, label: 'Settings and diagnostics' },
   ];
 
   return (
@@ -35,7 +36,7 @@ export const Sidebar: React.FC = () => {
         padding: '12px 0',
         zIndex: 40,
         justifyContent: 'space-between',
-        flexShrink: 0,
+        flexShrink: 0, overflowY: 'auto', gap: 12,
       }}
     >
       {/* Primary Navigation Icons */}
@@ -44,6 +45,7 @@ export const Sidebar: React.FC = () => {
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={item.label}
             title={item.label}
             style={({ isActive }) => ({
               width: '40px',
@@ -128,7 +130,7 @@ export const Sidebar: React.FC = () => {
 
         {/* OpenAPI Documentation Link */}
         <a
-          href="/docs"
+          href={API_BASE_URL + "/docs"}
           target="_blank"
           rel="noreferrer"
           title="API Documentation (FastAPI OpenAPI)"
@@ -149,8 +151,8 @@ export const Sidebar: React.FC = () => {
           <FileText size={17} />
         </a>
 
-        {/* Quick Help Modal Trigger */}
-        <div
+        {/* Settings help section */}
+        <NavLink to="/settings#help" aria-label="Help and shortcuts"
           title="ClearWay AI System Architecture & Shortcuts"
           style={{
             width: '34px',
@@ -167,7 +169,7 @@ export const Sidebar: React.FC = () => {
           onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
         >
           <HelpCircle size={17} />
-        </div>
+        </NavLink>
       </div>
     </aside>
   );

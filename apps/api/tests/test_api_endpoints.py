@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from apps.api.src.database import DatabaseManager
 from apps.api.src.main import app
@@ -55,6 +56,32 @@ def setup_test_db(tmp_path):
     clearance.db = orig_db
     corridor.db = orig_db
     replay.db = orig_db
+
+
+def test_http_steps_reach_selected_stream_and_stop_is_final() -> None:
+    base = "/api/v1/simulations"
+    with TestClient(app) as client:
+        assert client.post(base, json={"scenario_id": "missing"}).status_code == 422
+        assert client.post(base, json={"use_synthetic_engine": False}).status_code == 422
+        created = client.post(base, json={"scenario_id": "corridor_free_flow"})
+        assert created.status_code == 201
+        run_id = created.json()["simulation_id"]
+        url = f"{base}/{run_id}"
+        runner = simulations._active_runners[run_id]
+        assert runner.engine.route_file.name == "corridor_free_flow.rou.xml"
+        with client.websocket_connect(f"/ws/simulations/{run_id}") as stream:
+            step = client.post(url + "/step", json={"dt": 0.5})
+            assert step.status_code == 200
+            # A pong arriving first would mean that the snapshot was lost.
+            stream.send_json({"action": "ping"})
+            event = stream.receive_json()
+            assert event["event"] == "snapshot"
+            assert event["data"]["sim_time_sec"] == step.json()["sim_time_sec"] == 0.5
+            assert stream.receive_json()["event"] == "pong"
+        assert client.post(url + "/stop").json()["status"] == "STOPPED"
+        assert client.post(url + "/step", json={"dt": 1}).status_code == 409
+        assert client.get(url).json()["total_steps"] == 1
+        assert run_id not in simulations._active_runners
 
 
 def test_routes_registered_in_app() -> None:

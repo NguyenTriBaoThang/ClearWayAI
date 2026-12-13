@@ -1,3 +1,4 @@
+import { useSafeOperations } from './OperationsContext';
 import React, { useState, useEffect } from 'react';
 import {
   Clock,
@@ -127,12 +128,15 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
   className = '',
   style,
 }) => {
-  const [cycleElapsed, setCycleElapsed] = useState<number>(18);
+  const [seconds, setCycleElapsed] = useState<number>(18);
   const [preemptionActive, setPreemptionActive] = useState<boolean>(false);
   const [selectedApproach, setSelectedApproach] = useState<DetailedApproachTiming | null>(null);
 
+  const operations = useSafeOperations();
+  const cycleElapsed = operations ? Math.floor(operations.simTimeSec)%120 : seconds;
   // Synchronized 120s signal cycle ticker
   useEffect(() => {
+    if (operations) return;
     const timer = setInterval(() => {
       setCycleElapsed((prev) => (prev + 1) % 120);
     }, 1000);

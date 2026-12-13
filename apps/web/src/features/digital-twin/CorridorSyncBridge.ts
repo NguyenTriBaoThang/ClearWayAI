@@ -44,7 +44,7 @@ export class CorridorSyncBridge {
     this.fixtureSource = new VehicleSnapshotFixture();
 
     // Default to SumoTrajectorySource for live synchronization
-    this.applyTrajectorySource(this.syncMode);
+    this.applyTrajectorySource('DEMO_FIXTURE');
   }
 
   /**
@@ -198,7 +198,7 @@ export class CorridorSyncBridge {
 
     // Failover watchdog: if in LIVE_SUMO and packet stream is dead for > 3.5s, fallback to fixture
     if (this.syncMode === 'LIVE_SUMO') {
-      if (packetAgeMs > this.FALLBACK_TIMEOUT_MS && this.lastSnapshotWallTimeMs > 0) {
+      if (packetAgeMs > this.FALLBACK_TIMEOUT_MS) {
         // Fallback transparently to deterministic fixture
         if (this.environment.vehicleManager.motionSystem.trajectorySource !== this.fixtureSource) {
           this.environment.vehicleManager.motionSystem.setTrajectorySource(this.fixtureSource);
@@ -220,7 +220,7 @@ export class CorridorSyncBridge {
     const packetAgeMs = this.lastSnapshotWallTimeMs > 0 ? Math.round(wallNow - this.lastSnapshotWallTimeMs) : 0;
 
     let status: SyncStatus = 'SYNCED';
-    if (this.syncMode === 'DEMO_FIXTURE') {
+    if (this.syncMode === 'DEMO_FIXTURE' || !this.lastSnapshotWallTimeMs) {
       status = 'FALLBACK_FIXTURE';
     } else if (packetAgeMs > this.FALLBACK_TIMEOUT_MS) {
       status = 'FALLBACK_FIXTURE';
@@ -233,12 +233,12 @@ export class CorridorSyncBridge {
       phasesObj[k] = v;
     }
 
-    const count = this.syncMode === 'LIVE_SUMO'
+    const count = status !== 'FALLBACK_FIXTURE'
       ? this.sumoSource.getActiveVehicleCount()
       : this.environment.vehicleManager.vehicles.size;
 
     return {
-      mode: this.syncMode,
+      mode: status === 'FALLBACK_FIXTURE' ? 'DEMO_FIXTURE' : this.syncMode,
       status,
       activeVehiclesCount: count,
       simTimeSec: this.sumoSource.latestSimTimeSec,

@@ -47,12 +47,12 @@ def main() -> int:
     print("ClearWayAI Clearance-Time Tabular Models Benchmark")
     print("=" * 80)
     print(
-        f"{'Model':<22} | {'Train MAE':<10} | {'Val MAE':<9} | {'Test MAE':<9} | {'Test RMSE':<10} | {'Test R²':<8} | {'Latency':<8}"
+        f"{'Model':<22} | {'Train MAE':<10} | {'Val MAE':<9} | {'Test MAE':<9} | {'Test RMSE':<10} | {'Test R2':<8} | {'Latency':<8}"
     )
     print("-" * 80)
 
     for name, res in results.items():
-        star = " ★" if name == trainer.best_model_name else ""
+        star = " *" if name == trainer.best_model_name else ""
         print(
             f"{name + star:<22} | {res.train_mae:<10.3f} | {res.val_mae:<9.3f} | "
             f"{res.test_mae:<9.3f} | {res.test_rmse:<10.3f} | {res.test_r2:<8.4f} | {res.latency_ms:<5.3f} ms"

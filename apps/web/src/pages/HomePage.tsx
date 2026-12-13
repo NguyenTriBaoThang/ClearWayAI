@@ -8,11 +8,15 @@ export const HomePage: React.FC = () => {
   const [status, setStatus] = useState<SystemStatus | null>(null);
 
   useEffect(() => {
-    fetchSystemStatus().then(setStatus);
+    let active=true;
+    const refresh=()=>fetchSystemStatus().then(data=>{if(active)setStatus(data);}).catch(()=>{if(active)setStatus(null);});
+    void refresh();
+    const timer=setInterval(refresh,15000);
+    return ()=>{active=false;clearInterval(timer);};
   }, []);
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="home-page" style={{ padding: '24px 32px', maxWidth: '1200px', margin: '0 auto' }}>
       {/* Welcome Banner */}
       <div
         style={{
@@ -46,7 +50,7 @@ export const HomePage: React.FC = () => {
 
         <p style={{ color: '#94a3b8', fontSize: '0.95rem', maxWidth: '800px', lineHeight: 1.6, marginBottom: '20px' }}>
           A high-fidelity 3D Digital Twin, Multi-Intersection Adaptive Signal Coordination, and Emergency Vehicle Pre-clearance platform.
-          Central WebGL viewport synchronizes with SUMO microscopic traffic simulation and AI clearance estimation models.
+          Explore recorded SUMO traffic in 3D or try local scenarios on the dashboard.
         </p>
 
         {/* Safety & Provenance Box */}
@@ -65,13 +69,13 @@ export const HomePage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldCheck size={16} color="#06d6a0" />
             <span style={{ color: '#94a3b8' }}>Safety Gate:</span>
-            <strong style={{ color: '#06d6a0' }}>{status?.mode || 'SIMULATION'} ONLY</strong>
+            <strong style={{ color: '#06d6a0' }}>{status?.mode || 'Unconfirmed'}</strong>
           </div>
           <div style={{ color: '#334155' }}>|</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Database size={16} color="#ffd166" />
             <span style={{ color: '#94a3b8' }}>Data Provenance:</span>
-            <strong style={{ color: '#ffd166' }}>{status?.data_provenance || 'DEMO_FIXTURE'}</strong>
+            <strong style={{ color: '#ffd166' }}>{status?.data_provenance || 'Local preview'}</strong>
           </div>
           <div style={{ color: '#334155' }}>|</div>
           <div style={{ color: '#cbd5e1' }}>
@@ -80,8 +84,11 @@ export const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Navigation Quick Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+      <div className="work-actions">
+        <span>{status ? 'API '+status.status : 'Waiting for API connection'}</span>
+        <Link to="/experiments">Experiments</Link><Link to="/settings">Settings and diagnostics</Link>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '16px' }}>
         <Link
           to="/dashboard"
           style={{
@@ -102,7 +109,7 @@ export const HomePage: React.FC = () => {
               <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>Operations Dashboard</h3>
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.82rem', lineHeight: 1.5 }}>
-              View the primary operations center matching the blueprint specification: V2X telemetry, phase timing table, adaptive queue chart, and 3D digital twin.
+              Explore simulated V2X telemetry, signal timing and queue estimates alongside a 3D corridor.
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00e5ff', fontSize: '0.8rem', fontWeight: 600, marginTop: '16px' }}>
@@ -153,10 +160,10 @@ export const HomePage: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <Cpu size={20} color="#ffd166" />
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>SUMO Simulation</h3>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>Traffic simulation</h3>
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.82rem', lineHeight: 1.5 }}>
-              Microscopic traffic simulator adapter, TraCI step controllers, multi-intersection demand generation, and priority corridors.
+              Start a synthetic corridor run, advance it step by step and inspect recorded traffic data.
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffd166', fontSize: '0.8rem', fontWeight: 600, marginTop: '16px' }}>

@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "dev": "npm --prefix apps/web run dev",
-    "dev:all": "concurrently \"npm --prefix apps/web run dev\" \"python -m uvicorn apps.api.src.main:app --reload --port 8000\"",
+    "dev:all": "node apps/web/dev-all.mjs",
     "build": "pnpm --filter @clearway/shared build && pnpm --filter clearway-web build",
     "lint": "pnpm --filter clearway-web lint",
     "test": "pnpm --filter clearway-web test"

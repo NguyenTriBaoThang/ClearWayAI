@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   Play,
   Pause,
@@ -12,6 +12,7 @@ import {
   CheckCircle,
   Zap,
 } from 'lucide-react';
+import { useOperations } from '../dashboard/OperationsContext';
 import { StatusPill } from '../../components/StatusPill';
 
 export type SimulationScenarioId =
@@ -45,44 +46,42 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
   className = '',
   style,
 }) => {
-  const [isRunning, setIsRunning] = useState<boolean>(true);
-  const [speedMultiplier, setSpeedMultiplier] = useState<number>(1);
-  const [scenario, setScenario] = useState<SimulationScenarioId>('amb_emergency');
-  const [simSeconds, setSimSeconds] = useState<number>(142); // 02:22 elapsed
-
-  // Simulation timer tick
+  const {isPlaying:isRunning,playbackSpeed:speedMultiplier,simTimeSec,scenario,blocked}=useOperations();
+  const simSeconds=Math.floor(simTimeSec);
   useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => {
-      setSimSeconds((prev) => (prev + 1) % 1800);
-    }, 1000 / speedMultiplier);
-    return () => clearInterval(interval);
-  }, [isRunning, speedMultiplier]);
-
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || event.repeat || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest('button, input, select, textarea, a, summary, [contenteditable]')) return;
+      event.preventDefault();
+      onTogglePlay?.(!isRunning);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isRunning, onTogglePlay]);
   const handlePlayToggle = () => {
     const nextState = !isRunning;
-    setIsRunning(nextState);
+
     if (onTogglePlay) onTogglePlay(nextState);
   };
 
   const handleStep = () => {
-    setSimSeconds((prev) => prev + 1);
+
     if (onStep) onStep();
   };
 
   const handleReset = () => {
-    setSimSeconds(0);
+
     if (onReset) onReset();
   };
 
   const handleSpeedChange = (speed: number) => {
-    setSpeedMultiplier(speed);
+
     if (onChangeSpeed) onChangeSpeed(speed);
   };
 
   const handleScenarioChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newScen = e.target.value as SimulationScenarioId;
-    setScenario(newScen);
+
     if (onChangeScenario) onChangeScenario(newScen);
   };
 
@@ -93,7 +92,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
 
   return (
     <div
-      className={`cyber-corner ${className}`}
+      className={`demo-controls cyber-corner ${className}`}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -221,7 +220,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
           <Clock size={12} color="#00e5ff" />
           <span style={{ color: '#64748b', fontSize: '0.62rem' }}>SIM:</span>
           <span style={{ color: '#00f5d4', fontWeight: 700, fontSize: '0.78rem' }}>{timeFormatted}</span>
-          <span style={{ color: '#64748b', fontSize: '0.58rem' }}>/ 30:00</span>
+          <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{blocked ? 'Blocked' : 'Demo'}</span>
         </div>
 
         {/* Scenario Selector Dropdown */}
@@ -242,10 +241,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
               fontFamily: 'inherit',
             }}
           >
-            <option value="amb_emergency">🚨 AMB-339 Priority Corridor (Active)</option>
-            <option value="normal_mixed">🚗 Normal Mixed Demand (SUMO A)</option>
-            <option value="peak_congestion">⚠️ Evening Peak Spillback Stress</option>
-            <option value="adverse_weather">🌧️ Heavy Rain Wet Road Surface</option>
+            <option value="amb_emergency">🚨 AMB-339 Priority Corridor</option>
+            <option value="normal_mixed">🚗 Normal mixed demo</option>
+            <option value="peak_congestion">⚠️ Peak traffic demo</option>
+            <option value="adverse_weather">🌧️ Wet road demo</option>
           </select>
         </div>
       </div>

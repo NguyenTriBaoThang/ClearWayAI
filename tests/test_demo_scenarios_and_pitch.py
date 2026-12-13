@@ -106,9 +106,9 @@ def test_demo_scenario_runner_recovery():
     assert runner.timeline[0].phase_name in ("ALL_EQUILIBRIUM", "RECOVERING")
 
 
-def test_demo_scenario_runner_full_demonstration_and_artifact():
+def test_demo_scenario_runner_full_demonstration_and_artifact(tmp_path):
     """Verify full 3-act demonstration pipeline execution and JSON artifact creation."""
-    artifact_path = Path("simulation/experiments/demo_timeline.json")
+    artifact_path = tmp_path / "demo_timeline.json"
     runner = DemoScenarioRunner(output_path=str(artifact_path))
 
     full_res = runner.run_full_demonstration()

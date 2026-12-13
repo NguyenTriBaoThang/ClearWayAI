@@ -98,7 +98,7 @@ class B3ClearWayController(BaseSignalController):
 
         # Configure JIT Preclearance
         p_cfg = PreclearanceConfig(nominal_cycle_time_sec=cycle_time)
-        predictor = None if enable_ai_prediction else StaticClearancePredictor()  # type: ignore[assignment]
+        predictor = None if enable_ai_prediction else StaticClearancePredictor()
         self.preclear_ctrl = PreclearanceController(
             config=p_cfg,
             clearance_predictor=predictor,  # type: ignore[arg-type]

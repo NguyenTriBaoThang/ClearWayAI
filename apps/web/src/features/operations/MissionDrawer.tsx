@@ -1,18 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Flame,
-  X,
-  CheckCircle,
-  AlertTriangle,
-  Clock,
-  Navigation,
-  ShieldAlert,
-  Radio,
-  Hospital,
-  ChevronRight,
-  Activity,
-  RotateCcw,
-} from 'lucide-react';
+import React from 'react';
+import { Flame, X, AlertTriangle, Hospital } from 'lucide-react';
+import { CORRIDOR_NODES } from '../corridor/CorridorRouteMap2D';
+import { useOperations } from '../dashboard/OperationsContext';
 import { StatusPill } from '../../components/StatusPill';
 import { EmergencyMission, DataProvenance } from '@clearway/shared';
 
@@ -27,21 +16,10 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
   onClose,
   onTogglePreemption,
 }) => {
-  const [missionStatus, setMissionStatus] = useState<'ACTIVE' | 'STANDBY' | 'COMPLETED'>('ACTIVE');
-  const [etaSeconds, setEtaSeconds] = useState<number>(42);
-  const [speedKmh, setSpeedKmh] = useState<number>(58);
-  const [simulatedObstacle, setSimulatedObstacle] = useState<boolean>(false);
-
-  // Live ETA countdown
-  useEffect(() => {
-    if (!isOpen || missionStatus !== 'ACTIVE') return;
-    const interval = setInterval(() => {
-      setEtaSeconds((prev) => (prev > 1 ? prev - 1 : 45));
-      setSpeedKmh((prev) => Number((55 + (Math.random() - 0.5) * 6).toFixed(0)));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isOpen, missionStatus]);
-
+  const {priority,trip,blocked:simulatedObstacle,setBlocked:setSimulatedObstacle}=useOperations();
+  const missionStatus=priority?(trip.progress>=1?'COMPLETED':'ACTIVE'):'STANDBY';
+  const etaSeconds=Math.ceil(trip.eta??0);
+  const speedKmh=Math.round(trip.speed*3.6);
   if (!isOpen) return null;
 
   const missionData: EmergencyMission = {
@@ -56,8 +34,8 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
   };
 
   const handleToggleActive = () => {
-    const nextStatus = missionStatus === 'ACTIVE' ? 'STANDBY' : 'ACTIVE';
-    setMissionStatus(nextStatus);
+    const nextStatus = priority ? 'STANDBY' : 'ACTIVE';
+
     if (onTogglePreemption) {
       onTogglePreemption(nextStatus === 'ACTIVE');
     }
@@ -66,7 +44,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'fixed', maxWidth:'100vw',
         top: '48px',
         right: '0',
         width: '380px',
@@ -148,7 +126,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>Corridor Pre-emption Status</span>
             <StatusPill
-              label={missionStatus === 'ACTIVE' ? 'CORRIDOR ACTIVE' : 'STANDBY'}
+              label={simulatedObstacle ? 'BLOCKED' : missionStatus === 'ACTIVE' ? 'CORRIDOR ACTIVE' : missionStatus}
               variant={missionStatus === 'ACTIVE' ? 'red' : 'neutral'}
               size="xs"
               pulse={missionStatus === 'ACTIVE'}
@@ -160,7 +138,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
             <div style={{ backgroundColor: '#070d1e', padding: '8px', borderRadius: '4px', border: '1px solid #162547' }}>
               <div style={{ fontSize: '0.62rem', color: '#64748b' }}>Time to Hospital</div>
               <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#00f5d4', fontFamily: 'monospace' }}>
-                {etaSeconds}s
+                {trip.eta==null?'Unknown':etaSeconds+'s'}
               </div>
               <div style={{ fontSize: '0.58rem', color: '#06d6a0' }}>1.8 km Remaining</div>
             </div>
@@ -215,52 +193,16 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {/* Node 1: INT-0455 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.65rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle size={12} color="#06d6a0" />
-                <span style={{ color: '#f1f5f9' }}>INT-0455 (Maple & 5th)</span>
-              </div>
-              <span style={{ color: '#06d6a0', fontFamily: 'monospace', fontWeight: 700 }}>CLEARED</span>
-            </div>
-
-            {/* Node 2: INT-0456 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.65rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Activity size={12} color="#00e5ff" />
-                <span style={{ color: '#f1f5f9' }}>INT-0456 (Cedar & 5th)</span>
-              </div>
-              <span style={{ color: '#00e5ff', fontFamily: 'monospace', fontWeight: 700 }}>ACTIVE WAVE</span>
-            </div>
-
-            {/* Node 3: INT-0457 (Target) */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '0.65rem',
-                backgroundColor: 'rgba(0, 229, 255, 0.08)',
-                padding: '4px 6px',
-                borderRadius: '4px',
-                border: '1px solid #00e5ff44',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Flame size={12} color="#ef476f" />
-                <span style={{ color: '#00f5d4', fontWeight: 700 }}>INT-0457 (Oak & 5th - Digital Twin)</span>
-              </div>
-              <span style={{ color: '#ef476f', fontFamily: 'monospace', fontWeight: 700 }}>PREEMPTED (HOLD)</span>
-            </div>
-
-            {/* Node 4: INT-0458 */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.65rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={12} color="#ffd166" />
-                <span style={{ color: '#94a3b8' }}>INT-0458 (Pine & 5th)</span>
-              </div>
-              <span style={{ color: '#ffd166', fontFamily: 'monospace', fontWeight: 700 }}>STAGED</span>
-            </div>
+            {CORRIDOR_NODES.map(({id,label,crossStreet,distanceM}) => {
+              const remaining = distanceM - trip.x;
+              const cleared = priority && remaining < 0;
+              const state = !priority ? 'STANDBY' : cleared ? 'CLEARED' : simulatedObstacle ? 'BLOCKED'
+                : 'ETA ' + Math.ceil(remaining / trip.speed) + ' s';
+              return <div key={id} style={{display:'flex',justifyContent:'space-between',fontSize:'0.7rem'}}>
+                <span>{label} / {crossStreet}</span>
+                <strong style={{color:cleared?'#06d6a0':'#00e5ff'}}>{state}</strong>
+              </div>;
+            })}
           </div>
         </div>
 
@@ -280,7 +222,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
               cursor: 'pointer',
             }}
           >
-            {missionStatus === 'ACTIVE' ? 'DISENGAGE CORRIDOR PRE-EMPTION' : 'ENGAGE CORRIDOR PRE-EMPTION'}
+            {priority ? 'DISENGAGE CORRIDOR PRE-EMPTION' : 'ENGAGE CORRIDOR PRE-EMPTION'}
           </button>
 
           <button

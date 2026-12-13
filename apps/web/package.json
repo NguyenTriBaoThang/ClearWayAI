@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "echo 'Linting web app...'",
-    "test": "echo 'Web smoke test passed'"
+    "lint": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/hcmc-model.test.mjs tests/demo-trip.test.mjs tests/networkFeed.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",

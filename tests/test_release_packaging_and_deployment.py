@@ -102,7 +102,7 @@ def test_release_notes_integrity():
     assert "-42.6%" in content
 
 
-def test_packaging_script_and_manifest_generation():
+def test_packaging_script_and_manifest_generation(tmp_path):
     """Execute packaging script and verify output release_manifest.json."""
     from scripts.package_release import (
         CORE_DELIVERABLES,
@@ -114,7 +114,7 @@ def test_packaging_script_and_manifest_generation():
     assert len(manifest_entries) == len(CORE_DELIVERABLES)
     assert len(manifest_entries) >= 20
 
-    test_manifest_path = REPO_ROOT / "release_manifest.json"
+    test_manifest_path = tmp_path / "release_manifest.json"
     manifest_data = generate_release_manifest(manifest_entries, test_manifest_path)
 
     assert manifest_data["release_version"] == "v0.1.0-mvp"

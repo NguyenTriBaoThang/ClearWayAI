@@ -59,6 +59,8 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
   const [simTimeSec, setSimTimeSec] = useState<number>(0.0);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
   const [syncCameras, setSyncCameras] = useState<boolean>(true);
+  const syncRef = useRef(syncCameras);
+  syncRef.current = syncCameras;
   const [activeCameraPreset, setActiveCameraPreset] = useState<CameraPresetType>('corridor');
 
   // Real-time telemetry for comparative HUD
@@ -141,22 +143,21 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
     rightCtrl.setPreset('corridor');
     rightCtrlRef.current = rightCtrl;
 
-    // Synchronize camera controls if syncCameras is enabled
-    leftCtrl.controls.addEventListener('change', () => {
-      if (syncCameras && rightCtrlRef.current && leftCtrlRef.current) {
-        rightCtrlRef.current.activeCamera.position.copy(leftCtrlRef.current.activeCamera.position);
-        rightCtrlRef.current.controls.target.copy(leftCtrlRef.current.controls.target);
-        rightCtrlRef.current.controls.update();
+    // OrbitControls.update emits change synchronously. Do not feed it back to its source.
+    let copying = false;
+    const copyCamera = (from: SceneController, to: SceneController) => {
+      if (!syncRef.current || copying) return;
+      copying = true;
+      try {
+        to.activeCamera.position.copy(from.activeCamera.position);
+        to.controls.target.copy(from.controls.target);
+        to.controls.update();
+      } finally {
+        copying = false;
       }
-    });
-
-    rightCtrl.controls.addEventListener('change', () => {
-      if (syncCameras && leftCtrlRef.current && rightCtrlRef.current) {
-        leftCtrlRef.current.activeCamera.position.copy(rightCtrlRef.current.activeCamera.position);
-        leftCtrlRef.current.controls.target.copy(rightCtrlRef.current.controls.target);
-        leftCtrlRef.current.controls.update();
-      }
-    });
+    };
+    leftCtrl.controls.addEventListener('change', () => copyCamera(leftCtrl, rightCtrl));
+    rightCtrl.controls.addEventListener('change', () => copyCamera(rightCtrl, leftCtrl));
 
     // 3. Render Loop
     let frameId: number;
@@ -244,11 +245,12 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
       rightRenderer.setSize(newW, newH);
     };
 
-    window.addEventListener('resize', handleResize);
+    const observer=new ResizeObserver(handleResize);
+    observer.observe(leftContainer);
 
     return () => {
       cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', handleResize);
+      observer.disconnect();
       leftCtrl.dispose();
       rightCtrl.dispose();
       leftEnv.dispose();
@@ -258,7 +260,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
       leftRenderer.dispose();
       rightRenderer.dispose();
     };
-  }, [syncCameras]);
+  }, []);
 
   // Controls actions
   const handleTogglePlay = () => setIsPlaying((prev) => !prev);
@@ -277,7 +279,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
   };
 
   return (
-    <div
+    <div className="split-view"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -410,7 +412,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
       </div>
 
       {/* 2. Dual Side-by-Side 3D Canvas Containers */}
-      <div style={{ flex: 1, display: 'flex', position: 'relative', overflow: 'hidden' }}>
+      <div className="split-scenes" style={{ flex: 1, display: 'flex', position: 'relative', overflow: 'hidden' }}>
         {/* Left Viewport: Baseline B0 Fixed-Time */}
         <div
           style={{

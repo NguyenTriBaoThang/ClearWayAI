@@ -232,11 +232,11 @@ def main() -> int:
     print("ClearWayAI Clearance-Time Sequence Models (LSTM / GRU) Benchmark")
     print("=" * 92)
     print(
-        f"{'Model':<26} | {'Type':<16} | {'Val MAE':<9} | {'Test MAE':<9} | {'Test RMSE':<10} | {'Test R²':<8} | {'Latency':<8}"
+        f"{'Model':<26} | {'Type':<16} | {'Val MAE':<9} | {'Test MAE':<9} | {'Test RMSE':<10} | {'Test R2':<8} | {'Latency':<8}"
     )
     print("-" * 92)
     for name, res in benchmark_results.items():
-        star = " ★" if name == best_seq else ""
+        star = " *" if name == best_seq else ""
         print(
             f"{name + star:<26} | {res['model_type']:<16} | {res['val_mae']:<9.3f} | "
             f"{res['test_mae']:<9.3f} | {res['test_rmse']:<10.3f} | {res['test_r2']:<8.4f} | {res['latency_ms']:<5.3f} ms"

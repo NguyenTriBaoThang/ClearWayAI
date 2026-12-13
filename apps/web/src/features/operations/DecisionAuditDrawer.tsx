@@ -39,7 +39,13 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  const [error, setError] = useState(false);
+  const generation = React.useRef(0);
+  const pending = React.useRef(false);
   const loadData = useCallback(async () => {
+    if (pending.current) return;
+    pending.current = true;
+    const request = ++generation.current;
     setIsLoading(true);
     try {
       const typeFilter =
@@ -64,23 +70,26 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
         fetchDecisionSummary(),
       ]);
 
+      if (request !== generation.current) return;
+      setError(false);
       setDecisions(listRes.decisions);
       setSummary(summaryRes);
-      if (listRes.decisions.length > 0 && !expandedId) {
-        setExpandedId(listRes.decisions[0].decision_id);
-      }
-    } catch (err) {
-      console.warn('Failed to fetch decision audits:', err);
+      setExpandedId(current => current === null ? listRes.decisions[0]?.decision_id ?? null : current);
+    } catch {
+      if (request !== generation.current) return;
+      setSummary(null);
+      setDecisions([]);
+      setError(true);
     } finally {
-      setIsLoading(false);
+      if (request === generation.current) { pending.current = false; setIsLoading(false); }
     }
-  }, [activeFilter, selectedNodeId, expandedId]);
+  }, [activeFilter, selectedNodeId]);
 
   useEffect(() => {
     if (!isOpen) return;
     loadData();
     const interval = setInterval(loadData, 3000);
-    return () => clearInterval(interval);
+    return () => { ++generation.current; pending.current = false; clearInterval(interval); };
   }, [isOpen, loadData]);
 
   if (!isOpen) return null;
@@ -128,7 +137,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
           flexDirection: 'column',
           color: '#f8fafc',
           boxSizing: 'border-box',
-          overflow: 'hidden',
+          overflowY: 'auto',
         }}
       >
         {/* Header */}
@@ -212,30 +221,30 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
             backgroundColor: 'rgba(15, 23, 42, 0.75)',
             borderBottom: '1px solid #1b2f5b',
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
             gap: '8px',
           }}
         >
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
             <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>TOTAL DECISIONS</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', marginTop: '2px' }}>
-              {summary?.total_decisions ?? decisions.length}
+              {summary?.total_decisions ?? '-'}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>100% Deterministic</div>
+            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>All recorded types</div>
           </div>
 
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
             <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>PREEMPTION TRIGGERS</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffd166', marginTop: '2px' }}>
-              {summary?.preemption_triggers ?? 0}
+              {summary?.preemption_triggers ?? '-'}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#ffd166', marginTop: '2px' }}>Zero-Stop Green Wave</div>
+            <div style={{ fontSize: '0.58rem', color: '#ffd166', marginTop: '2px' }}>Pre-clearance requests</div>
           </div>
 
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
             <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>AVG DELTA MARGIN</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#00e5ff', marginTop: '2px' }}>
-              {summary?.avg_delta_margin_sec ? `${summary.avg_delta_margin_sec.toFixed(1)}s` : '-2.4s'}
+              {summary?.total_decisions ? `${summary.avg_delta_margin_sec.toFixed(1)}s` : '-'}
             </div>
             <div style={{ fontSize: '0.58rem', color: '#94a3b8', marginTop: '2px' }}>JIT Actuation Buffer</div>
           </div>
@@ -243,9 +252,9 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
             <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>SAFETY COMPLIANCE</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#06d6a0', marginTop: '2px' }}>
-              100%
+              {summary?.total_decisions ? (summary.safe_ratio * 100).toFixed(1) + '%' : '-'}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>Zero Conflicting Green</div>
+            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>Recorded safe ratio</div>
           </div>
         </div>
 
@@ -290,10 +299,10 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
         </div>
 
         {/* Decisions Log Stream */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {decisions.length === 0 ? (
+        <div style={{ flex: 1, minHeight: 155, overflowY: 'auto', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {error ? <p role="alert">Audit API unavailable. Retrying...</p> : decisions.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b', fontSize: '0.82rem' }}>
-              No decision audit records found matching active filter.
+              {isLoading ? 'Loading decisions...' : 'No decision audit records found matching active filter.'}
             </div>
           ) : (
             decisions.map((dec) => {

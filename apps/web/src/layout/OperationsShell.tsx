@@ -2,13 +2,20 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { TopBar } from './TopBar';
 import { Sidebar } from './Sidebar';
+import './operations.css';
 
 interface OperationsShellProps {
   children: React.ReactNode;
 }
 
 export const OperationsShell: React.FC<OperationsShellProps> = ({ children }) => {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
+  const main = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const anchor = hash && document.getElementById(hash.slice(1));
+    if (anchor) anchor.scrollIntoView({ block: 'start' });
+    else main.current?.scrollTo(0, 0);
+  }, [key, hash]);
   const view = new URLSearchParams(search).get('view');
   const hcmc = pathname === '/digital-twin' && view !== 'SINGLE' && view !== 'SPLIT_COMPARISON';
   return (
@@ -29,12 +36,16 @@ export const OperationsShell: React.FC<OperationsShellProps> = ({ children }) =>
           <span>3D Digital Twin</span>
           <b>Simulation only</b>
         </header>
-      ) : <TopBar />}
+      ) : (
+        <TopBar />
+      )}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         <Sidebar />
         <main
+          ref={main}
           style={{
             flex: 1,
+            minWidth: 0,
             overflowY: 'auto',
             position: 'relative',
             backgroundColor: '#070d1e',
@@ -46,4 +57,3 @@ export const OperationsShell: React.FC<OperationsShellProps> = ({ children }) =>
     </div>
   );
 };
-

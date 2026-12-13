@@ -580,7 +580,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
         )}
 
         {/* Telemetry Metrics Footer */}
-        <div
+        <div className="v2x-footer"
           style={{
             display: 'flex',
             alignItems: 'center',

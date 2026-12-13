@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { StreamStatus } from '../layout/TopBar';
 import { CameraSources } from '../features/dashboard/CameraSources';
 import { V2XHardwareCard } from '../features/operations/V2XHardwareCard';
 import { PhaseTimingCard } from '../features/operations/PhaseTimingCard';
@@ -17,8 +18,27 @@ const DashboardContent: React.FC = () => {
   const [isMissionDrawerOpen, setIsMissionDrawerOpen] = useState<boolean>(false);
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
   const [isAuditDrawerOpen, setIsAuditDrawerOpen] = useState<boolean>(false);
-  const [viewportMode, setViewportMode] = useState<'3D' | 'CORRIDOR_2D'>('3D');
+  const [viewportMode, setViewportMode] = useState<'3D' | 'CORRIDOR_2D'>(() =>
+    localStorage.getItem('clearway.view') === 'CORRIDOR_2D' ? 'CORRIDOR_2D' : '3D',
+  );
   const operations = useOperations();
+  React.useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMissionDrawerOpen(false);
+        setIsInspectorOpen(false);
+        setIsAuditDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, []);
+  const [focus, setFocus] = useState<{ id: string; type: string }>();
+  const track = (id: string, type: string) => {
+    setIsInspectorOpen(false);
+    setViewportMode('3D');
+    setFocus({ id, type });
+  };
 
   return (
     <div
@@ -50,22 +70,12 @@ const DashboardContent: React.FC = () => {
           position: 'relative',
         }}
       >
-        {/* Viewport Mode Switcher Pill */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '12px',
-            right: '16px',
-            zIndex: 35,
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: 'rgba(10, 20, 45, 0.9)',
-            border: '1px solid #1b2f5b',
-            borderRadius: '6px',
-            padding: '2px',
-            gap: '2px',
-          }}
-        >
+        <div className="dashboard-tabs">
+          <span>
+            Demo fixture · {operations.scenario.replace(/_/g, ' ')} ·{' '}
+            {operations.blocked ? 'Blocked' : operations.priority ? 'Priority' : 'Normal'}
+          </span>
+          <StreamStatus />
           <button
             onClick={() => setViewportMode('3D')}
             style={{
@@ -99,27 +109,19 @@ const DashboardContent: React.FC = () => {
         </div>
 
         {viewportMode === '3D' ? (
-          <DigitalTwinCanvas intersectionId="INT-0457" />
+          <DigitalTwinCanvas intersectionId="INT-0457" focus={focus} />
         ) : (
-          <div style={{ flex: 1, padding: '48px 0 64px', overflowY: 'auto' }}>
+          <div style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
             <CorridorOperationsView />
           </div>
         )}
 
-        {/* Floating Simulation Controls Toolbar */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '12px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 30,
-            maxWidth: '95%',
-          }}
-        >
+        <div className="dashboard-toolbar">
           <SimulationControls
             onTogglePlay={operations.togglePlay}
-            onStep={() => operations.stepSimulation(0.1)}
+            onStep={() => operations.stepSimulation(1)}
+            onReset={operations.reset}
+            onChangeScenario={operations.setScenario}
             onChangeSpeed={operations.setPlaybackSpeed}
             onOpenMissionDrawer={() => setIsMissionDrawerOpen(true)}
             onOpenInspector={() => setIsInspectorOpen(true)}
@@ -129,7 +131,7 @@ const DashboardContent: React.FC = () => {
       </div>
 
       {/* Bottom 2 Panels Row: 1.2fr 1.3fr */}
-      <div className="dashboard-grid-bottom">
+      <div className="dashboard-grid-bottom" id="alerts">
         <IoTSensorsCard />
         <AnalyticsCard />
       </div>
@@ -137,19 +139,18 @@ const DashboardContent: React.FC = () => {
       {/* Interactive Operational Drawers */}
       <CameraSources />
       <MissionDrawer
+        onTogglePreemption={operations.setPriority}
         isOpen={isMissionDrawerOpen}
         onClose={() => setIsMissionDrawerOpen(false)}
       />
 
       <UnifiedInspector
+        onTrackEntity={track}
         isOpen={isInspectorOpen}
         onClose={() => setIsInspectorOpen(false)}
       />
 
-      <DecisionAuditDrawer
-        isOpen={isAuditDrawerOpen}
-        onClose={() => setIsAuditDrawerOpen(false)}
-      />
+      <DecisionAuditDrawer isOpen={isAuditDrawerOpen} onClose={() => setIsAuditDrawerOpen(false)} />
     </div>
   );
 };

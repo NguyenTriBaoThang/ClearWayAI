@@ -49,21 +49,19 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
   className = '',
   style,
 }) => {
-  const {
-    activeMission,
-    multiNodeETA,
-    corridorPlan,
-    safetyAudit,
-    simTimeSec,
-  } = useOperations();
-
+  const {simTimeSec, trip, priority, blocked} = useOperations();
   const [selectedNodeId, setSelectedNodeId] = useState<string>('node_b');
 
-  // Compute AMB-339 position along map (-200m -> 850m mapped to 5% -> 92% width)
-  const currentPosM = activeMission?.current_position_m ?? -150.0;
-  const clampedPos = Math.max(-200, Math.min(850, currentPosM));
-  // Total span is 1050m (-200 to 850)
-  const ambXPercent = 6 + ((clampedPos - (-200)) / 1050) * 84;
+  // The four junctions occupy 18%, 38%, 58% and 78% of the schematic.
+  const ambXPercent = trip.x <= 750 ? 6 + trip.progress * 80 : 78 + (trip.x - 750) * 0.12;
+  function estimate(node: CorridorNodeInfo) {
+    const distance = node.distanceM - trip.x;
+    return {
+      passed: priority && distance < 0,
+      distance,
+      eta: trip.speed > 0 && distance >= 0 ? distance / trip.speed : null,
+    };
+  }
 
   const handleNodeClick = (nodeId: string) => {
     setSelectedNodeId(nodeId);
@@ -71,7 +69,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
   };
 
   const selectedNode = CORRIDOR_NODES.find((n) => n.id === selectedNodeId) || CORRIDOR_NODES[1];
-  const selectedEta = multiNodeETA?.etas_by_node?.[selectedNodeId];
+  const selectedEta = estimate(selectedNode);
 
   return (
     <div
@@ -139,7 +137,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
             }}
           >
             <ShieldCheck size={12} />
-            <span>GREEN-WAVE ACTIVE</span>
+            <span>{blocked?'BLOCKED':priority?'SIMULATED PRIORITY':'STANDBY'}</span>
           </div>
 
           <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontFamily: 'monospace' }}>
@@ -151,7 +149,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
       {/* Main SVG Schematic Viewport */}
       <div
         style={{
-          position: 'relative',
+          position: 'relative', overflowX: 'auto',
           padding: '16px 12px 10px 12px',
           backgroundColor: '#070e22',
           borderBottom: '1px solid #162547',
@@ -159,7 +157,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
       >
         <svg
           viewBox="0 0 1000 160"
-          style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}
+          style={{ width: '100%', minWidth: '680px', height: 'auto', display: 'block' }}
         >
           {/* Background Grid Lines */}
           <line x1="20" y1="80" x2="980" y2="80" stroke="#162547" strokeWidth="28" strokeLinecap="round" />
@@ -193,7 +191,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
           <rect
             x={`${Math.max(6, ambXPercent)}%`}
             y="70"
-            width="32%"
+            width={`${priority && !blocked ? Math.min(32, 90 - ambXPercent) : 0}%`}
             height="20"
             fill="url(#horizonGradient)"
             opacity="0.35"
@@ -216,9 +214,8 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
           {/* Cross Streets for Nodes A, B, C, D */}
           {CORRIDOR_NODES.map((node) => {
             const isSelected = selectedNodeId === node.id;
-            const eta = multiNodeETA?.etas_by_node?.[node.id];
-            const hasPassed = eta?.has_passed ?? false;
-            const isHorizon = corridorPlan?.active_horizon_nodes?.includes(node.id) ?? false;
+            const {passed: hasPassed, eta} = estimate(node);
+            const isHorizon = eta != null && node.xPercent <= ambXPercent + 32;
 
             return (
               <g key={node.id} onClick={() => handleNodeClick(node.id)} style={{ cursor: 'pointer' }}>
@@ -306,7 +303,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
                   fontWeight="600"
                   fontFamily="monospace"
                 >
-                  {hasPassed ? 'PASSED' : eta ? `ETA ${eta.eta_seconds.toFixed(0)}s` : `${node.distanceM}m`}
+                  {hasPassed ? 'PASSED' : eta != null ? `ETA ${eta.toFixed(0)}s` : `${node.distanceM}m`}
                 </text>
               </g>
             );
@@ -327,7 +324,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
               TRAUMA CTR
             </text>
             <text x="947" y="89" textAnchor="middle" fill="#06d6a0" fontSize="7.5" fontWeight="600" fontFamily="monospace">
-              {multiNodeETA ? `+${multiNodeETA.hospital_eta_sec.toFixed(0)}s` : '850m'}
+              {trip.eta!=null ? `+${trip.eta.toFixed(0)}s` : '850m'}
             </text>
           </g>
 
@@ -380,20 +377,19 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Clock size={12} color="#00e5ff" />
             <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>
-              {selectedEta?.has_passed
-                ? 'VEHICLE CLEARED'
-                : selectedEta
-                ? `${selectedEta.eta_seconds.toFixed(1)}s (${selectedEta.distance_to_stopline_m.toFixed(0)}m lead)`
-                : 'Evaluating...'}
+              {selectedEta.passed ? 'VEHICLE CLEARED'
+                : selectedEta.eta != null
+                ? `${selectedEta.eta.toFixed(1)}s (${selectedEta.distance.toFixed(0)}m lead)`
+                : blocked ? 'BLOCKED' : 'STANDBY'}
             </strong>
           </div>
           <span style={{ color: '#06d6a0', fontSize: '0.66rem' }}>
-            Confidence Score: {((selectedEta?.confidence_score ?? 0.95) * 100).toFixed(0)}%
+            Demo speed: {(trip.speed * 3.6).toFixed(0)} km/h
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Shockwave Pre-clearance Trigger:</span>
+          <span style={{ color: '#94a3b8' }}>Demo trigger example</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Activity size={12} color="#ffd166" />
             <strong style={{ color: '#ffd166', fontFamily: 'monospace' }}>
@@ -401,12 +397,12 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
             </strong>
           </div>
           <span style={{ color: '#64748b', fontSize: '0.66rem' }}>
-            Predicted Queue Discharge: 12.5s via ML Champion
+            Example queue discharge 12.5s
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Safety & Signal Gateway:</span>
+          <span style={{ color: '#94a3b8' }}>Demo gateway example</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <CheckCircle size={12} color="#06d6a0" />
             <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>

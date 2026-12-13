@@ -275,7 +275,7 @@ Toàn bộ **60 / 60 Nhiệm vụ (100.0%)** xuyên suốt 10 Giai đoạn (Phas
 ### Yêu cầu Hệ thống (Prerequisites)
 - **Hệ điều hành:** Linux, macOS, hoặc Windows 10/11
 - **Python:** `3.10` trở lên (Khuyến nghị Python 3.11/3.12)
-- **Node.js:** `18.x` hoặc `20.x` và **npm** `9.x+`
+- **Node.js** 22.6+ hoặc 24 và **npm** 9.x+
 - **Eclipse SUMO:** *(Tùy chọn)* Phiên bản `1.20+` (Hệ thống có sẵn bộ giả lập vi mô dự phòng hoạt động không cần cài SUMO)
 
 ---
@@ -299,7 +299,14 @@ npm --prefix docs-site install
 
 ### Bước 2: Khởi chạy các Dịch vụ Cục bộ (Local Services)
 
-Hệ thống có thể khởi chạy song song 3 dịch vụ cục bộ:
+Chạy `npm run dev:all` tại thư mục gốc để mở web và API cùng lúc. Truy cập [Dashboard](http://127.0.0.1:3000/dashboard) sau khi API khởi động. Dùng Ctrl+C để dừng cả hai dịch vụ.
+
+- **Dashboard** chạy kịch bản minh họa cục bộ. Chọn bản đồ và tốc độ mặc định trong **Settings**.
+- **Simulation** tạo phiên trên API và lưu các bước trong bộ nhớ của phiên máy chủ. Khởi động lại API sẽ xóa lịch sử mặc định.
+- **Experiments** cho phép lọc và tải kết quả đã ghi. Để chạy so sánh mới, cần có `sumo` và `netconvert` trong PATH hoặc đặt `SUMO_HOME`.
+- **Digital Twin** mở bản phát lại 3D Điện Biên Phủ. Chọn Single View hoặc Split Comparison để xem cảnh minh họa.
+
+Để chạy riêng từng dịch vụ, mở các terminal riêng và dùng các lệnh bên dưới.
 
 ```bash
 # 1. Khởi chạy Backend API Server (FastAPI) trên cổng 8000
@@ -321,24 +328,20 @@ Truy cập trên trình duyệt:
 
 ### Bước 3: Chạy Kiểm thử Toàn bộ Hệ thống (Quality Gates)
 
-Chỉ với một câu lệnh duy nhất để chạy toàn bộ bộ kiểm thử chất lượng nghiêm ngặt của monorepo:
+Chạy các lệnh sau từ thư mục gốc. Lệnh đầu kiểm tra liên kết tài liệu, schema, Ruff, Mypy và hai thư mục kiểm thử Python.
 
 ```bash
 python scripts/check_all.py
+npm --prefix apps/web run lint
+npm --prefix apps/web test
+npm --prefix apps/web run build
 ```
 
-Kết quả mong đợi:
-```
-======================================================================
-📋 Final Quality Gate Summary:
-======================================================================
-  ✅ PASS   | Doc Links Verification (58 files)
-  ✅ PASS   | System Spec & Schemas Invariants (5/5)
-  ✅ PASS   | Ruff Linter Check
-  ✅ PASS   | Mypy Typecheck (apps/api)
-  ✅ PASS   | Pytest Test Matrix (19/19)
-======================================================================
-🎉 ALL GATES PASSED! Monorepo is compliant with CI/CD specifications.
+Để kiểm tra giao diện, cần có Chrome và gói Node.js `playwright`. Bài kiểm tra sáu trang tự mở Vite trên cổng 5173 và API dùng bộ nhớ riêng. Đặt `SUMO_HOME` và thêm thư mục `bin` của SUMO vào PATH để kiểm tra cả luồng so sánh hai lượt chạy. Bài kiểm tra 3D dùng bản web đã build.
+
+```bash
+node apps/web/tests/operations-browser.mjs
+node apps/web/tests/hcmc-browser.cjs
 ```
 
 ---

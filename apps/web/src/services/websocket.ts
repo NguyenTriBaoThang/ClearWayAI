@@ -26,7 +26,7 @@ export interface UseWebSocketOptions {
 export function getWebSocketUrl(simulationId?: string): string {
   const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
   const wsProtocol = apiBase.startsWith('https') ? 'wss:' : 'ws:';
-  const host = apiBase.replace(/^https?:\/\//, '');
+  const host = apiBase.replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
   if (simulationId) {
     return `${wsProtocol}//${host}/ws/simulations/${simulationId}`;
@@ -38,7 +38,7 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
   const { simulationId, filter, onSnapshot, onEvent, autoReconnect = true } = options;
 
   const [status, setStatus] = useState<ConnectionStatus>('CONNECTING');
-  const [latencyMs, setLatencyMs] = useState<number>(1.5);
+  const [latencyMs, setLatencyMs] = useState(0);
   const [lastMessage, setLastMessage] = useState<WSEventMessage | null>(null);
   const [fps, setFps] = useState<number>(60);
 
@@ -46,10 +46,16 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
   const reconnectTimeoutRef = useRef<number | null>(null);
   const pingTimestampRef = useRef<number>(0);
 
+  const handlers = useRef({ onSnapshot, onEvent });
+  handlers.current = { onSnapshot, onEvent };
+  const nodeId = filter?.nodeId;
+  const vehicleId = filter?.vehicleId;
   const connect = useCallback(() => {
     try {
       const url = getWebSocketUrl(simulationId);
       setStatus('CONNECTING');
+      setLatencyMs(0);
+      pingTimestampRef.current = 0;
 
       const ws = new WebSocket(url);
       wsRef.current = ws;
@@ -57,8 +63,8 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
       ws.onopen = () => {
         setStatus('CONNECTED');
         // Send initial filter if defined
-        if (filter) {
-          ws.send(JSON.stringify({ action: 'subscribe', filter }));
+        if (nodeId || vehicleId) {
+          ws.send(JSON.stringify({ action: 'subscribe', filter: {nodeId,vehicleId} }));
         }
       };
 
@@ -71,9 +77,9 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
             const rtt = Math.round((performance.now() - pingTimestampRef.current) * 10) / 10;
             setLatencyMs(Math.max(0.5, rtt));
           } else if (msg.event === 'snapshot' && msg.data) {
-            onSnapshot?.(msg.data);
+            handlers.current.onSnapshot?.(msg.data);
           } else if (msg.event && msg.data) {
-            onEvent?.(msg.event, msg.data);
+            handlers.current.onEvent?.(msg.event, msg.data);
           }
         } catch (e) {
           console.warn('Failed to parse incoming WebSocket message:', e);
@@ -85,6 +91,7 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
       };
 
       ws.onclose = () => {
+        if(ws !== wsRef.current) return;
         setStatus('SIMULATED');
         if (autoReconnect) {
           reconnectTimeoutRef.current = window.setTimeout(() => {
@@ -95,10 +102,10 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
     } catch {
       setStatus('SIMULATED');
     }
-  }, [simulationId, filter, autoReconnect, onSnapshot, onEvent]);
+  }, [simulationId, nodeId, vehicleId, autoReconnect]);
 
   useEffect(() => {
-    connect();
+    const start = window.setTimeout(connect, 0);
 
     // Ping interval every 5 seconds for latency monitoring
     const pingInterval = window.setInterval(() => {
@@ -109,12 +116,16 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
     }, 5000);
 
     return () => {
+      clearTimeout(start);
       clearInterval(pingInterval);
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (wsRef.current) {
-        wsRef.current.close();
+        const socket = wsRef.current;
+        wsRef.current = null;
+        socket.onclose = socket.onerror = socket.onmessage = socket.onopen = null;
+        socket.close();
       }
     };
   }, [connect]);

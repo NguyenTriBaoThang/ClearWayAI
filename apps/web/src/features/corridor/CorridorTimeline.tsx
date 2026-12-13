@@ -80,11 +80,11 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
   className = '',
   style,
 }) => {
-  const { multiNodeETA, simTimeSec } = useOperations();
+  const { trip, priority, blocked } = useOperations();
   const [selectedTimelineNode, setSelectedTimelineNode] = useState<string>('node_b');
 
-  // Time window: 0s -> 60s
-  const MAX_TIME_SEC = 60.0;
+  const MAX_TIME_SEC = Math.ceil((trip.duration + 20) / 60) * 60;
+  const ticks = Array.from({length: 7}, (_, index) => index * MAX_TIME_SEC / 6);
   const timeToPercent = (sec: number) => Math.max(0, Math.min(100, (sec / MAX_TIME_SEC) * 100));
 
   const getNodeStateColor = (state: string) => {
@@ -171,11 +171,11 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
       </div>
 
       {/* Gantt Chart Matrix */}
-      <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div style={{ padding: '14px 16px', minWidth: '520px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {/* Horizontal Time Scale Header */}
-        <div style={{ display: 'flex', alignItems: 'center', paddingLeft: '110px', fontSize: '0.68rem', color: '#64748b' }}>
-          {[0, 10, 20, 30, 40, 50, 60].map((sec) => (
-            <div key={sec} style={{ flex: 1, textAlign: sec === 0 ? 'left' : sec === 60 ? 'right' : 'center', fontFamily: 'monospace' }}>
+        <div style={{ display: 'flex', alignItems: 'center', paddingLeft: '110px', paddingRight: '64px', justifyContent: 'space-between', fontSize: '0.68rem', color: '#64748b' }}>
+          {ticks.map((sec) => (
+            <div key={sec} style={{ fontFamily: 'monospace' }}>
               +{sec}s
             </div>
           ))}
@@ -183,14 +183,20 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
 
         {/* Node Rows */}
         {DEFAULT_TIMELINE_NODES.map((node) => {
-          const eta = multiNodeETA?.etas_by_node?.[node.nodeId];
-          const arrivalSec = eta ? eta.eta_seconds : node.arrivalSec;
+          // Baseline offsets were measured on a 54 s trip. Scale them to this scenario.
+          const arrivalSec = node.arrivalSec * trip.duration / 54;
           const isSelected = selectedTimelineNode === node.nodeId;
 
           // Band boundaries
           const triggerStart = Math.max(0, arrivalSec - node.triggerLeadSec);
           const holdEnd = arrivalSec + 6.0;
           const recoveryEnd = holdEnd + node.recoverySec;
+          const state = !priority ? 'STANDBY' : blocked ? 'BLOCKED'
+            : trip.elapsed < triggerStart ? 'MONITORING'
+            : trip.elapsed < arrivalSec - 6 ? 'ARMED'
+            : trip.elapsed < arrivalSec ? 'HOLDING_GREEN'
+            : trip.elapsed < holdEnd ? 'EV_PASSING'
+            : trip.elapsed < recoveryEnd ? 'RECOVERY' : 'CLEARED';
 
           return (
             <div
@@ -216,11 +222,11 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
                   style={{
                     fontSize: '0.62rem',
                     fontWeight: 600,
-                    color: getNodeStateColor(node.state),
+                    color: getNodeStateColor(state),
                     fontFamily: 'monospace',
                   }}
                 >
-                  {node.state}
+                  {state}
                 </span>
               </div>
 
@@ -228,6 +234,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
               <div
                 style={{
                   flex: 1,
+                  opacity: priority && !blocked ? 1 : 0.4,
                   height: '24px',
                   backgroundColor: '#070e22',
                   borderRadius: '4px',
@@ -236,8 +243,9 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
                   overflow: 'hidden',
                 }}
               >
-                {/* 10s Vertical Grid Lines */}
-                {[0, 10, 20, 30, 40, 50, 60].map((s) => (
+                {priority && <div title="Trip clock" style={{position:'absolute',left:`${timeToPercent(trip.elapsed)}%`, top:0, bottom:0, width:2, background:'white', zIndex:12}} />}
+                {/* Vertical grid */}
+                {ticks.map((s) => (
                   <div
                     key={s}
                     style={{
@@ -355,7 +363,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CheckCircle size={13} color="#06d6a0" />
           <span style={{ color: '#06d6a0', fontWeight: 600 }}>
-            Master Clock Resync: 100% Deterministic (Zero Drift)
+            Demo trip {priority ? trip.elapsed.toFixed(1) + ' s' : 'on standby'}
           </span>
         </div>
       </div>

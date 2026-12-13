@@ -31,16 +31,22 @@ interface DigitalTwinCanvasProps {
   intersectionId?: string;
   onSelectEntity?: (id: string, type: string) => void;
   liveSnapshot?: any;
+  focus?: {id:string; type:string};
   style?: React.CSSProperties;
 }
 
 export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
   intersectionId = 'INT-0457',
   onSelectEntity,
-  liveSnapshot,
+  liveSnapshot, focus,
   style,
 }) => {
   const operations = useSafeOperations();
+  const opsRef=useRef(operations);
+  opsRef.current=operations;
+  const [average,setAverage]=useState<number>();
+  const [autoFeed,setAutoFeed]=useState(true);
+  const chaseId = useRef('AMB-339');
   const mountRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SceneController | null>(null);
   const environmentRef = useRef<SceneEnvironment | null>(null);
@@ -50,8 +56,8 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
   const bridgeRef = useRef<CorridorSyncBridge | null>(null);
 
   const [syncTelemetry, setSyncTelemetry] = useState<SyncTelemetry>({
-    mode: 'LIVE_SUMO',
-    status: 'SYNCED',
+    mode: 'DEMO_FIXTURE',
+    status: 'FALLBACK_FIXTURE',
     activeVehiclesCount: 0,
     simTimeSec: 0,
     lastPacketAgeMs: 0,
@@ -175,13 +181,20 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       // Update environment animation (vehicles, strobe lightbars, ambulance corridor motion)
       environment.corridorCity.networkEvents = feedRef.current.events;
       environment.corridorCity.networkFeedAvailable = feedRef.current.connected;
-      const waypointPos = environment.update(now);
+      const ops=opsRef.current;
+      const time = ops ? ops.simTimeSec*1000 : now;
+      if(ops) {
+        bridge.fixtureSource.demo = ops.trip;
+        environment.corridorOverlay.setMode(ops.blocked?'BLOCKED':!ops.priority?'PLANNED':ops.trip.progress>=1?'COMPLETED':'ACTIVE');
+      }
+      const waypointPos = environment.update(time);
 
       // Update corridor synchronization bridge (dead reckoning, watchdog fallback)
       bridge.update(now);
 
       // Update camera controller (interpolation, OrbitControls damping, chase cam)
-      controller.update(waypointPos);
+      const target = environment.vehicleManager.vehicles.get(chaseId.current);
+      controller.update(target?.bundle.group.position ?? waypointPos);
 
       // Render Active Camera View
       renderer.render(scene, controller.activeCamera);
@@ -195,7 +208,9 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
         setCamMetrics(controller.getMetrics());
         setSyncTelemetry(bridge.getTelemetry());
 
-        const sigSnap = environment.trafficSignals.controller.getSnapshotAtTime(now);
+        const fleet=Array.from(environment.vehicleManager.vehicles.values());
+        setAverage(fleet.length?fleet.reduce((n,v)=>n+v.state.speed_kmh,0)/fleet.length:undefined);
+        const sigSnap = environment.trafficSignals.controller.getSnapshotAtTime(time);
         setPhaseSnapshot({
           ew: sigSnap.eastWest.vehicularPhase,
           ns: sigSnap.northSouth.vehicularPhase,
@@ -212,16 +227,18 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       if (!container) return;
       const newWidth = container.clientWidth;
       const newHeight = container.clientHeight;
+      if(!newWidth || !newHeight) return;
       controller.handleResize(newWidth, newHeight);
       renderer.setSize(newWidth, newHeight);
     };
 
-    window.addEventListener('resize', handleResize);
+    const observer=new ResizeObserver(handleResize);
+    observer.observe(container);
 
     // 7. Cleanup & Disposals
     return () => {
       cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', handleResize);
+      observer.disconnect();
       bridge.dispose();
       controller.dispose();
       environment.dispose();
@@ -232,6 +249,13 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       renderer.dispose();
     };
   }, []);
+
+  useEffect(()=>{
+    if (!focus) return;
+    if (focus.type === 'vehicles') handleSelectPreset('chase', focus.id);
+    else if (focus.type === 'intersection') handleSelectPreset(focus.id === 'INT-0457' ? 'nodeB' : 'nodeA');
+    else handleSelectPreset(focus.type === 'signals' ? 'close' : 'top');
+  },[focus]);
 
   // Ingest live telemetry snapshots from WebSocket stream or props
   useEffect(() => {
@@ -309,7 +333,8 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
   };
 
   // UI Handlers for Preset and Projection switching
-  const handleSelectPreset = (preset: CameraPresetType) => {
+  const handleSelectPreset = (preset: CameraPresetType, id = 'AMB-339') => {
+    chaseId.current = id;
     setCameraPreset(preset);
     if (controllerRef.current) {
       controllerRef.current.setPreset(preset);
@@ -397,7 +422,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
   return (
     <div
-      onClick={handleCanvasClick}
+      className="legacy-twin"
       style={{
         position: 'relative',
         width: '100%',
@@ -413,10 +438,10 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       }}
     >
       {/* Three.js Canvas DOM Container */}
-      <div ref={mountRef} style={{ width: '100%', height: '100%' }} />
+      <div ref={mountRef} onClick={handleCanvasClick} className="legacy-scene" style={{ position:'absolute',inset:0 }} />
 
       {/* Floating HUD Layer - pointer-events: none so user can orbit/pan canvas smoothly */}
-      <div
+      <div className="legacy-hud"
         style={{
           position: 'absolute',
           inset: 0,
@@ -427,8 +452,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
           padding: '10px 12px',
         }}
       >
-        {/* Top Floating HUD Bar: Info on Left, Interactive Controls on Right */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="legacy-tools" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           {/* Top-Left: Viewport Title & Diagnostics */}
           <div
             style={{
@@ -453,7 +477,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
               <button
                 onClick={() => {
                   if (bridgeRef.current) {
-                    bridgeRef.current.toggleSyncMode();
+                    setAutoFeed(bridgeRef.current.toggleSyncMode()==='LIVE_SUMO');
                     setSyncTelemetry(bridgeRef.current.getTelemetry());
                   }
                 }}
@@ -620,7 +644,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   </span>
                   <button
                     onClick={() => {
-                      handleSelectPreset('chase');
+                      handleSelectPreset('chase', selectedVehicle.id);
                     }}
                     style={{
                       backgroundColor: 'rgba(0, 229, 255, 0.15)',
@@ -917,7 +941,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   gap: '3px',
                 }}
               >
-                <Video size={10} /> CHASE
+                <Video size={10} /> CHASE{cameraPreset === 'chase' && ' ' + chaseId.current}
               </button>
             </div>
 
@@ -1037,7 +1061,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
               <button
                 onClick={() => {
                   if (bridgeRef.current) {
-                    bridgeRef.current.toggleSyncMode();
+                    setAutoFeed(bridgeRef.current.toggleSyncMode()==='LIVE_SUMO');
                     setSyncTelemetry(bridgeRef.current.getTelemetry());
                   }
                 }}
@@ -1058,7 +1082,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                 }}
               >
                 <Radio size={10} />
-                <span>SYNC: {syncTelemetry.mode === 'LIVE_SUMO' ? 'SUMO' : 'FIXTURE'}</span>
+                <span>SYNC: {syncTelemetry.mode === 'LIVE_SUMO' ? 'SUMO' : autoFeed?'AUTO / FIXTURE':'FIXTURE'}</span>
               </button>
 
               {/* Corridor Mode Switcher */}
@@ -1368,8 +1392,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
           </div>
         </div>
 
-        {/* Center Floating Callout: Priority Vehicle Dynamic Tracking */}
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="legacy-callout" style={{ display: 'flex', justifyContent: 'center' }}>
           <div
             style={{
               backgroundColor: 'rgba(11, 21, 45, 0.92)',
@@ -1394,21 +1417,20 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
             </div>
             <div style={{ width: '1px', height: '14px', backgroundColor: '#1b2f5b' }} />
             <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
-              Speed: <strong style={{ color: '#00e5ff', fontFamily: 'monospace' }}>62 km/h</strong>
+              Speed: <strong style={{ color: '#00e5ff', fontFamily: 'monospace' }}>{operations?Math.round(operations.trip.speed*3.6):'--'} km/h</strong>
             </div>
             <div style={{ width: '1px', height: '14px', backgroundColor: '#1b2f5b' }} />
             <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
-              Corridor Clearance: <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>84%</strong>
+              Trip progress: <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>{operations?Math.round(operations.trip.progress*100)+'%':'--'}</strong>
             </div>
             <div style={{ width: '1px', height: '14px', backgroundColor: '#1b2f5b' }} />
             <div style={{ fontSize: '0.70rem', color: '#ffd166', fontWeight: 600 }}>
-              Phase P3 GREEN HELD
+              {operations?.blocked?'BLOCKED':operations&&!operations.priority?'STANDBY':'DEMO FIXTURE'}
             </div>
           </div>
         </div>
 
-        {/* Bottom Floating Telemetry Strip */}
-        <div
+        <div className="legacy-footer"
           style={{
             backgroundColor: 'rgba(11, 21, 45, 0.90)',
             backdropFilter: 'blur(10px)',
@@ -1429,17 +1451,17 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Radio size={13} color="#00e5ff" />
               <span style={{ color: '#94a3b8' }}>Connected Vehicles:</span>
-              <strong style={{ color: '#00e5ff', fontFamily: 'monospace' }}>48 veh</strong>
+              <strong style={{ color: '#00e5ff', fontFamily: 'monospace' }}>{syncTelemetry.activeVehiclesCount} veh</strong>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ color: '#94a3b8' }}>Avg Speed:</span>
-              <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>38.4 km/h</strong>
+              <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>{average?.toFixed(1)??'--'} km/h</strong>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ color: '#94a3b8' }}>Corridor Progress:</span>
-              <strong style={{ color: '#ffd166', fontFamily: 'monospace' }}>88%</strong>
+              <strong style={{ color: '#ffd166', fontFamily: 'monospace' }}>{operations?Math.round(operations.trip.progress*100)+'%':'--'}</strong>
             </div>
           </div>
 

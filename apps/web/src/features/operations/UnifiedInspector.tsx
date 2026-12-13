@@ -12,6 +12,9 @@ import {
   CheckCircle,
   Eye,
 } from 'lucide-react';
+import { useOperations } from '../dashboard/OperationsContext';
+import { VehicleSnapshotFixture } from '../digital-twin/VehicleSnapshotFixture';
+import { fetchHealth } from '../../services/api';
 import { StatusPill } from '../../components/StatusPill';
 
 export type InspectorTab = 'vehicles' | 'signals' | 'sensors' | 'intersection';
@@ -31,13 +34,22 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
   const [selectedEntityId, setSelectedEntityId] = useState<string>('AMB-339');
   const [pingResult, setPingResult] = useState<string | null>(null);
 
+  const {trip, simTimeSec, latencyMs, connectionStatus} = useOperations();
+  const [fixture] = useState(() => new VehicleSnapshotFixture());
   if (!isOpen) return null;
 
-  const handlePing = () => {
-    setPingResult('Pinging entity telemetry channel...');
-    setTimeout(() => {
-      setPingResult(`ECHO_REPLY from ${selectedEntityId}: latency=1.8ms, packet_loss=0%, status=NOMINAL`);
-    }, 350);
+  fixture.demo = trip;
+  const vehicle = activeTab === 'vehicles'
+    ? fixture.getSnapshotsAtTime(simTimeSec * 1000).find(item => item.id === selectedEntityId)
+    : undefined;
+
+  const handlePing = async () => {
+    setPingResult('Checking API health...');
+    const t=performance.now();
+    try {
+      const result=await fetchHealth();
+      setPingResult('API '+result.status+' / '+Math.round(performance.now()-t)+' ms. Entity data is simulated.');
+    } catch {setPingResult('API offline. Entity data is simulated.');}
   };
 
   const handleExportJson = () => {
@@ -46,7 +58,9 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
       category: activeTab,
       timestamp: new Date().toISOString(),
       provenance: 'DEMO_FIXTURE',
-      intersection_id: 'INT-0457',
+      intersection_id: activeTab === 'intersection' ? selectedEntityId : 'INT-0457',
+      simulation_time_s: simTimeSec,
+      vehicle,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -54,12 +68,13 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
     a.href = url;
     a.download = `telemetry-${selectedEntityId.toLowerCase()}.json`;
     a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'fixed', maxWidth:'100vw',
         top: '48px',
         right: '0',
         width: '400px',
@@ -224,9 +239,9 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             {activeTab === 'vehicles' && (
               <>
                 <option value="AMB-339">AMB-339 (Class 1 Ambulance - Priority)</option>
-                <option value="CAR-102">CAR-102 (Electric Sedan - 5th Ave EB)</option>
-                <option value="MOTO-088">MOTO-088 (Motorcycle Scooter - Oak St NB)</option>
-                <option value="BUS-14">BUS-14 (Transit Bus - Route 45)</option>
+                <option value="CAR-04">CAR-04 (Sedan - 5th Ave EB)</option>
+                <option value="MOTO-02">MOTO-02 (Motorcycle Scooter - Oak St NB)</option>
+                <option value="BUS-104">BUS-104 (Transit Bus)</option>
               </>
             )}
             {activeTab === 'signals' && (
@@ -246,7 +261,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             {activeTab === 'intersection' && (
               <>
                 <option value="INT-0457">INT-0457 (Oak St & 5th Ave - Core Digital Twin)</option>
-                <option value="INT-0456">INT-0456 (Cedar St & 5th Ave - Pre-clearance Wave)</option>
+                <option value="INT-0456">INT-0456 (Maple St & 5th Ave - Pre-clearance Wave)</option>
               </>
             )}
           </select>
@@ -265,7 +280,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f1f5f9' }}>
               {selectedEntityId} Telemetry Profile
             </span>
-            <StatusPill label="NOMINAL" variant="green" size="xs" />
+            <StatusPill label="DEMO FIXTURE" variant="amber" size="xs" />
           </div>
 
           <div
@@ -278,11 +293,15 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             }}
           >
             <div>Type: <strong style={{ color: '#00f5d4' }}>{activeTab.toUpperCase()}</strong></div>
-            <div>Status: <strong style={{ color: '#06d6a0' }}>Online (Active)</strong></div>
-            <div>Coordinates: <strong style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>[X: -14.2, Y: 0.0, Z: 8.5]</strong></div>
-            <div>Speed / Rate: <strong style={{ color: '#ffd166', fontFamily: 'monospace' }}>58.2 km/h</strong></div>
-            <div>Heading: <strong style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>89.5° (Eastbound)</strong></div>
-            <div>Latency: <strong style={{ color: '#00f5d4', fontFamily: 'monospace' }}>11.4 ms</strong></div>
+            <div>Clock <strong>{simTimeSec.toFixed(1)} s</strong></div>
+            {vehicle && <>
+              <div>State <strong>{vehicle.status}</strong></div>
+              <div>Position (x, z) <strong>{vehicle.x.toFixed(1)}, {vehicle.z.toFixed(1)} m</strong></div>
+              <div>Speed <strong>{vehicle.speed_kmh.toFixed(1)} km/h</strong></div>
+              <div>Heading <strong>{Math.round(vehicle.heading)} deg</strong></div>
+              <div>Lane <strong>{vehicle.current_lane_id}</strong></div>
+            </>}
+            <div>WebSocket <strong>{connectionStatus} {latencyMs > 0 ? latencyMs + ' ms' : ''}</strong></div>
           </div>
         </div>
 
@@ -308,7 +327,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             }}
           >
             <Crosshair size={12} />
-            <span>Track Camera</span>
+            <span>{vehicle ? 'Track Camera' : 'Open camera view'}</span>
           </button>
 
           <button
@@ -331,7 +350,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             }}
           >
             <RefreshCw size={12} />
-            <span>Ping Entity</span>
+            <span>Ping API</span>
           </button>
 
           <button

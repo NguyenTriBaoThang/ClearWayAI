@@ -68,6 +68,7 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           flexShrink: 0,
+          flexWrap:'wrap', gap: '6px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
@@ -83,7 +84,7 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
                 fontWeight: 600,
                 letterSpacing: '0.02em',
                 color: '#f8fafc',
-                whiteSpace: 'nowrap',
+                whiteSpace: 'normal',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
               }}
@@ -98,7 +99,7 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap:'wrap', maxWidth:'100%' }}>
           {isSimulated && (
             <span
               title="Synthetic test fixture provenance"
