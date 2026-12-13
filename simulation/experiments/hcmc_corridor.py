@@ -179,6 +179,7 @@ def build_network(spec, output, netconvert):
             ],
             cwd=work,
             check=True,
+            timeout=30,
             stdout=subprocess.DEVNULL,
         )
         net = ET.parse(work / "base.net.xml").getroot()
@@ -189,7 +190,7 @@ def build_network(spec, output, netconvert):
     return route
 
 
-def demand(spec, route, mix, seed):
+def demand(spec, route, mix, seed, *, arterial_times: set[int] | None = None):
     rng = random.Random(seed)
     traffic, mission = spec["demand"], spec["mission"]
     weights = traffic["mixes"][mix]
@@ -254,7 +255,11 @@ def demand(spec, route, mix, seed):
                 duration=str(scene["dwell_s"]),
                 parking="true",
             )
-        if t % traffic["arterial_interval_s"] == 0:
+        if (
+            t in arterial_times
+            if arterial_times is not None
+            else t % traffic["arterial_interval_s"] == 0
+        ):
             add(f"main_{t}", "main", t)
         for offset, node in enumerate(spec["signals"]):
             interval = traffic["feeder_interval_s"]
@@ -264,10 +269,11 @@ def demand(spec, route, mix, seed):
     return root
 
 
-def replay(spec, route, output, mix, seed, sumo):
+def replay(spec, route, output, mix, seed, sumo, *, vehicles=None):
     case = output / f"{mix}_{seed}"
     case.mkdir(exist_ok=True)
-    vehicles = demand(spec, route, mix, seed)
+    if vehicles is None:
+        vehicles = demand(spec, route, mix, seed)
     write_xml(vehicles, case / "demand.rou.xml")
     cfg = ET.Element("configuration")
     for section, options in {
@@ -288,7 +294,11 @@ def replay(spec, route, output, mix, seed, sumo):
             ET.SubElement(group, name, value=str(value))
     write_xml(cfg, case / "replay.sumocfg")
     run = subprocess.run(
-        [sumo, "-c", "replay.sumocfg", "--no-step-log"], cwd=case, capture_output=True, text=True
+        [sumo, "-c", "replay.sumocfg", "--no-step-log"],
+        cwd=case,
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
     warnings = run.stderr.splitlines()
     if run.returncode or any("performs emergency braking" not in line for line in warnings):

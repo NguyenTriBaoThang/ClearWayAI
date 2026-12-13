@@ -295,3 +295,17 @@ code, pre, .font-mono {
 .camera-roi-legend span:nth-child(2) { color: #5dec9f; }
 .camera-roi-legend span:nth-child(3) { color: #ea9cff; }
 .camera-roi-legend span:nth-child(4) { color: #ffd166; }
+.shadow-comparison { width: 100%; min-width: 0; line-height: 1.5; }
+.shadow-comparison button { cursor: pointer; }
+.shadow-comparison button:disabled { cursor: wait; opacity: .75; }
+.shadow-fallback { margin-top: 10px; color: var(--accent-yellow); }
+.shadow-columns { margin-block: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.shadow-columns section { display: grid; align-content: start; gap: 8px; padding: 14px; background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px; overflow-wrap: anywhere; font-size: 14px; }
+.shadow-columns h4 { color: var(--accent-cyan); }
+.shadow-columns section:nth-child(2) h4 { color: var(--accent-yellow); }
+.shadow-columns section:last-child h4 { color: var(--accent-teal); }
+.shadow-columns small { color: #adc1d9; }
+.shadow-columns b { font-size: 22px; }
+.shadow-columns img { width: min(100%, 180px); image-rendering: pixelated; }
+.shadow-columns table { text-align: left; font-variant-numeric: tabular-nums; }
+.shadow-columns td, .shadow-columns th { padding: 4px; border-bottom: 1px solid var(--border-card); }

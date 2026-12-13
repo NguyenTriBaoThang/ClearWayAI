@@ -97,3 +97,26 @@ Managed via `simulation/experiments/demo_scenario_runner.py`:
 python simulation/experiments/demo_scenario_runner.py --output demo_timeline.json
 ```
 
+## Paired shadow replay (T80)
+
+From the repository root, expose the local Eclipse SUMO binaries to Python. Start the API in this same environment for the [dashboard comparison](../apps/api/README.md#paired-shadow-comparison-t80).
+
+```powershell
+$env:SUMO_HOME = (Resolve-Path .venv/Lib/site-packages/sumo).Path
+$env:PATH = "$env:SUMO_HOME/bin;$env:PATH"
+python -c "from simulation.experiments.shadow_corridor import run_pair; print(run_pair('FREE'))"
+```
+
+Only the aggregate load band transfers to the T79 Điện Biên Phủ map. These are scenario assumptions for a sensitivity experiment. The source ROI can be on a different road. Its pixel coordinates, vehicle identities and measured stop-line flow never become SUMO positions or exact arrivals.
+
+| Band | Initial cars on approach | Arterial arrivals in 180 s | Proposed protected green |
+| --- | ---: | ---: | ---: |
+| FREE | 3 | 30–59 | 38 s |
+| MODERATE | 9 | 60–89 | 40 s |
+| HEAVY | 18 | 90–119 | 42 s |
+| CRITICAL | 27 | 120–149 | 44 s |
+
+The [experiment](experiments/shadow_corridor.py) places rows of three stationary cars 10 m apart upstream of the first light. It checks insertion at simulation time zero. Seed 80 selects an integer arrival count uniformly within the band and samples distinct departure seconds. The arterial uses T79's balanced mix. The four shared side approaches receive 60 cars in total. Both runs share one demand file by content, one seed and identical ambulance behavior.
+
+The baseline uses 36 s of protected arterial green. Shadow V2 extends that stage on all four signals. Both cycles must pass the Safety Gateway. The T74 feeder gate remains withheld because its approved program covers the synthetic node A. All files are temporary. The response includes demand, network and trajectory digests, emergency braking warnings and mission timestamps. [Verification and limitations](../docs/v2/task-reports/T80.md)
+

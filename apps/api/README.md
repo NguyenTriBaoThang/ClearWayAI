@@ -160,3 +160,13 @@ Field previews apply full-frame downsampling and Gaussian blur and strip embedde
 Raw frames exist only while processing a sample. The server keeps at most one sanitized
 preview per source in memory, expiring at the configured TTL (at most 60 seconds).
 Observation and health responses set `Cache-Control: no-store`.
+
+### Paired shadow comparison (T80)
+
+With `SAFETY_MODE=SIMULATION`, `SIMULATION_ONLY=true` and SUMO tools on the API process's PATH, open **Dashboard → Camera sources & frame preview → Compare baseline and V2 in SUMO**. The browser calls `POST /api/v2/cameras/{source_id}/shadow` with no body. For example, try `clearway-road-replay` or a blocked catalog entry to see the labeled fallback.
+
+The server selects one sample under the existing grant, cache and rate policy. Only a fresh T69 band with a reviewed ROI and model is eligible. The `observed` block includes the source, timestamps, load, ROI and detection confidence. A single image cannot provide flow. Only T69 can supply a tracked video flow measurement. The comparison excludes field imagery and vehicle tracks. The ordinary inspector samples independently under its existing display policy.
+
+For unavailable sources or unusable estimates, `observed.fallback_reason` identifies the failure and `requested_source_id` preserves the original selection. The bundled fallback shows the reviewed synthetic frame, its media clock and manual annotation. Manual confidence and unavailable measurements remain null. The `simulated` block contains the proposed timing, sampled inputs and both [SUMO runs](../../simulation/README.md#paired-shadow-replay-t80). There is no execution route for field devices.
+
+An unknown ID returns 404. Non-simulation modes return 403. One comparison runs per process. Overlapping requests return 429. Missing tools, invalid replay evidence, unsafe timing or incomplete runs return 503. Successful responses use `Cache-Control: no-store`.

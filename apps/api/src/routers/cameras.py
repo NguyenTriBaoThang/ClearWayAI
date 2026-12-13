@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import subprocess
 import threading
 from dataclasses import asdict
 from functools import lru_cache
@@ -22,7 +23,10 @@ from apps.api.src.camera_providers import (
     SourceError,
 )
 from apps.api.src.config import settings
+from apps.api.src.dispatch_access import require_simulation
+from apps.api.src.shadow_observation import observed_input
 from data.scripts.audit_camera_sources import REGISTRY, LocalReplay, load_sources
+from simulation.experiments.shadow_corridor import run_pair
 
 router = APIRouter(prefix="/api/v2/cameras", tags=["Camera ingestion"])
 
@@ -152,3 +156,29 @@ def camera_observation(
     if include_preview:
         metadata["preview_png"] = base64.b64encode(preview).decode("ascii") if preview else None
     return metadata
+
+
+_shadow_slot = threading.Lock()
+
+
+@router.post("/{source_id}/shadow", dependencies=[Depends(require_simulation)])
+def shadow_comparison(
+    source_id: str, response: Response, catalog: Catalog = Depends(camera_catalog)
+):
+    """Run a fixed local experiment. No client-supplied plans, URLs or actuator targets."""
+    info = _source(source_id, catalog)
+    if not _shadow_slot.acquire(blocking=False):
+        raise HTTPException(429, "A shadow comparison is in progress")
+    try:
+        observed = observed_input(info, catalog.streams.get(source_id))
+        simulated = run_pair(observed["state"])
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            503, "Check the local replay, SUMO and netconvert installation"
+        ) from exc
+    except (OSError, SourceError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise HTTPException(503, "Shadow input or SUMO replay failed verification") from exc
+    finally:
+        _shadow_slot.release()
+    response.headers["Cache-Control"] = "no-store"
+    return {"requested_source_id": source_id, "observed": observed, "simulated": simulated}

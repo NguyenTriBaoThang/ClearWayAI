@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
+import { ShadowComparison } from './ShadowComparison';
 
 type Camera = {
   id: string; name: string; source_type: 'REPLAY' | 'VIDEO' | 'SNAPSHOT' | 'PORTAL_REFERENCE';
@@ -119,9 +120,10 @@ function SourceInspector() {
     {selected?.fallback_id && <button onClick={() => select(selected.fallback_id!)}>Open offline replay</button>}
     {selected && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
       <button onClick={() => refresh(r => r + 1)}>Refresh observation</button>}
+    {selected && <ShadowComparison key={`${id}-${revision}`} url={`${endpoint}/${encodeURIComponent(id)}/shadow`} />}
     {error && <p role="alert">{error}</p>}
     {result?.source_id === id && result && <div aria-live="polite">
-      <strong>{result.source_type} · {result.status}</strong>
+      <strong>Independent camera sample · {result.source_type} · {result.status}</strong>
       <p>Captured {result.captured_at ?? 'UNKNOWN'} · Ingested {result.ingested_at ?? 'UNKNOWN'} · Freshness {result.freshness}</p>
       {result.coverage && <p>ROI v{result.coverage.roi_version} · {result.coverage.status}
         {result.coverage.edge_id ? ` · ${result.coverage.edge_id} (${result.coverage.direction})` : ` · ${result.coverage.reason}`}

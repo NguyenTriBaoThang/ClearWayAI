@@ -1,0 +1,113 @@
+{
+  "requested_source_id": "CAM_ITS_HCMC_0104",
+  "observed": {
+    "source_id": "clearway-road-replay",
+    "source_type": "REPLAY",
+    "mode": "DEMO_FIXTURE",
+    "attribution": "ClearWayAI contributors",
+    "method": "MANUAL_REVIEW",
+    "clip_sha256": "39746c9ae998a3903846a49c4addb2ef0b6964a29e9b9b9c345a68771af38e04",
+    "review_date": "2026-12-11",
+    "captured_at": null,
+    "ingested_at": "2026-12-13T02:03:03.415378+00:00",
+    "media_time_s": 1.0,
+    "replay_frame": 6,
+    "roi_version": 1,
+    "edge_id": "edge_west_to_a",
+    "direction": "EB",
+    "state": "FREE",
+    "count": 1,
+    "confidence": null,
+    "occupancy": null,
+    "flow_vph": null,
+    "fallback_reason": "BLOCKED_EXTERNAL"
+  },
+  "simulated": {
+    "mode": "ISOLATED_SUMO",
+    "source": "hcmc_dien_bien_phu_v1",
+    "simulator": "Eclipse SUMO sumo 1.29.0",
+    "completed_at": "2026-12-13T02:03:18.488170+00:00",
+    "time_basis": "seconds since SUMO t=0",
+    "inputs": {
+      "source": "SIMULATED_BAND_PRIOR_V1",
+      "state": "FREE",
+      "initial_edge": "408246393#2",
+      "initial_cars": 3,
+      "arterial_arrivals_range": [
+        30,
+        59
+      ],
+      "arterial_arrivals": 38,
+      "horizon_s": 180,
+      "extra_green_s": 2,
+      "feeder_type": "car"
+    },
+    "plan": {
+      "target": "SUMO_ONLY",
+      "signal_ids": [
+        "411917834",
+        "411926607",
+        "411926415",
+        "411926403"
+      ],
+      "baseline": {
+        "source": "SIMULATED_FIXED_TIME",
+        "id": "HCMC_PROTECTED_V1",
+        "arterial_s": 36,
+        "side_s": 16,
+        "pedestrian_s": 15,
+        "yellow_s": 4,
+        "all_red_s": 3,
+        "pedestrian_clearance_s": 10
+      },
+      "v2": {
+        "source": "SIMULATED_BAND_PRIOR_V1",
+        "id": "SHADOW_V2",
+        "arterial_s": 38,
+        "side_s": 16,
+        "pedestrian_s": 15,
+        "yellow_s": 4,
+        "all_red_s": 3,
+        "pedestrian_clearance_s": 10
+      },
+      "gateway": "ACCEPTED",
+      "inflow_gate": "WITHHELD_NO_APPROVED_FEEDER_PROGRAM"
+    },
+    "runs": {
+      "baseline": {
+        "mix": "balanced",
+        "seed": 80,
+        "emergency_braking_warnings": [
+          "Warning: Vehicle 'main_94' performs emergency braking on lane '408246393#4_2' with decel=7.00, wished=3.50, severity=1.00, time=142.00."
+        ],
+        "vehicles": {
+          "car": 75,
+          "motorcycle": 21,
+          "bus": 5,
+          "ambulance": 1
+        },
+        "scene_s": 135.0,
+        "arrival_s": 185.5,
+        "demand_sha256": "8515275505da7c85d12233ea090b83a55889ae02c7749fc9c9a9261ea4ce1d2d",
+        "trace_sha256": "e2a681e27872c79b38abab0e5c31c31565df1db40ba1b20d49eb2200fd020e61",
+        "network_sha256": "f4f7b7f6a3fa40ca7e0b50c58f695a57fbaefe1c5aedf0d88edf2ab7ab3b463f"
+      },
+      "v2": {
+        "mix": "balanced",
+        "seed": 80,
+        "emergency_braking_warnings": [],
+        "vehicles": {
+          "car": 75,
+          "motorcycle": 21,
+          "bus": 5,
+          "ambulance": 1
+        },
+        "scene_s": 134.5,
+        "arrival_s": 185.0,
+        "demand_sha256": "8515275505da7c85d12233ea090b83a55889ae02c7749fc9c9a9261ea4ce1d2d",
+        "trace_sha256": "8ca08abd8d2add0501febbfa1376746819d8666115acd13b02a4b5ba1c9c5823",
+        "network_sha256": "83b8df9c3894427371ef34ba95e9fa0bcca39c4d913e1d5b525a11db71531350"
+      }
+    }
+  }
+}
