@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "reviewed_on": "2026-12-13",
+  "classes": [
+    "motorcycle",
+    "car",
+    "bus",
+    "truck"
+  ],
+  "splits": {
+    "train": [],
+    "val": [],
+    "test": []
+  }
+}

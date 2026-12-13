@@ -1,5 +1,11 @@
 {
   "manifest_version": "1.0.0",
+  "legacy_v1_evidence": {
+    "status": "UNVERIFIED",
+    "fields": ["provenance", "training_dataset", "metrics", "artifacts"],
+    "note": "Seven-class metadata retained for compatibility. No matching checkpoint or evaluation log was verified for T89."
+  },
+  "current_camera_detector": "yolo11s-coco",
   "model_name": "clearway_yolov8s_vn_traffic_v1",
   "architecture": "YOLOv8s",
   "task": "object_detection",

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Use [T89](T89-model-card.md) for YOLO11s training and export. Only the COCO-pretrained camera checkpoint has been verified. The older seven-class figures in [weights_manifest.json](weights_manifest.json) lack matching training evidence. The T89 CLI stops if the checkpoint is missing.
+
 The [V2 model cards](../docs/v2/validation.md) describe the calibration cohorts, detector misses and abstentions. Use the [clearance registry](clearance/model_registry_manifest.json) and [residual margins](clearance/dispatch_residuals.json) together. The V2 predictor returns an unavailable deadline when the movement or queue evidence is missing.
 
 Manages trained model weights, evaluation cards, weights manifests, and inference metadata.

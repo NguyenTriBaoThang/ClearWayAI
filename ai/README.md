@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T89 CLI](detection/traffic_yolo.py) audits the [four-class dataset](detection/traffic_dataset.py) before training, evaluation or export. See [metrics](detection/traffic_metrics.py) and [commands](../models/T89-model-card.md). The legacy `train_yolo` command only prepares a plan.
+
 T87 uses [single-row encoding](clearance/features.py) for tabular inference. The [parity test](../tests/test_clearance_tabular_models.py) compares the feature matrix with batch preprocessing, including an unseen category. The fitted statistics and model files are unchanged.
 
 The [T86 research design](../docs/v2/research-plan.md) proposes calibrated ETA and clearance intervals, graph forecasting and constrained planning. The proposal adds no trained model.

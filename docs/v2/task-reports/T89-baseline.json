@@ -1,0 +1,197 @@
+{
+  "started_utc": "2026-12-13T11:55:13.538137+00:00",
+  "command": "eval",
+  "review": {
+    "version": "1.0.0",
+    "manifest_sha256": "8d7884ad5a334b31394e706525c1f0c2097f048061bad2bbeb6b5e877c87e96b",
+    "splits": {
+      "train": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      },
+      "val": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      },
+      "test": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      }
+    },
+    "training_status": "BLOCKED_EXTERNAL",
+    "gaps": [
+      "train: insufficient four-class coverage",
+      "val: insufficient four-class coverage",
+      "test: insufficient four-class coverage",
+      "Fewer than 300 reviewed, distinct frames"
+    ]
+  },
+  "seed": 89,
+  "evaluation": {
+    "baseline": "yolo11s-coco",
+    "sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+    "device": "cpu",
+    "torch": "2.15.0+cpu",
+    "ultralytics": "8.4.233",
+    "confidence_floor": 0.001,
+    "operating_confidence": 0.25,
+    "nms_iou": 0.45,
+    "held_out": {
+      "pretrained": null,
+      "fine_tuned": null
+    },
+    "diagnostic_only": {
+      "source": "ultralytics/assets/bus.jpg",
+      "source_mode": "PACKAGE_REFERENCE",
+      "sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+      "captured_at": null,
+      "reviewed_on": "2026-12-13",
+      "purpose": "DIAGNOSTIC_ONLY",
+      "lighting": "day",
+      "rain": null,
+      "roi": [
+        0,
+        0,
+        810,
+        1080
+      ],
+      "boxes": [
+        {
+          "label": "bus",
+          "xyxy": [
+            2,
+            230,
+            810,
+            742
+          ],
+          "occluded": true
+        }
+      ],
+      "pretrained": {
+        "frames": 1,
+        "classes": {
+          "motorcycle": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "ap50": null,
+            "ap50_95": null
+          },
+          "car": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "ap50": null,
+            "ap50_95": null
+          },
+          "bus": {
+            "support": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "ap50": 1.0,
+            "ap50_95": 1.0
+          },
+          "truck": {
+            "support": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "ap50": null,
+            "ap50_95": null
+          }
+        },
+        "confusion_actual_by_predicted": {
+          "motorcycle": {
+            "motorcycle": 0,
+            "car": 0,
+            "bus": 0,
+            "truck": 0,
+            "background": 0
+          },
+          "car": {
+            "motorcycle": 0,
+            "car": 0,
+            "bus": 0,
+            "truck": 0,
+            "background": 0
+          },
+          "bus": {
+            "motorcycle": 0,
+            "car": 0,
+            "bus": 1,
+            "truck": 0,
+            "background": 0
+          },
+          "truck": {
+            "motorcycle": 0,
+            "car": 0,
+            "bus": 0,
+            "truck": 0,
+            "background": 0
+          },
+          "background": {
+            "motorcycle": 0,
+            "car": 0,
+            "bus": 0,
+            "truck": 0,
+            "background": 0
+          }
+        },
+        "map50": 1.0,
+        "map50_95": 1.0,
+        "occluded_motorcycles": {
+          "support": 0,
+          "misses": null,
+          "recall": null
+        },
+        "timed_frames": 5,
+        "elapsed_s": 2.130924299999606,
+        "fps": 2.346399635125905
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 """ClearWayAI YOLO Fine-Tuning Pipeline for Vietnamese Traffic.
 
-Generates training plans, verifies dataset structure, checks hyperparameters,
-and launches or dry-runs Ultralytics YOLOv8/v11 training.
+Legacy seven-class plan generator only. Use ai.detection.traffic_yolo for
+permission-checked four-class training, evaluation and export.
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ def main() -> int:
     print(f"Saved Training Plan to: {args.output_plan}")
 
     if args.dry_run:
-        print("\n[DRY RUN SUCCESS] Configuration verified. Ready for execution on GPU cluster.")
+        print("\n[DRY RUN SUCCESS] Plan only. No weights trained or dataset rights verified.")
         return 0
 
     return 0

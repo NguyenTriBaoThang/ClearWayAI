@@ -1,0 +1,28 @@
+{
+  "source": "ultralytics/assets/bus.jpg",
+  "source_mode": "PACKAGE_REFERENCE",
+  "sha256": "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63",
+  "captured_at": null,
+  "reviewed_on": "2026-12-13",
+  "purpose": "DIAGNOSTIC_ONLY",
+  "lighting": "day",
+  "rain": null,
+  "roi": [
+    0,
+    0,
+    810,
+    1080
+  ],
+  "boxes": [
+    {
+      "label": "bus",
+      "xyxy": [
+        2,
+        230,
+        810,
+        742
+      ],
+      "occluded": true
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "$defs": {
+    "Box": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "enum": [
+            "motorcycle",
+            "car",
+            "bus",
+            "truck"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "xyxy": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Xyxy",
+          "type": "array"
+        },
+        "occluded": {
+          "title": "Occluded",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label",
+        "xyxy",
+        "occluded"
+      ],
+      "title": "Box",
+      "type": "object"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "camera_id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Camera Id",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "source_mode": {
+          "enum": [
+            "AUTHORIZED_FIELD",
+            "LICENSED_PUBLIC"
+          ],
+          "title": "Source Mode",
+          "type": "string"
+        },
+        "license_ref": {
+          "minLength": 1,
+          "title": "License Ref",
+          "type": "string"
+        },
+        "training_allowed": {
+          "title": "Training Allowed",
+          "type": "boolean"
+        },
+        "evaluation_allowed": {
+          "title": "Evaluation Allowed",
+          "type": "boolean"
+        },
+        "redaction_verified": {
+          "title": "Redaction Verified",
+          "type": "boolean"
+        },
+        "annotator": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Annotator",
+          "type": "string"
+        },
+        "reviewer": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "parent_sha256": {
+          "minLength": 1,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Parent Sha256",
+          "type": "string"
+        },
+        "sha256": {
+          "minLength": 1,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "roi": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Roi",
+          "type": "array"
+        },
+        "lighting": {
+          "enum": [
+            "day",
+            "night",
+            "unknown"
+          ],
+          "title": "Lighting",
+          "type": "string"
+        },
+        "rain": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rain"
+        },
+        "boxes": {
+          "items": {
+            "$ref": "#/$defs/Box"
+          },
+          "title": "Boxes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "camera_id",
+        "session_id",
+        "captured_at",
+        "source_mode",
+        "license_ref",
+        "training_allowed",
+        "evaluation_allowed",
+        "redaction_verified",
+        "annotator",
+        "reviewer",
+        "parent_sha256",
+        "sha256",
+        "roi",
+        "lighting",
+        "rain",
+        "boxes"
+      ],
+      "title": "Frame",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "minLength": 1,
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "reviewed_on": {
+      "format": "date",
+      "title": "Reviewed On",
+      "type": "string"
+    },
+    "classes": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Classes",
+      "type": "array"
+    },
+    "splits": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/Frame"
+        },
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "train",
+          "val",
+          "test"
+        ]
+      },
+      "title": "Splits",
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "reviewed_on",
+    "classes",
+    "splits"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

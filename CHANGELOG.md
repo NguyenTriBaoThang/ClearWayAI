@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [reviewed traffic splits, YOLO11s training, evaluation and TorchScript export](docs/v2/task-reports/T89.md). Verified pretrained inference on a single package example. Fine-tuning remains BLOCKED_EXTERNAL pending licensed, independently reviewed data.
+
 - Added [camera health reporting](docs/v2/camera-source-report.md) to Dispatch and Dashboard, optional server-side Bearer credentials, grant expiry checks and a replay-only sample exporter. Field access remains BLOCKED_EXTERNAL. Restored web compilation with the shared contract reader.
 
 - Added [read-only V1/V2 adapters](docs/v2/contracts.md), a [review of T01–T86](docs/v2/completion-matrix.md) and a JUnit progress check. Removed per-sample DataFrame construction from tabular clearance inference after two latency failures. [Regression record](docs/v2/task-reports/T87.md)

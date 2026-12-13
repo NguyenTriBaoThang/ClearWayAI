@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 71,
+  "deliverables_count": 80,
   "files": {
     "README.md": {
-      "size_bytes": 7683,
-      "sha256": "837550c5db99dd05bcc8e1f35dd142c8f3a7cf324c33a72a0876961e5860902d"
+      "size_bytes": 8035,
+      "sha256": "6327b9ca67e672bf1f4a2d8b3a92737fc8fa562ec7c995afa7b67e662a06021c"
     },
     "CHANGELOG.md": {
-      "size_bytes": 2064,
-      "sha256": "a295ffe754a4c9be4a7c043127abbcc42edfa8f8c59754759f1755a3943e174c"
+      "size_bytes": 2325,
+      "sha256": "37b15268c666980430dd4265821e26ba765cc81191c9470379861c837211ac38"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -45,24 +45,24 @@
       "sha256": "bed12d4d961b3396023d93d9421a1c09b65abda7768a401611d39f42c6eb10f4"
     },
     "data/README.md": {
-      "size_bytes": 5781,
-      "sha256": "e2285dd2ee6767ac681acb9f5a3a0087184a14c957c1e678d94ac96ebdcc89ef"
+      "size_bytes": 6000,
+      "sha256": "33f7d6f73ad755c573552d60c49364ee165c56260b9c3faf72e003c2282c9629"
     },
     "ai/README.md": {
-      "size_bytes": 11495,
-      "sha256": "60477f030da6940532b146bb6553989feceb1809db91be500d19073b32693d58"
+      "size_bytes": 11781,
+      "sha256": "f25fd107828cff365a95c03f79e72111e0a32c760c55e405d2ea217cf574e440"
     },
     "models/README.md": {
-      "size_bytes": 3800,
-      "sha256": "b848beffb14b4d1732c3c499b0e9991feb9e0a748f4abfb1f2e553541be5f873"
+      "size_bytes": 4086,
+      "sha256": "315871e33d1059350530d03135e2b6c968277f766415cd08e99fa88dc38f6ee6"
     },
     "docs-site/README.md": {
       "size_bytes": 1521,
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 5225,
-      "sha256": "2f222fa4bbc7edcb6dd275b0ed3d3d3a85ef88620c2a650111822ade3a5d81c7"
+      "size_bytes": 5428,
+      "sha256": "f0f3f0ea7cfc4e99ab9da6bd9cacc66180aaf2af974f33b3d5deeb51d631f4b2"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -75,6 +75,38 @@
     "docs/v2/camera-source-report.md": {
       "size_bytes": 5321,
       "sha256": "1954b5b65ed9bc70824993f69fac974c8ddea9b1d5d59ffbc79eda6c0d387713"
+    },
+    "models/T89-model-card.md": {
+      "size_bytes": 4285,
+      "sha256": "8d57e0d3ed4cba240547a7e01036a39646cfe43431bcd753fbe83ecb52e32a15"
+    },
+    "data/pilots/yolo_v2/DATASET_CARD.md": {
+      "size_bytes": 3789,
+      "sha256": "11a057caf24a103a97343c4a0d757878c3f07c682c28bf7c4f9cd395f1954c66"
+    },
+    "data/pilots/yolo_v2/manifest.schema.json": {
+      "size_bytes": 5195,
+      "sha256": "f62140bc0f1c1734a02ecfb3d2af30005e03e8aa1e1c46944ce67dd51fcef00b"
+    },
+    "data/pilots/yolo_v2/manifest.json": {
+      "size_bytes": 194,
+      "sha256": "8d7884ad5a334b31394e706525c1f0c2097f048061bad2bbeb6b5e877c87e96b"
+    },
+    "data/pilots/yolo_v2/reference.json": {
+      "size_bytes": 483,
+      "sha256": "7aa7aca28aba92d7cf2539c4e7a9dc73895e7fbc71a59133e75838e76f9b314f"
+    },
+    "docs/v2/task-reports/T89-audit.json": {
+      "size_bytes": 1504,
+      "sha256": "101b757c8a9ed2d70626628d7269ca643295efe4b848e8a15d32462db1e0056a"
+    },
+    "docs/v2/task-reports/T89-baseline.json": {
+      "size_bytes": 4539,
+      "sha256": "125d3463a1faad3b296bee1fdc7bed0dcf28711f5336aed096d113cfc821f58b"
+    },
+    "docs/v2/task-reports/T89-export.json": {
+      "size_bytes": 1693,
+      "sha256": "56762f3c5a83e73e4e85fa6b48f14f5c9b7c47876f86ff95a8633d5693dbb2a1"
     },
     "docs/v2/task-reports/T88-sample.json": {
       "size_bytes": 1846,
@@ -105,8 +137,8 @@
       "sha256": "6102658adc2b2d067f0afa16d3c96285f13902f01ec011bb89a8f0f7590dd9c1"
     },
     "docs/v2/validation.md": {
-      "size_bytes": 4743,
-      "sha256": "864da1b42b4d8518504452f725f2c6f85e277bc7f5e08462771763cb5a8436ea"
+      "size_bytes": 5110,
+      "sha256": "b899ee485aaba30a5fe41793afbe7c7d5f229b3677224cf4c1b5d0ef5a81eee2"
     },
     "docs/v2/safety.md": {
       "size_bytes": 4365,
@@ -276,6 +308,10 @@
       "size_bytes": 5036,
       "sha256": "bee4da96a75585b9a9cff679909794cdffbb4f18969d08dbdd3b2b779998aacb"
     },
+    "docs/v2/task-reports/T89.md": {
+      "size_bytes": 5739,
+      "sha256": "d4d418b17eae3044ef1a6df49f91cdc491192bc8555dafc0f05dee5f588d4d2f"
+    },
     "apps/web/public/demo/index.html": {
       "size_bytes": 4773,
       "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
@@ -293,5 +329,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-13T11:41:54.751743+00:00"
+  "generated_at_utc": "2026-12-13T14:47:50.555077+00:00"
 }

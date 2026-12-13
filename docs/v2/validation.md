@@ -1,5 +1,9 @@
 # Data and model cards
 
+## Four-class traffic detection
+
+The [T89 dataset](../../data/pilots/yolo_v2/DATASET_CARD.md) has no eligible frames in train, validation or test. The [YOLO11s card](../../models/T89-model-card.md) documents a CPU check on one known package image. Held-out metrics and motorcycle occlusion errors remain unavailable. [Audit and export evidence](task-reports/T89.md)
+
 ## Source registry and rights
 
 The [registry](../../data/cameras/registry.json) lists two HCMC candidates and one project-owned replay. CAM_ITS_HCMC_0104 and CAM_ITS_HCMC_0522 have unresolved identity, orientation, permission and coverage. Treat both as BLOCKED_EXTERNAL. A public metadata page supplies neither an ingestion grant nor a retention license. The [source audit](source_audit.md) records the evidence and review process.

@@ -79,6 +79,8 @@ T83 so sánh B0 chu kỳ cố định, B1 phản ứng, B2 ClearWay cũ, B3 đi�
 
 Mở [Dispatch](http://127.0.0.1:3000/dispatch) → **OBSERVE → Source health** để xem trạng thái từng camera. Chọn **Check status** để đọc trạng thái đã ghi hoặc **Open offline replay** để xem bản phát lại khi nguồn bị chặn. [Báo cáo nguồn camera T88](docs/v2/camera-source-report.md)
 
+Chạy `python -m ai.detection.traffic_yolo audit` để kiểm tra dữ liệu bốn lớp xe. [T89](docs/v2/task-reports/T89.md) giữ nguyên YOLO11s pretrained vì chưa có ảnh đủ điều kiện huấn luyện. Xem [quy trình gán nhãn](data/pilots/yolo_v2/DATASET_CARD.md) và [hướng dẫn chạy mô hình](models/T89-model-card.md).
+
 [Đối chiếu T01–T86](docs/v2/completion-matrix.md) · [Hợp đồng V1/V2](docs/v2/contracts.md). Chạy `python scripts/check_progress.py` để kiểm tra bằng chứng đã lưu. Thêm `--strict` để báo lỗi khi còn mục chưa đạt hoặc bị chặn.
 
 [Kế hoạch nghiên cứu T86](docs/v2/research-plan.md) · [Điều kiện quan sát thực địa và sổ rủi ro](docs/v2/field-pilot.md). Các thí nghiệm mới đang ở bước đề xuất. Chưa có nguồn camera hoặc pha đèn thực địa được duyệt.

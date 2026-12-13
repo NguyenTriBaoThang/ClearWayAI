@@ -1,0 +1,68 @@
+{
+  "started_utc": "2026-12-13T11:55:16.833050+00:00",
+  "command": "audit",
+  "review": {
+    "version": "1.0.0",
+    "manifest_sha256": "8d7884ad5a334b31394e706525c1f0c2097f048061bad2bbeb6b5e877c87e96b",
+    "splits": {
+      "train": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      },
+      "val": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      },
+      "test": {
+        "frames": 0,
+        "boxes": {
+          "motorcycle": 0,
+          "car": 0,
+          "bus": 0,
+          "truck": 0
+        },
+        "cameras": 0,
+        "sessions": 0,
+        "day": 0,
+        "night": 0,
+        "rain": 0,
+        "occluded_motorcycles": 0
+      }
+    },
+    "training_status": "BLOCKED_EXTERNAL",
+    "gaps": [
+      "train: insufficient four-class coverage",
+      "val: insufficient four-class coverage",
+      "test: insufficient four-class coverage",
+      "Fewer than 300 reviewed, distinct frames"
+    ]
+  },
+  "seed": 89,
+  "inventory": {
+    "legacy_images": 9,
+    "uniform_images": 9,
+    "included_in_T89": false
+  }
+}

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T89 dataset card](pilots/yolo_v2/DATASET_CARD.md) defines reviewed bounding boxes, camera and session isolation, and the private field grant ledger. The versioned split is empty pending permission and annotation.
+
 The [T88 registry report](../docs/v2/camera-source-report.md) records the blocked candidates and a [sanitized local replay sample](../docs/v2/task-reports/T88-sample.json). Neither candidate has confirmed coverage on the T79 corridor.
 
 See the [T86 source inventory and read-only protocol](../docs/v2/field-pilot.md) for data minimization, review responsibilities and stop conditions. The proposal grants no access.
