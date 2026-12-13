@@ -154,6 +154,16 @@ jobs:
           pip install -r requirements.txt
           pip install pytest
 
+      - name: Set up Node for Python to TypeScript contract checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check V1 and V2 contracts and historical evidence
+        run: |
+          python -m pytest -q --import-mode=importlib tests/test_compat_v2.py tests/test_progress_v2.py
+          python scripts/check_progress.py
+
       - name: Verify Safety Boundaries & Schemas
         run: |
           pytest tests/test_system_spec_and_schemas.py -v

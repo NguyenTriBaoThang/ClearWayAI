@@ -197,8 +197,7 @@ class ClearancePredictor:
 
     def predict_features_dict(self, features: dict[str, Any]) -> float:
         """Predict clearance time given raw feature dictionary."""
-        df = pd.DataFrame([features])
-        X, _, _ = self.pipeline.transform(df)
+        X = self.pipeline.transform_one(features)
         pred = float(self.model.predict(X)[0])
         return max(0.0, round(pred, 2))
 

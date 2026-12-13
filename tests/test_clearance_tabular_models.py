@@ -16,9 +16,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
+from ai.clearance.features import ClearanceFeaturePipeline
 from ai.clearance.tabular_models import (
     ClearancePredictor,
     TabularModelTrainer,
@@ -46,6 +48,18 @@ def models_dir(repo_root: Path) -> Path:
 # =========================================================================
 # 1. MODEL TRAINING & ACCURACY TARGET TESTS
 # =========================================================================
+
+
+def test_single_sample_matches_batch_encoding(dataset_df: pd.DataFrame) -> None:
+    pipeline = ClearanceFeaturePipeline()
+    with pytest.raises(RuntimeError):
+        pipeline.transform_one({})
+    train, _, held_out = pipeline.split_by_node(dataset_df)
+    pipeline.fit(train)
+    samples = pd.concat([train, held_out, held_out.head(1).assign(weather="unseen")])
+    expected, _, _ = pipeline.transform(samples)
+    actual = np.vstack([pipeline.transform_one(row) for row in samples.to_dict("records")])
+    np.testing.assert_array_equal(actual, expected)
 
 
 def test_train_all_tabular_models(dataset_df: pd.DataFrame) -> None:

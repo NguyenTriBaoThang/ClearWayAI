@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [read-only V1/V2 adapters](docs/v2/contracts.md), a [review of T01–T86](docs/v2/completion-matrix.md) and a JUnit progress check. Removed per-sample DataFrame construction from tabular clearance inference after two latency failures. [Regression record](docs/v2/task-reports/T87.md)
+
 - Documented the [T86 SUMO research design](docs/v2/research-plan.md) and [conditional read-only pilot](docs/v2/field-pilot.md). Training remains prospective and field access remains BLOCKED_EXTERNAL.
 
 - Added two-leg simulated dispatch, directed route matching, revision checks and WebSocket recovery. [Console evidence](docs/v2/task-reports/T82.md)

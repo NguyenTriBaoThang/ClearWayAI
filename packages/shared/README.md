@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T87 contract](../../docs/v2/contracts.md) exposes `ReviewRecord` and `readReviewRecord` from this package. The read-only projection keeps the seven V1/V2 record kinds separate. Build with `npm --prefix packages/shared run build` from the root.
+
 The JSON schemas in this package document the shared V1 payloads. The V2 console uses the [FastAPI contract](../../docs/v2/api.md) and the [browser protocol](../../apps/web/src/features/dispatch/protocol.ts). Run `python -m pytest tests/test_system_spec_and_schemas.py tests/test_v2_release_docs.py` from the root.
 
 Shared TypeScript domain interfaces, enums, and data transfer objects (DTOs) utilized across `apps/web`, `docs-site`, and future client libraries.

@@ -1,0 +1,500 @@
+{
+  "baseline": "df91a7c81ae7389f871859ca08920bc0a5a8d3d6",
+  "date": "2026-12-13",
+  "scope": "Final full local pytest run by module, with earlier failures retained separately. No field observations.",
+  "initial": {
+    "passed": 664,
+    "failed": {
+      "tests/test_corridor_coordinator.py": {
+        "passed": 6,
+        "failed": [
+          "test_realtime_corridor_evaluation_latency"
+        ],
+        "skipped": []
+      },
+      "tests/test_preclearance_algorithm.py": {
+        "passed": 8,
+        "failed": [
+          "test_realtime_execution_latency"
+        ],
+        "skipped": []
+      }
+    }
+  },
+  "isolated_before_fix": {
+    "tests/test_corridor_coordinator.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_preclearance_algorithm.py": {
+      "passed": 8,
+      "failed": [
+        "test_realtime_execution_latency"
+      ],
+      "skipped": []
+    }
+  },
+  "post_fix_modules": [
+    "tests/test_preclearance_algorithm.py",
+    "tests/test_corridor_coordinator.py",
+    "tests/test_clearance_tabular_models.py",
+    "tests/test_clearance_model_registry.py",
+    "tests/test_dispatch_forecast_v2.py",
+    "tests/test_end_to_end_pipeline.py",
+    "tests/test_compat_v2.py"
+  ],
+  "first_full_after_fix": {
+    "passed": 681,
+    "failed": {
+      "tests/test_yolo_fine_tuning.py": {
+        "passed": 17,
+        "failed": [
+          "test_inference_latency_benchmark"
+        ],
+        "skipped": []
+      }
+    }
+  },
+  "isolated_mock_detector": {
+    "tests/test_yolo_fine_tuning.py": {
+      "passed": 18,
+      "failed": [],
+      "skipped": []
+    }
+  },
+  "last_full_run": {
+    "passed": 682,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 5,
+    "duration_s": 163.33
+  },
+  "modules": {
+    "tests/test_3d_simulation_comparison.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_adaptive_signal_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ai_decision_audit.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_all_readmes_integrity.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_analytics_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_annotation_guide_and_splits.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_api_smoke.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_baselines_and_benchmarks.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_benchmark_v2.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_bytetrack_tracking.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_calibration_and_traffic_state.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_congestion_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_ingestion_v2.py": {
+      "passed": 22,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_perception_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_roi_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_source_audit.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_to_3d_localization.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ci_cd_and_dev_env.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_city_environment.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_model_registry.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_sequence_models.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_tabular_models.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_time_and_dataset.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_command_center_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_compat_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_2d_map_and_timeline.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_coordinator.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_graph_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_overlay.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dashboard_layout.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_data_governance_and_video.py": {
+      "passed": 15,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_demo_scenarios_and_pitch.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_digital_twin_canvas.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_forecast_v2.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_mission_v2.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_planner_v2.py": {
+      "passed": 34,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_safety_v2.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_emergency_mission_and_eta.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_emergency_vehicle_simulation.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_end_to_end_pipeline.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_esp32_hardware_bridge.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_gis_routing_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_corridor_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_pilot_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_twin_v2.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_inflow_gating_v2.py": {
+      "passed": 27,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_iot_sensors_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_joint_drain_gate_v2.py": {
+      "passed": 18,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_link_storage_v2.py": {
+      "passed": 15,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_multi_intersection_3d_world.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_network_advisory_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operational_controls.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operations_dashboard_integration.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operator_demo_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_phase_timing_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ppo_reinforcement_learning.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_preclearance_algorithm.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_progress_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_recovery_controller.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_release_packaging_and_deployment.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_research_plan_v2.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_road_geometry.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_scientific_experiments_and_ablation.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_security_privacy_and_failsafe.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_shadow_corridor_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_signal_safety_gateway.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_sumo_network.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_sumo_to_3d_sync.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_system_spec_and_schemas.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_technical_documentation_sync.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traci_adapter_and_replay.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_demand.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_signals.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2_foundation.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2_release_docs.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2x_hardware_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vehicle_assets.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vehicle_motion.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_visual_fidelity_gate.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vms_advisory_system.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_yolo_fine_tuning.py": {
+      "passed": 18,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_api_endpoints.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_health.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_status.py": {
+      "passed": 2,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_websocket_stream.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    }
+  }
+}

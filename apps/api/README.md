@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Use [compat.adapt](src/compat.py) for the optional [T87 read-only projection](../../docs/v2/contracts.md). Pass missing producer context explicitly. Existing endpoints, authorization and database formats stay unchanged.
+
 Run one local worker with `npm run dev:all` from the root. [V2 REST and WebSocket reference](../../docs/v2/api.md) lists the signed routes, mode checks, revision conflicts, readiness and camera permissions. The [deployment matrix](../../docs/v2/safety.md) defines the demo boundary.
 
 FastAPI backend service responsible for serving REST API endpoints, managing simulation episodes, orchestrating emergency corridor missions, serving ML queue clearance predictions with multi-tier fail-safe fallbacks, evaluating moving-horizon multi-intersection pre-clearance, and executing MMU safety audits.

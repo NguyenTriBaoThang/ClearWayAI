@@ -30,4 +30,5 @@
 | **T84** | DEMO PACKAGE & OPERATOR ACCEPTANCE | E | T81, T82, T83 | **PASS** (offline paired replay and automated operator checks, human sign-off pending) | [T84.md](task-reports/T84.md) |
 | **T85** | GITHUB, TECHNICAL DOCS, ALL README V2 | E | T61–T84 | **PASS** (local documentation, schema checks and proposed review bundle) | [T85.md](task-reports/T85.md) |
 | **T86** | ADVANCED LEARNING & FIELD PILOT PLAN | E | T83, T85 | **PASS** (research design and protocol only), field pilot **BLOCKED_EXTERNAL** | [T86.md](task-reports/T86.md) |
-| **T87–T110** | Integration, AI Training, Multi-EV, QA & Final Release | F–H | T85, T86 | PENDING | — |
+| **T87** | V1/V2 GAP REVIEW & CONTRACT FREEZE | F | T61–T86 | **PASS** (read-only contracts and [86-task review](completion-matrix.md)), historical gaps remain open | [T87.md](task-reports/T87.md) |
+| **T88–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T87 | PENDING | — |

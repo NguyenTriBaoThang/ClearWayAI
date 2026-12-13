@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python scripts/check_progress.py` to check the [86-task review](../docs/v2/completion-matrix.md) against recorded results. Add `--junit path/to/results.xml` to use fresh pytest evidence. Missing evidence and failing tests return exit code 1. Add `--strict` to fail on outstanding review gaps as well. The command never changes task status.
+
 Use [the release checklist](../docs/v2/release.md) for builds and required gates. `python -m scripts.dispatch_request` signs local requests as shown in the [API guide](../docs/v2/api.md).
 
 > **Monorepo Quality Gates, Link Verification, Visual Fidelity Audit, and Bootstrap Scripts**

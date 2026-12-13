@@ -62,6 +62,19 @@ class ClearanceFeaturePipeline:
         self.is_fitted = True
         return self
 
+    def transform_one(self, row: dict) -> np.ndarray:
+        """Encode one inference sample in the same column order as the training matrix."""
+        if not self.is_fitted:
+            raise RuntimeError("Pipeline must be fit before calling transform.")
+        values = [
+            (float(row[col]) - self.num_means.get(col, 0.0)) / self.num_stds.get(col, 1.0)
+            for col in NUMERICAL_FEATURES
+        ]
+        for col in CATEGORICAL_FEATURES:
+            category = row[col]
+            values.extend(float(category == item) for item in self.cat_categories.get(col, []))
+        return np.asarray([values], dtype=float)
+
     def transform(
         self,
         df: pd.DataFrame,

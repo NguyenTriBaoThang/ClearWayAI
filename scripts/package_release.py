@@ -30,6 +30,9 @@ CORE_DELIVERABLES = [
     "models/README.md",
     "docs-site/README.md",
     "docs/v2/COMPLETION_MATRIX.md",
+    "docs/v2/completion-matrix.md",
+    "docs/v2/contracts.md",
+    "docs/v2/task-reports/T87-regression.json",
     "docs/v2/architecture.md",
     "docs/v2/operations.md",
     "docs/v2/api.md",
@@ -48,7 +51,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 87)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 88)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")
