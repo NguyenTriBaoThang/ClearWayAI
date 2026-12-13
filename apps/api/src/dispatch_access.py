@@ -49,10 +49,13 @@ class OperatorAccess:
         self.audit: deque[dict] = deque(maxlen=256)
 
     def verify(self, request, body):
+        self.verify_fields(request.method, request.url.path, request.headers, body)
+
+    def verify_fields(self, method: str, path: str, headers, body: bytes):
         key = os.getenv("CLEARWAY_DEMO_OPERATOR_KEY", "")
         if len(key.encode()) < 32:
             raise HTTPException(503, "Demo operator credential is not configured")
-        h = request.headers
+        h = headers
         stamp = h.get("x-dispatch-time", "")
         nonce = h.get("x-dispatch-nonce", "")
         mac = h.get("x-dispatch-signature", "")
@@ -67,8 +70,8 @@ class OperatorAccess:
         expected = signature(
             key,
             self.boot,
-            request.method,
-            request.url.path,
+            method,
+            path,
             body,
             stamp,
             nonce,
@@ -83,9 +86,7 @@ class OperatorAccess:
             self.last_wall_time = now
             tick = time.monotonic()
             self.used = {n: end for n, end in self.used.items() if end > now}
-            requests = (
-                self.cancel_requests if request.url.path.endswith("/cancel") else self.requests
-            )
+            requests = self.cancel_requests if path.endswith("/cancel") else self.requests
             while requests and requests[0] <= tick - self.window:
                 requests.popleft()
             if nonce in self.used:

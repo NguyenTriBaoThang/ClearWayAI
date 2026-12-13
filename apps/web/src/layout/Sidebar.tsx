@@ -3,6 +3,7 @@ import { API_BASE_URL } from '../services/api';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
+  Radio,
   Box,
   Cpu,
   BarChart2,
@@ -18,6 +19,7 @@ export const Sidebar: React.FC = () => {
   const navItems = [
     { to: '/', icon: Home, label: 'System Overview' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'Digital Twin Operations Dashboard' },
+    { to: '/dispatch', icon: Radio, label: 'Dispatch command center' },
     { to: '/digital-twin', icon: Box, label: '3D Scene Viewport & Instancing' },
     { to: '/simulation', icon: Cpu, label: 'Traffic simulation and run history' },
     { to: '/experiments', icon: BarChart2, label: 'Experiments and SUMO comparisons' },

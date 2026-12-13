@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { StreamStatus } from '../layout/TopBar';
 import { CameraSources } from '../features/dashboard/CameraSources';
 import { V2XHardwareCard } from '../features/operations/V2XHardwareCard';
@@ -76,6 +77,7 @@ const DashboardContent: React.FC = () => {
             {operations.blocked ? 'Blocked' : operations.priority ? 'Priority' : 'Normal'}
           </span>
           <StreamStatus />
+          <Link to="/dispatch" style={{color:'#61dff8',fontSize:12,padding:'4px 8px'}}>Dispatch center ↗</Link>
           <button
             onClick={() => setViewportMode('3D')}
             style={{

@@ -142,6 +142,8 @@ class DispatchPlanner:
             "state": "MONITORING",
             "reason": "CORRIDOR_OBSERVATION",
             "deadline_at": None,
+            "clearance": None,
+            "eta_basis": None,
             "eta_lower_s": None,
             "eta_upper_s": None,
             "distance_to_junction_m": None,
@@ -164,6 +166,8 @@ class DispatchPlanner:
             return
         row.update(
             deadline_at=prediction["deadline_at"],
+            clearance=prediction.get("clearance"),
+            eta_basis=prediction.get("eta_basis"),
             eta_lower_s=prediction["eta_lower_s"],
             eta_upper_s=prediction["eta_upper_s"],
             distance_to_junction_m=prediction["distance_to_junction_m"],

@@ -74,7 +74,8 @@ function FramePreview({ frame }: { frame: Observation }) {
   </>;
 }
 
-function SourceInspector() {
+export function SourceInspector({readOnly=false,replayOnly=false}:{readOnly?:boolean;replayOnly?:boolean}={}) {
+  const [loaded,setLoaded]=useState(false);
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [id, select] = useState('');
   const [result, setResult] = useState<Observation | null>(null);
@@ -86,15 +87,17 @@ function SourceInspector() {
     async function loadCatalog() {
       const res = await fetch(endpoint, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const list: Camera[] = await res.json();
+      const catalog: Camera[] = await res.json();
+      const list=catalog.filter(item=>!replayOnly || item.source_type==='REPLAY');
       if (!controller.signal.aborted) {
         setCameras(list);
+        setLoaded(true);
         select(list.find(c => c.source_type === 'REPLAY')?.id || list[0]?.id || '');
       }
     }
     loadCatalog().catch(e => { if (!controller.signal.aborted) setError(String(e)); });
     return () => controller.abort();
-  }, []);
+  }, [replayOnly]);
   useEffect(() => {
     setError('');
     setResult(null);
@@ -111,6 +114,8 @@ function SourceInspector() {
     return () => controller.abort();
   }, [selected, revision]);
   return <div className="camera-sources">
+    {!error && !selected && <p role="status">{loaded?'No approved sources available.':'Loading camera catalog…'}</p>}
+    {selected && selected.rights_status!=='BLOCKED_EXTERNAL' && !result && !error && <p role="status">Loading observation…</p>}
     <label>Camera source <select value={id} onChange={e => select(e.target.value)}>
       {cameras.map(c => <option key={c.id} value={c.id}>{c.name} · {c.source_type}</option>)}
     </select></label>
@@ -120,7 +125,7 @@ function SourceInspector() {
     {selected?.fallback_id && <button onClick={() => select(selected.fallback_id!)}>Open offline replay</button>}
     {selected && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
       <button onClick={() => refresh(r => r + 1)}>Refresh observation</button>}
-    {selected && <ShadowComparison key={`${id}-${revision}`} url={`${endpoint}/${encodeURIComponent(id)}/shadow`} />}
+    {!readOnly && selected && <ShadowComparison key={`${id}-${revision}`} url={`${endpoint}/${encodeURIComponent(id)}/shadow`} />}
     {error && <p role="alert">{error}</p>}
     {result?.source_id === id && result && <div aria-live="polite">
       <strong>Independent camera sample · {result.source_type} · {result.status}</strong>
@@ -129,7 +134,7 @@ function SourceInspector() {
         {result.coverage.edge_id ? ` · ${result.coverage.edge_id} (${result.coverage.direction})` : ` · ${result.coverage.reason}`}
         {result.coverage.metric_model && ` · Check RMSE ${result.coverage.metric_model.check_rmse_m.toFixed(3)} m`}</p>}
       {result.preview_png && <FramePreview frame={result} />}
-      {result.traffic_observation && <TrafficReadout traffic={result.traffic_observation} />}
+      {result.traffic_observation ? <TrafficReadout traffic={result.traffic_observation} /> : <p>Vehicle counts UNKNOWN · Quality UNKNOWN</p>}
       {result.congestion && <CongestionReadout estimate={result.congestion} />}
     </div>}
   </div>;

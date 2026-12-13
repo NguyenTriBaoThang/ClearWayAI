@@ -1,0 +1,451 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Radio, Send, ShieldCheck } from 'lucide-react';
+import { SourceInspector } from '../dashboard/CameraSources';
+import { HcmcTwin } from '../digital-twin/HcmcTwin';
+import { requestJSON } from '../../services/api';
+import { DispatchMap, pair } from './DispatchMap';
+import { Indicators, MissionBoard } from './MissionBoard';
+import { coordinates, newest, type Catalog, type Mode, type Snapshot } from './protocol';
+import { base, operatorKey, signed, useDispatchStream } from './transport';
+import './command.css';
+
+const fields = ['Origin', 'Scene', 'Hospital'];
+const endpoints = ['n_benthanh', 'n_ltk_scene', 'n_choray'];
+const modes: Mode[] = ['OBSERVE', 'REPLAY', 'SIMULATION'];
+export function CommandCenter() {
+  const [mode, select] = useState<Mode>('OBSERVE');
+  const [config, setConfig] = useState<Catalog>();
+  const [issue, fail] = useState('');
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    let active = true;
+    setConfig(undefined);
+    fail('');
+    requestJSON<Catalog>(base + '?mode=' + mode, undefined, ctrl.signal)
+      .then((data) => {
+        if (active) setConfig(data);
+      })
+      .catch((e) => {
+        if (active) fail('Command center unavailable. ' + e.message);
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      ctrl.abort();
+      clearTimeout(timer);
+    };
+  }, [mode, attempt]);
+  const ready = config?.mode === mode ? config : undefined;
+  return (
+    <div className="dc">
+      <header className="dc-top">
+        <div>
+          <small>ClearWay AI / HCMC</small>
+          <h1>Dispatch command center</h1>
+        </div>
+        <div className="dc-modes">
+          {modes.map((name) => (
+            <button
+              key={name}
+              aria-pressed={mode === name}
+              disabled={name === 'SIMULATION' && ready?.simulation_allowed === false}
+              onClick={() => select(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="dc-line">
+        <p>
+          <ShieldCheck size={14} />{' '}
+          {mode === 'SIMULATION' ? 'Simulation only · Use demo coordinates only' : 'Read only'} · Public
+          controls disabled
+        </p>
+        <Link to="/dashboard">
+          Operations dashboard <ArrowUpRight size={13} />
+        </Link>
+      </div>
+      {issue ? (
+        <div role="alert">
+          {issue} <button onClick={() => retry((n) => n + 1)}>Retry</button>
+        </div>
+      ) : !ready ? (
+        <p role="status">Loading dispatch graph…</p>
+      ) : !ready.nodes.length || !ready.vehicles.length ? (
+        <p role="status">No demo junctions or vehicles are configured.</p>
+      ) : mode === 'REPLAY' ? (
+        <section className="dc-replay">
+          <HcmcTwin />
+        </section>
+      ) : mode === 'OBSERVE' ? (
+        <div className="dc-grid dc-observe">
+          <div className="dc-stack">
+            <DispatchMap config={ready} points={[]} snapshot={null} />
+            <section className="dc-panel">
+              <h2>Monitoring coverage</h2>
+              <p>
+                Camera samples have their own source and capture time. A replay cannot confirm current road
+                conditions.
+              </p>
+              <p>
+                {ready.simulation_allowed
+                  ? 'Select SIMULATION to create or resume a demo mission.'
+                  : 'Server policy restricts this session to read-only views.'}
+              </p>
+            </section>
+          </div>
+          <CameraPanel />
+        </div>
+      ) : (
+        <Simulation config={ready} />
+      )}
+    </div>
+  );
+}
+
+function CameraPanel({ replay = false }: { replay?: boolean }) {
+  return (
+    <section className="dc-panel">
+      <h2>
+        <Radio size={16} /> {replay ? 'Camera · Independent replay' : 'Camera observation'}
+      </h2>
+      <p>Turn off both overlays to inspect the approved source frame.</p>
+      <SourceInspector readOnly replayOnly={replay} />
+      {replay && (
+        <Link to="/experiments" target="_blank" rel="noreferrer">
+          Compare this replay in SUMO <ArrowUpRight size={14} />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function Simulation({ config }: { config: Catalog }) {
+  const [points, setPoints] = useState(() =>
+    endpoints.map((id) => {
+      const node = config.nodes.find((n) => n.id === id);
+      return node ? pair(node) : '';
+    }),
+  );
+  const [field, focus] = useState(0);
+  const [hospital, include] = useState(true);
+  const [vehicle, choose] = useState(config.vehicles[0]);
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [key, authorize] = useState<CryptoKey | null>(null);
+  const secret = useRef<HTMLInputElement>(null);
+  const [busy, wait] = useState(false);
+  const [error, fail] = useState('');
+  const [reason, explain] = useState('');
+  const [resumeId, restore] = useState('');
+  const [cancel, confirmCancel] = useState(false);
+  const [fix, setFix] = useState(config.nodes[0].id);
+  const pending = useRef({ payload: '', token: '' });
+  const accept = useCallback((value: Snapshot) => setData((current) => newest(current, value)), []);
+  const m = data?.mission;
+  const stream = useDispatchStream(m?.mission_id, key, config.instance_id, accept);
+  const stale = stream.status !== 'Live';
+  const terminal = m?.status === 'CLOSED' || m?.status === 'CANCELLED';
+  const pendingApproval =
+    m?.audit_trail[m.audit_trail.length - 1]?.event_type === 'AWAITING_OPERATOR_CONFIRMATION';
+  const leg = m?.status === 'PLANNED' || m?.status === 'PASSING';
+  const current = m
+    ? [m.origin, m.scene, ...(m.hospital ? [m.hospital] : [])].map(pair)
+    : points.slice(0, hospital ? 3 : 2);
+  const setPoint = (i: number, value: string) =>
+    setPoints((old) => old.map((item, n) => (i === n ? value : item)));
+  async function run(action: string) {
+    if (busy || !config.operator_configured) return;
+    wait(true);
+    fail('');
+    try {
+      const signing = key ?? (await operatorKey(secret.current?.value ?? ''));
+      let suffix = '',
+        body: object | undefined,
+        token = '';
+      if (action === 'create') {
+        body = {
+          origin: coordinates(points[0]),
+          scene: coordinates(points[1]),
+          hospital: hospital ? coordinates(points[2]) : null,
+          vehicle_id: vehicle,
+        };
+        const payload = JSON.stringify(body);
+        if (pending.current.payload !== payload) pending.current = { payload, token: crypto.randomUUID() };
+        token = pending.current.token;
+      } else if (action === 'resume') {
+        if (!/^disp-[a-f0-9]{8}$/.test(resumeId.trim())) throw Error('Enter the demo mission ID.');
+        suffix = '/' + resumeId.trim();
+      } else if (data) {
+        suffix = '/' + data.mission.mission_id + '/' + action;
+        body = {
+          revision: data.revision,
+          route_version: data.plan.route_version,
+          route_id: data.plan.route_id,
+          ...(action === 'check' ? { node_id: fix } : {}),
+          ...(action === 'cancel' ? { reason } : {}),
+        };
+      } else return;
+      const result = await signed(signing, config.instance_id, suffix, body, token);
+      if (secret.current) secret.current.value = '';
+      authorize(signing);
+      accept(result);
+      confirmCancel(false);
+      explain('');
+      setFix(
+        config.nodes.find((n) => pair(n) === pair(result.mission.current_gps ?? result.mission.origin))?.id ??
+          config.nodes[0].id,
+      );
+    } catch (e) {
+      fail(e instanceof Error ? e.message : String(e));
+    } finally {
+      wait(false);
+    }
+  }
+  const primary = (action: string, label: string) => (
+    <button
+      className="dc-go"
+      disabled={
+        busy ||
+        stale ||
+        data?.plan.status === 'MISSION_EXPIRED' ||
+        (leg && action !== 'approve' && data?.plan.status !== 'TRACKING')
+      }
+      onClick={() => void run(action)}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <>
+      <div className="dc-grid">
+        <section className="dc-panel dc-form">
+          <div className="dc-line">
+            <h2>{m ? m.vehicle_id : 'New mission'}</h2>
+            <small className={stale ? 'dc-warn' : 'dc-ok'}>
+              {m ? 'WS · ' + stream.status + (stream.sequence ? ' #' + stream.sequence : '') : 'Demo fleet'}
+            </small>
+          </div>
+          {!m ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run('create');
+              }}
+            >
+              <label>
+                Demo vehicle
+                <select value={vehicle} onChange={(e) => choose(e.target.value)}>
+                  {config.vehicles.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <p>Focus a field and select a junction on the map, or enter latitude, longitude.</p>
+              {fields.map((name, i) => (
+                <div key={name}>
+                  {i === 2 && (
+                    <label className="dc-check">
+                      <input
+                        type="checkbox"
+                        checked={hospital}
+                        onChange={(e) => {
+                          include(e.target.checked);
+                          focus(e.target.checked ? 2 : 0);
+                        }}
+                      />
+                      Transport to hospital
+                    </label>
+                  )}
+                  {(i !== 2 || hospital) && (
+                    <label className={field === i ? 'dc-key' : ''}>
+                      {name}
+                      <input
+                        required
+                        value={points[i]}
+                        onFocus={() => focus(i)}
+                        onChange={(e) => setPoint(i, e.target.value)}
+                      />
+                    </label>
+                  )}
+                </div>
+              ))}
+              {!config.operator_configured && (
+                <p className="dc-warn">
+                  Operator signing is not configured. Set CLEARWAY_DEMO_OPERATOR_KEY on the API host before
+                  starting the server. See the Dispatch section in README.
+                </p>
+              )}
+              <label>
+                Demo operator key
+                <input
+                  ref={secret}
+                  required
+                  type="password"
+                  autoComplete="off"
+                  placeholder="Session only · HMAC"
+                />
+              </label>
+              <button className="dc-go" disabled={busy || !config.operator_configured}>
+                <Send size={14} /> Dispatch mission
+              </button>
+              <details>
+                <summary>Resume by mission ID</summary>
+                <input
+                  aria-label="Mission ID"
+                  placeholder="disp-…"
+                  value={resumeId}
+                  onChange={(e) => restore(e.target.value)}
+                />
+                <button
+                  type="button"
+                  disabled={busy || !config.operator_configured}
+                  onClick={() => void run('resume')}
+                >
+                  Resume mission
+                </button>
+              </details>
+            </form>
+          ) : (
+            <>
+              <b>{m.mission_id}</b>
+              <p>Save the ID to resume after leaving this screen.</p>
+              {current.map((point, i) => (
+                <div key={i} className="dc-line">
+                  <span>{fields[i]}</span>
+                  <small>{point}</small>
+                </div>
+              ))}
+              <p>
+                {m.status} · {m.current_leg}
+              </p>
+              {stale && (
+                <div role="status">
+                  Waiting for a fresh snapshot. <button onClick={stream.reconnect}>Reconnect</button>
+                </div>
+              )}
+              {m.status === 'PLANNED' && primary('depart', 'Start simulated leg')}
+              {m.status === 'PASSING' &&
+                primary(
+                  'arrive',
+                  m.current_leg === 'DISPATCH_TO_SCENE'
+                    ? 'Simulate scene arrival'
+                    : 'Simulate hospital arrival',
+                )}
+              {m.status === 'ON_SCENE' &&
+                (m.hospital ? primary('pickup', 'Confirm pickup') : primary('recover', 'Start recovery'))}
+              {m.status === 'RECOVERY' && primary('close', 'Close mission')}
+              {leg && data.plan.status !== 'TRACKING' && (
+                <p className="dc-warn">
+                  {data.plan.status}. Review the position and route before continuing.
+                </p>
+              )}
+              {leg && (
+                <details open={pendingApproval}>
+                  <summary>Review reroute</summary>
+                  <label>
+                    Simulated GPS fix
+                    <select value={fix} onChange={(e) => setFix(e.target.value)}>
+                      {config.nodes.map((n) => (
+                        <option key={n.id} value={n.id}>
+                          {n.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    Check two successive off-route fixes to request approval. The destination stays locked.
+                  </p>
+                  <button disabled={busy || stale} onClick={() => void run('check')}>
+                    Check position
+                  </button>
+                  {pendingApproval && (
+                    <>
+                      <p>Pending approval for {m.current_gps && pair(m.current_gps)}</p>
+                      {primary('approve', 'Approve reroute')}
+                    </>
+                  )}
+                </details>
+              )}
+              {!terminal && !cancel && (
+                <button className="dc-stop" disabled={busy} onClick={() => confirmCancel(true)}>
+                  Cancel mission
+                </button>
+              )}
+              {cancel && !terminal && (
+                <>
+                  <label>
+                    Cancellation reason
+                    <input maxLength={180} value={reason} onChange={(e) => explain(e.target.value)} />
+                  </label>
+                  <div className="dc-line">
+                    <button disabled={busy} onClick={() => confirmCancel(false)}>
+                      Keep mission
+                    </button>
+                    <button
+                      className="dc-stop"
+                      disabled={busy || !reason.trim()}
+                      onClick={() => void run('cancel')}
+                    >
+                      Confirm cancellation
+                    </button>
+                  </div>
+                </>
+              )}
+              {(terminal || stream.status === 'Denied' || data.plan.status === 'MISSION_EXPIRED') && (
+                <button
+                  onClick={() => {
+                    setData(null);
+                    authorize(null);
+                    pending.current = { token: '', payload: '' };
+                    restore('');
+                    fail('');
+                  }}
+                >
+                  New session
+                </button>
+              )}
+            </>
+          )}
+          {busy && <p role="status">Waiting for API…</p>}
+          {error && <p role="alert">{error}</p>}
+        </section>
+        <div className="dc-stack">
+          <DispatchMap
+            config={config}
+            snapshot={data}
+            points={current}
+            pick={
+              m
+                ? undefined
+                : (n) => {
+                    setPoint(field, pair(n));
+                    focus((field + 1) % (hospital ? 3 : 2));
+                  }
+            }
+          />
+          <Indicators data={data} stale={!!m && stale} />
+        </div>
+      </div>
+      <div className="dc-grid">
+        <CameraPanel replay />
+        <div className="dc-stack">
+          {data ? (
+            <MissionBoard data={data} stale={stale} />
+          ) : (
+            <section className="dc-panel">
+              <h2>Mission timeline</h2>
+              <p>
+                No mission selected. Dispatch or resume a simulation to see leg progress, route decisions and
+                the operator event log.
+              </p>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

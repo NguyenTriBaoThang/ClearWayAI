@@ -302,6 +302,7 @@ npm --prefix docs-site install
 Chạy `npm run dev:all` tại thư mục gốc để mở web và API cùng lúc. Truy cập [Dashboard](http://127.0.0.1:3000/dashboard) sau khi API khởi động. Dùng Ctrl+C để dừng cả hai dịch vụ.
 
 - **Dashboard** chạy kịch bản minh họa cục bộ. Chọn bản đồ và tốc độ mặc định trong **Settings**.
+- **[Dispatch center](http://127.0.0.1:3000/dispatch)** mở màn hình điều phối T82. Chế độ OBSERVE xem nguồn camera, REPLAY phát lại chuyến SUMO đã ghi và SIMULATION quản lý nhiệm vụ mô phỏng.
 - **Simulation** tạo phiên trên API và lưu các bước trong bộ nhớ của phiên máy chủ. Khởi động lại API sẽ xóa lịch sử mặc định.
 - **Experiments** cho phép lọc và tải kết quả đã ghi. Để chạy so sánh mới, cần có `sumo` và `netconvert` trong PATH hoặc đặt `SUMO_HOME`.
 - **Digital Twin** mở bản phát lại 3D Điện Biên Phủ. Chọn Single View hoặc Split Comparison để xem cảnh minh họa.
@@ -326,6 +327,17 @@ Truy cập trên trình duyệt:
 
 ---
 
+### Dispatch · Điều phối mô phỏng T82
+
+OBSERVE và REPLAY chỉ đọc. Để thử SIMULATION trên Windows, chọn một khóa demo riêng có ít nhất 32 byte. Nhập khóa đó trước khi khởi động API và nhập lại trong ô **Demo operator key** trên web. Dùng cùng một cửa sổ PowerShell cho hai lệnh sau.
+
+```powershell
+$env:CLEARWAY_DEMO_OPERATOR_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Demo operator key" -AsSecureString)).Password
+npm run dev:all
+```
+
+Dùng tọa độ mẫu trên bản đồ. Chọn **Dispatch mission**, sau đó **Start simulated leg** và **Simulate scene arrival**. Nếu có bệnh viện, chọn **Confirm pickup**, bắt đầu chặng hai và xác nhận đến bệnh viện. Kết thúc bằng **Close mission** sau bước phục hồi. Ghi lại mã nhiệm vụ để mở lại trong cùng phiên API. Khóa chỉ dùng cho bản demo cục bộ, không đặt trong mã nguồn hoặc biến `VITE_*`. [Xem cách kiểm tra đổi tuyến và mất kết nối](docs/v2/task-reports/T82.md).
+
 ### Bước 3: Chạy Kiểm thử Toàn bộ Hệ thống (Quality Gates)
 
 Chạy các lệnh sau từ thư mục gốc. Lệnh đầu kiểm tra liên kết tài liệu, schema, Ruff, Mypy và hai thư mục kiểm thử Python.
@@ -337,7 +349,7 @@ npm --prefix apps/web test
 npm --prefix apps/web run build
 ```
 
-Để kiểm tra giao diện, cần có Chrome và gói Node.js `playwright`. Bài kiểm tra sáu trang tự mở Vite trên cổng 5173 và API dùng bộ nhớ riêng. Đặt `SUMO_HOME` và thêm thư mục `bin` của SUMO vào PATH để kiểm tra cả luồng so sánh hai lượt chạy. Bài kiểm tra 3D dùng bản web đã build.
+Để kiểm tra giao diện, cần có Chrome và gói Node.js `playwright`. Bài kiểm tra bảy trang tự mở Vite trên cổng 5173 và API dùng bộ nhớ riêng. Thêm `--dispatch-only` sau `operations-browser.mjs` để chỉ kiểm tra điều phối. Đặt `SUMO_HOME` và thêm thư mục `bin` của SUMO vào PATH để kiểm tra cả luồng so sánh hai lượt chạy. Bài kiểm tra 3D dùng bản web đã build.
 
 ```bash
 node apps/web/tests/operations-browser.mjs

@@ -26,7 +26,7 @@
 | **T79** | HCMC ROAD NETWORK SUMO SCENARIO | D | T64, T75 | **PASS** (four-signal OSM corridor and six reproducible SUMO cases), field calibration **BLOCKED_EXTERNAL** | [T79.md](task-reports/T79.md) |
 | **T80** | LIVE-SEEDED SHADOW SIMULATION | D | T66, T69, T74, T79 | **PASS** (reviewed replay, controlled camera inputs and paired SUMO runs), live HCMC access **BLOCKED_EXTERNAL** | [T80.md](task-reports/T80.md) |
 | **T81** | 3D DIGITAL TWIN REAL-MAP UPGRADE | D | T64, T77, T79, T80 | **PASS** (Three.js HCMC map, SUMO trajectories and separate ROI replay), field camera **BLOCKED_EXTERNAL** | [T81.md](task-reports/T81.md) |
-| **T82** | DISPATCH COMMAND CENTER UI & REALTIME EVENTS | D | T62, T77, T81 | PENDING | — |
+| **T82** | DISPATCH COMMAND CENTER UI & REALTIME EVENTS | D | T62, T76, T77, T80, T81 | **PASS** (signed demo dispatch, WebSocket resync, two legs and recovery), field camera **BLOCKED_EXTERNAL** | [T82.md](task-reports/T82.md) |
 | **T83** | BENCHMARK & ABLATION V2 | E | T78, T80, T82 | PENDING | — |
 | **T84** | DEMO PACKAGE & OPERATOR ACCEPTANCE | E | T82, T83 | PENDING | — |
 | **T85** | GITHUB, TECHNICAL DOCS, ALL README V2 | E | T83, T84 | PENDING | — |
