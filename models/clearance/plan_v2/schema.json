@@ -1,0 +1,45 @@
+{
+  "order": [
+    "upstream_count",
+    "vehicles",
+    "stopped",
+    "storage",
+    "downstream_storage",
+    "motorcycles",
+    "gate_hold_s",
+    "gate_green_duration_s",
+    "drain_delay_s",
+    "drain_green_duration_s"
+  ],
+  "clock_s": [
+    3.5,
+    4.5,
+    5.5,
+    6.5,
+    7.5
+  ],
+  "decision_s": 8,
+  "horizon_s": 32,
+  "step_s": 0.5,
+  "thresholds": {
+    "max_queue": 2,
+    "min_storage": 0.85,
+    "min_downstream": 0.2,
+    "consecutive": 2
+  },
+  "units": [
+    "count",
+    "count",
+    "count",
+    "fraction",
+    "fraction",
+    "count",
+    "s",
+    "s",
+    "s",
+    "s"
+  ],
+  "target": "clearance_s_given_observed_event",
+  "xgboost_input": "last_scaled_row",
+  "gru_input": "five_scaled_rows"
+}

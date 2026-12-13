@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 88,
+  "deliverables_count": 98,
   "files": {
     "README.md": {
-      "size_bytes": 8394,
-      "sha256": "088aa62e99de83489a4a985a6a66f76a16a44466c4a3621bfb9400bfc6a6765e"
+      "size_bytes": 8663,
+      "sha256": "dfaaf7c6d3ef243c847d49c865e0d3d55ea389cc9db5b8b7b8e59a9c6078e267"
     },
     "CHANGELOG.md": {
-      "size_bytes": 2602,
-      "sha256": "9575355183a83cc5472425aee79665abb34924dee1e0197cc4151438ec08227d"
+      "size_bytes": 2888,
+      "sha256": "953adda24f9b91ecf39dafc56eb6da9786985aaeaee4ad0647cb007e34520289"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -41,28 +41,28 @@
       "sha256": "30c138eff023e7bb2e7fe4097e5fb77d70d5a37f75e6e5bfe7a5adddc43aa23b"
     },
     "simulation/README.md": {
-      "size_bytes": 11620,
-      "sha256": "bed12d4d961b3396023d93d9421a1c09b65abda7768a401611d39f42c6eb10f4"
+      "size_bytes": 11971,
+      "sha256": "d487bbbacc9604a576cda4e3d4139dfc458e15e51060e58bac4202e5da988109"
     },
     "data/README.md": {
-      "size_bytes": 6314,
-      "sha256": "47350e0980c63d1fa04d6bc6f16a99c1e9b3197c04b07f61c5e763fe0a00a8e1"
+      "size_bytes": 6551,
+      "sha256": "fd844d2586f06a8a6cee4bd717bdceda549d5738f0acc163fdb272a63f8b910d"
     },
     "ai/README.md": {
-      "size_bytes": 12200,
-      "sha256": "b50319dc84e704fc54a5a47cad2a5459ded2e4e6f917241d7c76b858fe8b56c2"
+      "size_bytes": 12542,
+      "sha256": "c3aedff5544ac2574f9e37d5ecfe073dc52c1e94e7ac1f48d3215441c0c8985a"
     },
     "models/README.md": {
-      "size_bytes": 4238,
-      "sha256": "bf17c0fa2a819e81a5e88a622a5a5d3ebddca0ec631b5a3e8339fac5a3cd8094"
+      "size_bytes": 4529,
+      "sha256": "8afc9101a82ba932ff184abba1c1bc6d823dcfd37b4e561c2b8e2176a9c5523f"
     },
     "docs-site/README.md": {
       "size_bytes": 1521,
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 5666,
-      "sha256": "e1bf52504d4c743e111cf22eace84e46cfa93d3172d0f4d0ca1547f130ef5a07"
+      "size_bytes": 5875,
+      "sha256": "a1efc1e38d0964df8df745c0fd8daee999628224e5139604437d8bb84d9db323"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -83,6 +83,42 @@
     "models/T90-model-card.md": {
       "size_bytes": 6548,
       "sha256": "3ccdb5934e05335b815de13c2f4569970cd7df5115c986a39135312522204bb6"
+    },
+    "simulation/experiments/plan_clearance_episodes.json": {
+      "size_bytes": 225699,
+      "sha256": "a92a7bf2d0ded03b083cc7856fd6f213765c55ab380752ede853d50812d02e79"
+    },
+    "models/clearance/plan_v2/MODEL_CARD.md": {
+      "size_bytes": 7129,
+      "sha256": "e970ad4ce7eb4eb9f49abd7a1148c2fcf70f21a2d9e59d9c6bc77d6224ec3f93"
+    },
+    "models/clearance/plan_v2/registry.json": {
+      "size_bytes": 2364,
+      "sha256": "3bf43b58cbf9948e9a219a11f970775b7674f97bd5ade0a858259c564d16c72c"
+    },
+    "models/clearance/plan_v2/schema.json": {
+      "size_bytes": 725,
+      "sha256": "d4705e6950b3502a6f705ddf2fc4a3548611c43c3912ef166bf29cb0428215ed"
+    },
+    "models/clearance/plan_v2/evaluation.json": {
+      "size_bytes": 55167,
+      "sha256": "836e3c5e36cafc9bd5bbdeb8bf8e7a2e10e821b9c3b495c63b53bcf907318982"
+    },
+    "models/clearance/plan_v2/scaler.json": {
+      "size_bytes": 481,
+      "sha256": "63740e8c75bc8231853c3ea1c6efe4cfb1053f6c3a1b40ae2a51e3dd529de7ac"
+    },
+    "models/clearance/plan_v2/discharge.json": {
+      "size_bytes": 181,
+      "sha256": "af43bf0f4e6b2c4556072c8fe719961a20db50f6e5aa264384ef388a1fde7a36"
+    },
+    "models/clearance/plan_v2/gru.npz": {
+      "size_bytes": 7855,
+      "sha256": "6e91e48060b0842236fe0dea661599490bfd31bbb584f5e3b4d3e7142109e93f"
+    },
+    "models/clearance/plan_v2/xgboost.ubj": {
+      "size_bytes": 93380,
+      "sha256": "9e35e93b5f9516c55125709b21896193b376d655a99b2eb424b7eff601505f6c"
     },
     "data/pilots/congestion_v2/layouts.json": {
       "size_bytes": 1233,
@@ -165,8 +201,8 @@
       "sha256": "c8c1f2df3314c09e31655eeeab7c859029848122571aa38f0590355f16a09afe"
     },
     "docs/v2/validation.md": {
-      "size_bytes": 5427,
-      "sha256": "1bff746411800cc94d5cb94f43caa90a550757f396b92e1d5d30fc6c8ac4d7b9"
+      "size_bytes": 5820,
+      "sha256": "8a7aee9657ac19681225859bc133fbd01901a75e0c916e74ef081118eef297bd"
     },
     "docs/v2/safety.md": {
       "size_bytes": 4365,
@@ -344,6 +380,10 @@
       "size_bytes": 6599,
       "sha256": "56014eda70d95971f2bad6ab874da634f822d8958a5f330691162c637db45233"
     },
+    "docs/v2/task-reports/T91.md": {
+      "size_bytes": 6581,
+      "sha256": "444f3d377056158fc5946aefbe75f5c940368a25b97f1d7e5439f6ecb3e2e8a8"
+    },
     "apps/web/public/demo/index.html": {
       "size_bytes": 4773,
       "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
@@ -361,5 +401,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-13T15:22:50.490525+00:00"
+  "generated_at_utc": "2026-12-13T15:35:33.769737+00:00"
 }

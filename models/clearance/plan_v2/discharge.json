@@ -1,0 +1,12 @@
+{
+  "terms": [
+    "startup_s",
+    "car_headway_s",
+    "motorcycle_headway_s"
+  ],
+  "coefficients": [
+    4.139908381321506,
+    1.5601999915145748,
+    0.4576087771754196
+  ]
+}

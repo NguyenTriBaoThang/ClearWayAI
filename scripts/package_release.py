@@ -35,6 +35,20 @@ CORE_DELIVERABLES = [
     "docs/v2/camera-source-report.md",
     "models/T89-model-card.md",
     "models/T90-model-card.md",
+    "simulation/experiments/plan_clearance_episodes.json",
+    *[
+        f"models/clearance/plan_v2/{name}"
+        for name in (
+            "MODEL_CARD.md",
+            "registry.json",
+            "schema.json",
+            "evaluation.json",
+            "scaler.json",
+            "discharge.json",
+            "gru.npz",
+            "xgboost.ubj",
+        )
+    ],
     "data/pilots/congestion_v2/layouts.json",
     "data/pilots/hcmc_v2/ANNOTATION_GUIDE.md",
     "data/pilots/hcmc_v2/manifest.json",
@@ -70,7 +84,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 91)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 92)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

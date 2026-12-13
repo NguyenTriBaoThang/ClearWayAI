@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+[T91](docs/v2/task-reports/T91.md) so sánh ba mô hình dự báo thời gian giải phóng theo phương án đèn trong SUMO. Xem [cách chạy và số liệu từng phương án](models/clearance/plan_v2/MODEL_CARD.md). Dispatch tiếp tục dùng mô hình T71.
+
 > Tất cả kết quả bên dưới đến từ mô phỏng hoặc bản ghi có nhãn nguồn. Camera thực địa TP.HCM đang chờ cấp quyền. Hệ thống không điều khiển đèn giao thông công cộng.
 
 ## Chạy demo 5 phút

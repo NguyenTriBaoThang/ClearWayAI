@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m simulation.experiments.plan_clearance` with SUMO and netconvert on PATH to regenerate [224 paired episodes](experiments/plan_clearance_episodes.json) on the T79 network. Each seed shares demand and pre-decision history across four gateway-reviewed schedules. [T91 timing and censoring rules](../models/clearance/plan_v2/MODEL_CARD.md)
+
 [T86](../docs/v2/research-plan.md) proposes a paired SUMO evaluation against B5 across the signal cycle. Its [design file](../docs/v2/T86-design.json) describes future experiments. The current T83 runner supports B0–B5 at fixed dispatch timing.
 
 For first use, open the [offline operator package](../docs/v2/T84-operator.md). For paired experiments use the [T83 methodology](../docs/v2/task-reports/T83.md) and the commands below. All signal plans remain inside the [simulation boundary](../docs/v2/safety.md).

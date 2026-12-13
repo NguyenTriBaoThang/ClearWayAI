@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [224 paired SUMO clearance episodes and offline training](docs/v2/task-reports/T91.md) for the discharge formula, XGBoost and GRU. Preserved censored outcomes and exported model checkpoints, preprocessing and validation/test residuals. The T71 dispatch predictor is unchanged.
+
 - Added [T90 congestion evaluation and camera overlays](docs/v2/task-reports/T90.md). The inspector hides stale readings, explains abstention and shows sensitivity to threshold changes. Flow now requires calibrated video. Four-class field validation remains BLOCKED_EXTERNAL.
 
 - Added [reviewed traffic splits, YOLO11s training, evaluation and TorchScript export](docs/v2/task-reports/T89.md). Verified pretrained inference on a single package example. Fine-tuning remains BLOCKED_EXTERNAL pending licensed, independently reviewed data.

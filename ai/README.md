@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+With the `clearance` extra installed, `python -m ai.clearance.plan_models` fits a discharge formula, XGBoost and the existing NumPy GRU from the frozen T91 scenarios. The [offline registry](../models/clearance/plan_v2/registry.json) is separate from T71. See the [feature contract and evaluation](../models/clearance/plan_v2/MODEL_CARD.md).
+
 The [T89 CLI](detection/traffic_yolo.py) audits the [four-class dataset](detection/traffic_dataset.py) before training, evaluation or export. See [metrics](detection/traffic_metrics.py) and [commands](../models/T89-model-card.md). The legacy `train_yolo` command only prepares a plan.
 
 T87 uses [single-row encoding](clearance/features.py) for tabular inference. The [parity test](../tests/test_clearance_tabular_models.py) compares the feature matrix with batch preprocessing, including an unseen category. The fitted statistics and model files are unchanged.

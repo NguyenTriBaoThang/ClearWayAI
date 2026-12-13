@@ -33,6 +33,8 @@ The [weight manifest](../../models/weights_manifest.json) describes model proven
 
 ## Model card · dispatch clearance
 
+[T91](task-reports/T91.md) evaluates a separate decision-to-threshold endpoint on three successive gate and drain pairs in the T79 network. The [offline models](../../models/clearance/plan_v2/MODEL_CARD.md) use five pre-decision samples. Four episodes did not reach the threshold within 32 seconds. Reported errors are conditional on observed clearance. Field validation remains unavailable.
+
 The [frozen registry](../../models/clearance/model_registry_manifest.json) and [residual calibration](../../models/clearance/dispatch_residuals.json) cover the eastbound through movement at SUMO node_a under NODE_A_EB_THROUGH_90S. The label measures green onset to the last queued vehicle's rear clearing the junction. The [40 simulated episodes](../../simulation/experiments/dispatch_clearance_episodes.json) use seeds 101–124 for calibration and 125–140 for evaluation. Existing weights were reused. These results cover this program and demand distribution.
 
 | Estimate | Required history | Held-out MAE | Upper bound coverage |

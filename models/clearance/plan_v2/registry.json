@@ -1,0 +1,113 @@
+{
+  "id": "T91_SUMO_PLAN_V1",
+  "scope": "OFFLINE_ONLY",
+  "source": "T79_DBP_SUMO",
+  "created_utc": "2026-12-13T15:30:07.499066+00:00",
+  "dataset_sha256": "a92a7bf2d0ded03b083cc7856fd6f213765c55ab380752ede853d50812d02e79",
+  "seed": 91,
+  "numpy": "2.2.6",
+  "xgboost_version": "3.4.1",
+  "config": {
+    "xgboost": {
+      "n_estimators": 80,
+      "learning_rate": 0.06,
+      "max_depth": 3,
+      "n_jobs": 1,
+      "random_state": 91,
+      "tree_method": "hist",
+      "objective": "reg:squarederror"
+    },
+    "gru": {
+      "hidden_dim": 16,
+      "learning_rate": 0.005,
+      "seed": 91,
+      "epochs": 65,
+      "batch_size": 16
+    }
+  },
+  "artifacts": {
+    "gru.npz": "6e91e48060b0842236fe0dea661599490bfd31bbb584f5e3b4d3e7142109e93f",
+    "xgboost.ubj": "9e35e93b5f9516c55125709b21896193b376d655a99b2eb424b7eff601505f6c",
+    "scaler.json": "63740e8c75bc8231853c3ea1c6efe4cfb1053f6c3a1b40ae2a51e3dd529de7ac",
+    "schema.json": "d4705e6950b3502a6f705ddf2fc4a3548611c43c3912ef166bf29cb0428215ed",
+    "discharge.json": "af43bf0f4e6b2c4556072c8fe719961a20db50f6e5aa264384ef388a1fde7a36"
+  },
+  "splits": {
+    "train": {
+      "episodes": 144,
+      "censored": 3,
+      "seeds": [
+        91001,
+        91002,
+        91003,
+        91004,
+        91005,
+        91006,
+        91007,
+        91008,
+        91009,
+        91010,
+        91011,
+        91012,
+        91013,
+        91014,
+        91015,
+        91016,
+        91017,
+        91018,
+        91019,
+        91020,
+        91021,
+        91022,
+        91023,
+        91024,
+        91025,
+        91026,
+        91027,
+        91028,
+        91029,
+        91030,
+        91031,
+        91032,
+        91033,
+        91034,
+        91035,
+        91036
+      ]
+    },
+    "val": {
+      "episodes": 40,
+      "censored": 1,
+      "seeds": [
+        91101,
+        91102,
+        91103,
+        91104,
+        91105,
+        91106,
+        91107,
+        91108,
+        91109,
+        91110
+      ]
+    },
+    "test": {
+      "episodes": 40,
+      "censored": 0,
+      "seeds": [
+        91201,
+        91202,
+        91203,
+        91204,
+        91205,
+        91206,
+        91207,
+        91208,
+        91209,
+        91210
+      ]
+    }
+  },
+  "selected_on_val_mae": "discharge",
+  "evaluation_sha256": "836e3c5e36cafc9bd5bbdeb8bf8e7a2e10e821b9c3b495c63b53bcf907318982"
+}
