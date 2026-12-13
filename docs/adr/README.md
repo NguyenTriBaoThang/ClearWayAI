@@ -1,5 +1,9 @@
 # Architecture Decision Records (ADRs)
 
+## V2 scope
+
+The [V2 architecture record](../v2/architecture.md) covers the implemented dispatch state machine and reviewed simulation path. [Deployment modes](../v2/safety.md) document remaining authorization and validation limits.
+
 This directory documents the key architectural decisions made for the **ClearWayAI** platform.
 
 | ADR | Title | Status | Date |

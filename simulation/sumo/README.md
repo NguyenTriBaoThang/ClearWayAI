@@ -1,5 +1,9 @@
 # ClearWayAI - SUMO 4-Node Arterial Corridor Network (`simulation/sumo`)
 
+## V2 scope
+
+The [T83 fixture](../../docs/v2/task-reports/T83.md) uses corridor_4node. The [T80 HCMC shadow pair](../../docs/v2/task-reports/T80.md) uses different geometry without a T74 turn grant. Use SUMO 1.29.0 and netconvert for the pinned checks.
+
 > **Synthetic Multi-Intersection Arterial Network Specification & Geometrical Model**
 
 ---

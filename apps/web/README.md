@@ -1,5 +1,9 @@
 # ClearWayAI Web Application (`apps/web`)
 
+## V2 scope
+
+Select **Dispatch** for OBSERVE, REPLAY or signed SIMULATION. Use [local setup and troubleshooting](../../docs/v2/operations.md) before creating a mission. The [T82 exercise](../../docs/v2/task-reports/T82.md) covers disconnects, two legs and cancellation.
+
 Modern React + Vite + TypeScript web application serving as the primary Traffic Operations Center and 3D Digital Twin command viewport.
 
 ## Offline operator demo (T84)

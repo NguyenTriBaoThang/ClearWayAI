@@ -1,90 +1,245 @@
 {
   "project": "ClearWayAI",
-  "release_version": "v0.1.0-mvp",
-  "release_timestamp_utc": "2026-12-09T17:33:30.445354+00:00",
-  "verified_tasks": "60/60",
-  "completion_ratio": 1.0,
-  "deliverables_count": 20,
+  "release_version": "v0.2.0",
+  "status": "PROPOSED",
+  "scope": "Local simulation, documentation and offline operator review",
+  "field_access": "BLOCKED_EXTERNAL",
+  "operator_signoff": "PENDING",
+  "hash_basis": "SHA-256 of archive entries with LF text",
+  "deliverables_count": 58,
   "files": {
     "README.md": {
-      "size_bytes": 23908,
-      "sha256": "9f2c736d5e72a509edfd5727e510fadc2a6658bb6ab1817787f9aab74536abb3"
+      "size_bytes": 6802,
+      "sha256": "67f171a58ea719c906c378847921f45e0867f65af198d1982d3687d8058cc564"
     },
-    "RELEASE_NOTES_v0.1.0-mvp.md": {
-      "size_bytes": 8497,
-      "sha256": "e9961c63c1e0c1e8849f79f2ebfbc9ccea34fbd7e90ae21493016d3503039b65"
+    "CHANGELOG.md": {
+      "size_bytes": 1281,
+      "sha256": "be8913b4d4591b2b53ce5d16151343cf6e7759d13e656af173db5fc8ef0e6368"
     },
-    "docker-compose.yml": {
-      "size_bytes": 1225,
-      "sha256": "6b2f40f16bd9b8db83e71ba2f5e10a05c5ffb06b382cc6e23e9f684278bd88ec"
+    "LICENSE": {
+      "size_bytes": 1082,
+      "sha256": "60195ab8ea6ec4b6e98699d7d5b906e306e5b402e485dc335b0f913f0a42f79d"
     },
-    "docker-compose.prod.yml": {
-      "size_bytes": 1708,
-      "sha256": "2899fbaf2f66a057694713546fb7cc34389b9f2de3abd757ec3c53d551fe6a75"
+    "package.json": {
+      "size_bytes": 791,
+      "sha256": "60d0547dc604b13e020bbad4a157549b2bd56deeb72423a347b417c0dd54aafa"
     },
-    "apps/api/Dockerfile": {
-      "size_bytes": 598,
-      "sha256": "dcfe720aa2d1061bf023de2598ff4ee74e078c53b0a48b0077378a7231aec7bc"
+    "apps/web/demo.mjs": {
+      "size_bytes": 1036,
+      "sha256": "38f74fc557f6c32767557f260576884a84335023a6b0777daba44aca504f6d2e"
     },
-    "apps/web/Dockerfile": {
-      "size_bytes": 611,
-      "sha256": "121660d88ec399297ccbee120aa2732fe91cb6a1c8d679239171de68db51d965"
+    "apps/api/README.md": {
+      "size_bytes": 12739,
+      "sha256": "76bc8d2b7c6946c2dc8a0096a7c3c677977af68d103383f967809732390ed8df"
     },
-    "apps/web/nginx.conf": {
-      "size_bytes": 965,
-      "sha256": "4bb95ce20c02b853410358201aa9538729441ac4a09ef588dd7fb06039580962"
+    "apps/web/README.md": {
+      "size_bytes": 8042,
+      "sha256": "7e72d7c8bd1f888539633b26a955768d46daa3a39acf260bd2eafb5af9f2a703"
     },
-    "docs/FINAL_RELEASE_REPORT.md": {
-      "size_bytes": 16606,
-      "sha256": "325a01bee8669ce9b6166686d0b7324e07a8a61eb665eba6493ffef2f1e80989"
+    "controller/README.md": {
+      "size_bytes": 31737,
+      "sha256": "30c138eff023e7bb2e7fe4097e5fb77d70d5a37f75e6e5bfe7a5adddc43aa23b"
     },
-    "docs/DEMO_SCENARIOS.md": {
-      "size_bytes": 7645,
-      "sha256": "0953571f3866eee2d498201db429961a36b43d3841dcbced410471e036ae67b4"
+    "simulation/README.md": {
+      "size_bytes": 11372,
+      "sha256": "953e00e02e06c9584b54d49ab5f83a66ffb11249c87b0b3513fb75d1d4057985"
     },
-    "docs/VIDEO_DEMO_SCRIPT.md": {
-      "size_bytes": 10509,
-      "sha256": "0e713deed1b0c32b460a0278b6e92e16927e7364abd76fb3dc197ba9ef9e4861"
+    "data/README.md": {
+      "size_bytes": 5364,
+      "sha256": "158fe8d8af39f2d31fd7b2bdb7cced0e2a2b62fb841c66392df17cb94bc1aff1"
     },
-    "docs/PITCH_DECK.md": {
-      "size_bytes": 9900,
-      "sha256": "a6ad9290b09c47c020cb98e47ca485e15c2673840cd09cf7283a2978c2977330"
+    "ai/README.md": {
+      "size_bytes": 11034,
+      "sha256": "294f78a820499f7e420ee1df193939e312d67f69b7de3c23aa96eb67e764cdb8"
     },
-    "docs/DEFENSE_QA.md": {
-      "size_bytes": 7656,
-      "sha256": "a40bacd3b7c06d45ba0400a95c2e0a2e5336b5ad1b0d6921e877829331f5fa16"
+    "models/README.md": {
+      "size_bytes": 3800,
+      "sha256": "b848beffb14b4d1732c3c499b0e9991feb9e0a748f4abfb1f2e553541be5f873"
     },
-    "docs/TASK_BOARD.md": {
-      "size_bytes": 18970,
-      "sha256": "4e7ffbf30a72d2732cad21235d2d6580721a8c77f10a96277bb275263096b7cd"
+    "docs-site/README.md": {
+      "size_bytes": 1521,
+      "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
-    "docs/PROJECT_STATUS.md": {
-      "size_bytes": 24667,
-      "sha256": "375089ca34b64d3a9b4e90059565f0eb653c549904852c97ff7885e2ecd40d8e"
+    "docs/v2/COMPLETION_MATRIX.md": {
+      "size_bytes": 4749,
+      "sha256": "b1d492a5d2b7ece7576b18cf28a1eaa453741245be02792045e636480b95cd74"
     },
-    "hardware/firmware/clearway_esp32_firmware.ino": {
-      "size_bytes": 12845,
-      "sha256": "bcfa9c2e3631ec077a41d49c910a2d54d29ec085f6e2611d6a17d16eabfe5727"
+    "docs/v2/architecture.md": {
+      "size_bytes": 4351,
+      "sha256": "5d0c17135fff62c6fa99e8b964935542b2b8735c6d66ca18a32e58837512618f"
     },
-    "hardware/schematics/breadboard_wiring.md": {
-      "size_bytes": 5657,
-      "sha256": "d29e3933ca13e8bc7511d6248c067235ec754d19ada900f20f188492737ac5fb"
+    "docs/v2/operations.md": {
+      "size_bytes": 4060,
+      "sha256": "3af845ef38becc1633e5c7b61818c28e15315807c3a0306abdeac8795f79b7e6"
     },
-    "hardware/bom/BILL_OF_MATERIALS.md": {
-      "size_bytes": 2554,
-      "sha256": "c8cd98b4ac89e2ff1803482eb17a766696fd13b2b39d641b1e4afa7dd986b36d"
+    "docs/v2/api.md": {
+      "size_bytes": 6032,
+      "sha256": "e65cc9f19d7771ac7dea5f6f66f41ad7b14e7108f3900eeb383fbe80c56d5b28"
     },
-    "simulation/experiments/scientific_evaluator.py": {
-      "size_bytes": 22461,
-      "sha256": "464e16a3a7ed780ef5d95e3a7a1874171ba3c9f492f0579c543ea81d213d60a7"
+    "docs/v2/validation.md": {
+      "size_bytes": 4743,
+      "sha256": "864da1b42b4d8518504452f725f2c6f85e277bc7f5e08462771763cb5a8436ea"
     },
-    "simulation/experiments/demo_scenario_runner.py": {
-      "size_bytes": 14921,
-      "sha256": "12488c42bd68371b162b496b235d8c1d9947d0c3347855a20edc1e373e9a7e45"
+    "docs/v2/safety.md": {
+      "size_bytes": 4365,
+      "sha256": "604ff304a4e21ffc7eb168802851904d14c0c07a8e13d2d02140ec8733664fd8"
     },
-    "controller/hardware/esp32_bridge.py": {
-      "size_bytes": 16056,
-      "sha256": "33e1fb13a6a2accaaecd3f53b09be1f7fe3bcb1bcadfe50c611de94316f55133"
+    "docs/v2/release.md": {
+      "size_bytes": 2938,
+      "sha256": "b0c7826c22f4c0c848a785020b373a5037f88fb20f5827fbb77a8219f5cd8afd"
+    },
+    "docs/v2/source_audit.md": {
+      "size_bytes": 4136,
+      "sha256": "455c025ca0d4437584f117d3db0d30fe48ce2435fd98d2b2acacaf0b346569f1"
+    },
+    "docs/v2/T84-operator.md": {
+      "size_bytes": 6389,
+      "sha256": "b29513f7cf57d7449a160a5fdc48c57e144f197262e80279a7abf928ff847d96"
+    },
+    "docs/v2/task-reports/T83/manifest.json": {
+      "size_bytes": 713,
+      "sha256": "c891972882686f4be20d0b53ec4c153a7977c5f7954eeca811b69ec862cfac91"
+    },
+    "docs/v2/task-reports/T83/paired.csv": {
+      "size_bytes": 69684,
+      "sha256": "5a02db64f723e09b14bb78fdae2286105b509f42c55aac505f7d9a3fc379b824"
+    },
+    "docs/v2/task-reports/T83/runs.csv": {
+      "size_bytes": 45128,
+      "sha256": "e2117aa9291deb8392a297b75fed5c1a11a0c023cdc3761ddd95d96971800a18"
+    },
+    "docs/v2/task-reports/T84-pair.png": {
+      "size_bytes": 91239,
+      "sha256": "41ba70bdb6caceff058943dffcb92864b963825161f98f60bc53f4d2eacf7a50"
+    },
+    "docs/v2/task-reports/T84-mobile.png": {
+      "size_bytes": 83521,
+      "sha256": "08318f988dec7bb65c65101e2fe31ba5429f404b0d94c87c1f89a6e330f8de70"
+    },
+    "docs/v2/task-reports/T84-finish.png": {
+      "size_bytes": 86441,
+      "sha256": "601623553e7e610f8e177a27e4df36c47c0b6bb209a0b1401b3c32e0267e8810"
+    },
+    "docs/v2/task-reports/T85-portal.png": {
+      "size_bytes": 107951,
+      "sha256": "0416f69c3a00471403bbb08d6cd559a55af23d31b0f43f7355d27b34d167274d"
+    },
+    "docs/v2/task-reports/T61.md": {
+      "size_bytes": 2209,
+      "sha256": "58187bfd9e20261be195b1fbde1ebf65b3a6b61db6d7fb2ae678cc36e746d1ee"
+    },
+    "docs/v2/task-reports/T62.md": {
+      "size_bytes": 2076,
+      "sha256": "3ba6e1d2a798bb33405b23ccb49d836781cec6a153a0e17a84463efb189fcc33"
+    },
+    "docs/v2/task-reports/T63.md": {
+      "size_bytes": 2129,
+      "sha256": "7d6ce058f74a89df4192bacd276a923a85e4d7c219fd0cbf6959a7fcbc99f762"
+    },
+    "docs/v2/task-reports/T64.md": {
+      "size_bytes": 2566,
+      "sha256": "61a533588b8b9e0f570b33c68eda88fb6647fb667e0118bff26f0c8b1d7e66cd"
+    },
+    "docs/v2/task-reports/T65.md": {
+      "size_bytes": 2264,
+      "sha256": "32e32eefd6a5e01707a7bd83cb8c495f70eeb9e4394615a065d1f124bb62d3c8"
+    },
+    "docs/v2/task-reports/T66.md": {
+      "size_bytes": 3269,
+      "sha256": "f294cf7ec4cb850419e68101e2a30987c64ec5c9a0882fa7f9254881fe64329e"
+    },
+    "docs/v2/task-reports/T67.md": {
+      "size_bytes": 3881,
+      "sha256": "7d76e0ce6286373cacca8fe27ec9427d57c34f6ebe71fa76fe05772b9afc2e29"
+    },
+    "docs/v2/task-reports/T68.md": {
+      "size_bytes": 4532,
+      "sha256": "1f237ae6cea13bac4ed1ac5d27cabee074ec7a7b127e41789918abd38f8c81f7"
+    },
+    "docs/v2/task-reports/T69.md": {
+      "size_bytes": 4594,
+      "sha256": "4f6d090c7c86c5c28123f6dc8a53be2f44716a9c9f71ea6990a984d883c5a829"
+    },
+    "docs/v2/task-reports/T70.md": {
+      "size_bytes": 4525,
+      "sha256": "a454ce6efc043bfa0c55e5dc0eedf365b1642046928ca0c084ff0c5c32d18c12"
+    },
+    "docs/v2/task-reports/T71.md": {
+      "size_bytes": 7189,
+      "sha256": "cff52cbe6ec636da050dd65155bece3746dc878eb7bf2c93778ed8539c732ebe"
+    },
+    "docs/v2/task-reports/T72.md": {
+      "size_bytes": 5551,
+      "sha256": "107e07fdfb44a066d58c71b72771b59f6f7b867f21387757ab2b3c20eb522602"
+    },
+    "docs/v2/task-reports/T73.md": {
+      "size_bytes": 7032,
+      "sha256": "3347049f38b6c7c4c031bfed5c4d34bee4f90f6c8683f0d033004f8b9f48d929"
+    },
+    "docs/v2/task-reports/T74.md": {
+      "size_bytes": 6116,
+      "sha256": "7478830273eb047a46f3cfb1be26e0ad5b6ef4334cea6985d4dc76e44ab14ac7"
+    },
+    "docs/v2/task-reports/T75.md": {
+      "size_bytes": 7420,
+      "sha256": "6452aed4fea9f0392730b00e652bc7b4a1fc8d93da267666f0454a0196c1c3b8"
+    },
+    "docs/v2/task-reports/T76.md": {
+      "size_bytes": 5330,
+      "sha256": "e00a916b0d0987fec3bf8675471acfc48b12557af1406c351061909a55339767"
+    },
+    "docs/v2/task-reports/T77.md": {
+      "size_bytes": 3590,
+      "sha256": "bcde137559dd3da50c39de0f37bad60ca8b40844d64b0f44cd5a051bb4475ef1"
+    },
+    "docs/v2/task-reports/T78.md": {
+      "size_bytes": 7148,
+      "sha256": "70f2ac3414f7dffed9f464fc85c94719289a23309927d190328e0832326b6824"
+    },
+    "docs/v2/task-reports/T79.md": {
+      "size_bytes": 5258,
+      "sha256": "1b5eb284e3c208e953bbce4f4b6e706bafff33016b38cd9e57dfc2ffe28275c4"
+    },
+    "docs/v2/task-reports/T80.md": {
+      "size_bytes": 5195,
+      "sha256": "de02748df3734ee0b9123e4ac00566f05851825ca0a337c13397d1d0c7677d34"
+    },
+    "docs/v2/task-reports/T81.md": {
+      "size_bytes": 5587,
+      "sha256": "31e4803884fa1716cd1d8017ba7e324fb6ef285a0d91445f4fa11257bfd1742f"
+    },
+    "docs/v2/task-reports/T82.md": {
+      "size_bytes": 6000,
+      "sha256": "6aa6c03e5e84def6b9263d91b8d4666978855cb6caf88b2a9166695312912bee"
+    },
+    "docs/v2/task-reports/T83.md": {
+      "size_bytes": 11290,
+      "sha256": "83592d2f27ee6686acef4635b6ff25b92c0acb48d6d268bd47b89cb72be2eb11"
+    },
+    "docs/v2/task-reports/T84.md": {
+      "size_bytes": 6147,
+      "sha256": "ae60cd0bf8fb7cfad8fe2a84330f0b19c2c70ed50fe393482330e21ea3500fab"
+    },
+    "docs/v2/task-reports/T85.md": {
+      "size_bytes": 4500,
+      "sha256": "3f1d4e02a6e8cf50854f6bfffc7bf8d865cb5e135ccd86ca798f5165ba74e9e7"
+    },
+    "apps/web/public/demo/index.html": {
+      "size_bytes": 4773,
+      "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
+    },
+    "apps/web/public/demo/demo.css": {
+      "size_bytes": 5735,
+      "sha256": "afeab95a22114e130ba4b036c174ee5d486ef3e14764dbd85cab9295a28ab9e9"
+    },
+    "apps/web/public/demo/player.js": {
+      "size_bytes": 15166,
+      "sha256": "b562c049fdb9207cfcd23244c51dc440dcc3b67ded9e99d97bef0f963a5f491b"
+    },
+    "apps/web/public/demo/recording.js": {
+      "size_bytes": 301144,
+      "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
-  }
+  },
+  "generated_at_utc": "2026-12-13T10:31:45.953844+00:00"
 }

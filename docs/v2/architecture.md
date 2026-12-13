@@ -1,41 +1,60 @@
-# ClearWayAI 2.0 — Architecture, ADR V2, API/Schema Evolution & Migration Plan
+# ClearWay V2 architecture
 
-> **Document:** Architecture Decision Record & V2 Upgrade Blueprint (T61)  
-> **Branch:** `feature/v2-dispatch`  
-> **Compatibility Guarantee:** 100% backward-compatible with V1 (`T01–T60`); all V2 capabilities are gated behind feature flags defaulting to `false`.
+The T61 design introduced additive V2 modules. Current FastAPI registration is unconditional. Configuration defaults alone do not hide routes. See the [actual routes and permissions](api.md) and [deployment matrix](safety.md).
 
----
+## Data paths
 
-## 1. ADR-V2-001: Additive Dispatch-Driven Architecture & Feature-Flag Isolation
+```mermaid
+flowchart LR
+    UI[Dispatch console] -->|Signed command| API[FastAPI worker]
+    API --> M[Two-leg mission]
+    M --> G[GIS route lock]
+    G --> P[Planner and ETA]
+    R[Source registry] --> A{Permitted source}
+    A -->|Yes| O[ROI and time evidence]
+    A -->|No| U[Blocked or unknown]
+    O --> P
+    P --> H[Readiness and expiry]
+    H -->|Snapshot and sequence| UI
+    P --> V[Zone-local advisory]
+    S[SUMO experiment] --> C[Candidate program]
+    C --> SG[Safety Gateway]
+    SG -->|Reviewed| T[Isolated replay and audit]
+    T --> D[T84 local recording]
+```
 
-- **Status:** ACCEPTED
-- **Context:** ClearWayAI V1 operates on a fixed 4-node linear corridor (`node_a`..`node_d`) with pre-defined simulation episodes. ClearWayAI 2.0 requires arbitrary origin→scene→hospital coordinate dispatch, GIS map matching, authorized HCMC camera ingestion, joint downstream-drain & inflow-gating control, and two-stage mission tracking.
-- **Decision:**
-  1. **Zero V1 Breakage:** Keep all 36 V1 endpoints (`/api/v1/simulations`, `/api/v1/missions`, `/api/v1/corridor/*`, etc.) intact.
-  2. **Additive V2 Namespace & Flags:** Introduce V2 capabilities behind explicit flags in [apps/api/src/config.py](../../apps/api/src/config.py) defaulting to `false`:
-     - `V2_DISPATCH_ENABLED=false`
-     - `V2_GIS_ROUTING_ENABLED=false`
-     - `V2_CAMERA_INGESTION_ENABLED=false`
-     - `V2_ROLLING_SCHEDULER_ENABLED=false`
-     - `V2_DRAIN_GATE_ENABLED=false`
-     - `V2_REAL_ACTUATOR_ENABLED=false` *(hard-locked to `False` in code)*
-  3. **Strict Air-Gap & Simulation-Only Safety:** All V2 plans must pass through `SignalSafetyGateway` (INV-01..06 + V2 branch/uncertainty shields). Actuation targets only SUMO/synthetic sandbox or isolated ESP32 5V LED testbench.
+## Dispatch state machine
 
----
+```mermaid
+stateDiagram-v2
+    [*] --> RECEIVED
+    RECEIVED --> PLANNED
+    PLANNED --> PREPARING
+    PLANNED --> READY
+    PLANNED --> PARTIAL
+    PREPARING --> READY
+    PREPARING --> PARTIAL
+    READY --> PARTIAL
+    PARTIAL --> READY
+    READY --> PASSING
+    PARTIAL --> PASSING
+    PASSING --> READY
+    PASSING --> PARTIAL
+    PASSING --> ON_SCENE: scene arrival
+    ON_SCENE --> PLANNED: pickup and new route
+    ON_SCENE --> PREPARING
+    ON_SCENE --> RECOVERY: scene only
+    ON_SCENE --> CLOSED
+    PASSING --> RECOVERY: hospital arrival
+    RECOVERY --> CLOSED
+    BLOCKED --> PLANNED
+    BLOCKED --> PREPARING
+    BLOCKED --> CLOSED
+    CLOSED --> [*]
+    CANCELLED --> [*]
+```
 
-## 2. V1 vs V2 API & Schema Mapping
-
-| Domain | V1 Contract (Existing) | V2 Contract (Additive Upgrade) | Target Task |
-|---|---|---|---|
-| **Mission / Dispatch** | `POST /api/v1/missions` (linear corridor mission) | `POST /api/v2/dispatch/missions` (WGS84 origin, scene, optional hospital, 2-stage state machine `RECEIVED→PLANNED→PREPARING→READY/PARTIAL→PASSING→ON_SCENE→RECOVERY→CLOSED`, idempotency, expiry) | T62, T96 |
-| **GIS Routing** | Fixed 1300m `roadNetworkData.ts` | `POST /api/v2/routing/route` & `/match` (GeoJSON, steps, edge IDs, one-way/turn/dimension constraints, OSRM/local graph, soft lock + hysteresis reroute) | T63, T93 |
-| **Corridor Graph** | Static 4-node list (`INT-0455..0458`) | `GET /api/v2/corridor/graph` (directed edges, feeders, exits, storage capacity, controllable flags, scene approach/exit buffer) | T64, T96 |
-| **Camera & Perception** | Mock/offline detector (`ai/detection/`) | `GET /api/v2/cameras`, `GET /api/v2/cameras/{id}/observation` (`AuthorizedSnapshotProvider`, `AuthorizedVideoProvider`, `LocalReplayProvider`, `TrafficObservation` with `null` for unmeasurable metrics) | T65–T69, T88 |
-| **ETA & Clearance** | `POST /api/v1/clearance/predict` | `POST /api/v2/clearance/predict-v2` (per-edge/junction ETA + lower/upper quantiles, signal-plan-conditioned clearance + uncertainty gate) | T71, T91, T92 |
-| **Scheduler & Drain/Gate** | `GET /api/v1/corridor/plan` | `POST /api/v2/scheduler/plan` (`MONITORING/PREPARE/ACTIVE/RELEASE`, soft TTL reservations, downstream drain capacity + inflow gating + branch diversion guard) | T72–T75, T94–T95 |
-| **Readiness & Safety** | `GET /api/v1/corridor/safety/audit` | `GET /api/v2/corridor/readiness/{mission_id}` (uncertainty-aware readiness `READY/PARTIAL/BLOCKED`, handover, V2 fault tolerance) | T77, T78, T98 |
-
----
+For readability the diagram omits repeated failure edges. Every nonterminal state may transition to CANCELLED. RECEIVED through ON_SCENE can enter BLOCKED. The [domain table](../../controller/mission/dispatch_mission.py) defines allowed edges. The [console](../../apps/api/src/routers/command_center.py) imposes additional command, revision, expiry and leg checks.
 
 ## Dispatch console (T82)
 
@@ -51,15 +70,3 @@ See [T82 verification](task-reports/T82.md) for the two-leg scenario and limitat
 ## Paired simulation benchmark (T83)
 
 The [offline runner](../../simulation/experiments/benchmark_v2.py) branches from a fixed-time SUMO trace at the first policy decision. Each policy receives only the history preceding its decision. T74 supplies the bounded feeder grant and T75 checks the discharge window. The Safety Gateway reviews all four programs before SUMO executes them. The runner checks the resulting traffic-light traces and compares vehicle histories up to the branch. T77 evaluates observed readiness on the B approach. The [T83 report](task-reports/T83.md) defines the metrics, treatments and limits of this adapter.
-
-## 3. Migration & Rollback Plan
-
-### Migration Steps
-1. **Phase A (T61–T64):** Branch `feature/v2-dispatch`, add V2 config flags (off), add V2 Mission domain, GIS routing, and Corridor Graph without altering V1 routers.
-2. **Phase B (T65–T70):** Add Camera Registry, SSRF-safe Ingestion Adapters, ROI Calibration, Dual Snapshot/Video YOLO+ByteTrack, and Density Estimator.
-3. **Phase C (T71–T78):** Add V2 Uncertainty ETA/Clearance, Rolling Scheduler, Drain-Gate Optimizer, VMS/Citizen Sandbox, Readiness, and Safety/Recovery V2.
-4. **Phase D–H (T79–T110):** HCMC SUMO scenario, Live-Seeded Shadow Sim, 3D Real-Map & Command Center UI, Benchmarks, Constrained PPO, Full QA, and Release Gate.
-
-### Rollback Strategy
-- **Runtime Rollback:** Set all `V2_*_ENABLED=false` environment variables; FastAPI and Web UI immediately operate purely in verified V1 mode.
-- **Git Rollback:** `git checkout main` restores exact verified V1 baseline commit `08e3693` with zero database or schema side effects (V2 tables/columns are additive).

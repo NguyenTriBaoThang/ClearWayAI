@@ -1,5 +1,9 @@
 # ClearWayAI Automated Testing Suite (`tests`)
 
+## V2 scope
+
+Run `python -m pytest --import-mode=importlib tests apps/api/tests` from the root. Build docs-site first to check generated assets. The [release checks](../docs/v2/release.md) separate replay, mocked camera ingestion, SUMO integration and operator acceptance. Inspect skips when SUMO or model runtimes are absent.
+
 > **Comprehensive Multi-Tier Test Suites, Safety Verification Assertions, and Monorepo Quality Gates**
 
 [![Tests: Pytest](https://img.shields.io/badge/Test%20Runner-Pytest-blue.svg)](pyproject.toml)

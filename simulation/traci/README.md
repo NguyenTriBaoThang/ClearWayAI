@@ -1,5 +1,9 @@
 # ClearWayAI - SUMO / TraCI Simulation Adapter (`simulation/traci`)
 
+## V2 scope
+
+The [T84 player](../../docs/v2/T84-operator.md) reads recorded frames and requires no TraCI connection. [T83](../../docs/v2/task-reports/T83.md) runs local SUMO subprocesses and compares their traffic-light logs against reviewed programs.
+
 > **Microscopic Traffic Simulation Adapter, State Extraction, Replay Controller, and Telemetry Exporter**
 
 ---

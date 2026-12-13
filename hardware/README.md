@@ -1,5 +1,9 @@
 # ClearWayAI Physical Demonstration Bench (`hardware`)
 
+## V2 scope
+
+The [deployment matrix](../docs/v2/safety.md) restricts the optional ESP32 to an isolated LED model. No physical hardware was tested for the [T84 package](../docs/v2/task-reports/T84.md). Offline playback has no serial output.
+
 > **Microcontroller Firmware, Shift Register Multiplexing, Hardware-Level MMU Interlock, and Breadboard Schematics for 4-Intersection Physical Testbench (Task 54 VERIFIED)**
 
 [![Hardware: ESP32](https://img.shields.io/badge/Hardware-ESP32--WROOM--32-red.svg)](firmware/clearway_esp32_firmware.ino)

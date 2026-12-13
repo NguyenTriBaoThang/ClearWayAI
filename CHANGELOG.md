@@ -1,0 +1,13 @@
+# Changelog
+
+## v0.2.0 · Proposed · 2026-12-13
+
+- Added two-leg simulated dispatch, directed route matching, revision checks and WebSocket recovery. [Console evidence](docs/v2/task-reports/T82.md)
+- Added a rights-aware camera registry, reviewed synthetic replay and metric availability states. The T69 detector missed all three labeled examples. HCMC field access remains BLOCKED_EXTERNAL. [Data and model cards](docs/v2/validation.md)
+- Added movement-specific forecasting, storage checks, protected discharge, bounded feeder delays, local advisory expiry and operator handover proposals. [Operating limits](docs/v2/safety.md)
+- Added an HCMC 3D replay, 270 paired SUMO outcomes with retained horizon failures, and a five-minute offline operator package. [T81](docs/v2/task-reports/T81.md) · [T83](docs/v2/task-reports/T83.md) · [T84](docs/v2/task-reports/T84.md)
+- Updated the V2 documentation portal, API coverage checks, mock CI configuration and [release checklist](docs/v2/release.md). Human acceptance and publication remain pending.
+
+## v0.1.0-mvp · Historical baseline
+
+[Original release notes](RELEASE_NOTES_v0.1.0-mvp.md) describe the initial four-node simulator and bench design. Use the [V2 matrix](docs/v2/COMPLETION_MATRIX.md) for current verification status.

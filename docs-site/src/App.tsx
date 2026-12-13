@@ -13,11 +13,32 @@ export const App: React.FC = () => {
   const [activeDocId, setActiveDocId] = useState<string>(() => {
     // Read URL hash if available (e.g. #architecture)
     const hash = window.location.hash.replace('#', '');
-    return DOCS_SECTIONS.some((s) => s.id === hash) ? hash : 'introduction';
+    return DOCS_SECTIONS.some((s) => s.id === hash) ? hash : DOCS_SECTIONS[0].id;
   });
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(open => !open);
+      }
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const id = window.location.hash.slice(1);
+      setActiveDocId(DOCS_SECTIONS.find((s) => s.id === id)?.id ?? DOCS_SECTIONS[0].id);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

@@ -1,0 +1,42 @@
+# Data and model cards
+
+## Source registry and rights
+
+The [registry](../../data/cameras/registry.json) lists two HCMC candidates and one project-owned replay. CAM_ITS_HCMC_0104 and CAM_ITS_HCMC_0522 have unresolved identity, orientation, permission and coverage. Treat both as BLOCKED_EXTERNAL. A public metadata page supplies neither an ingestion grant nor a retention license. The [source audit](source_audit.md) records the evidence and review process.
+
+The packaged configuration leaves ingestion disabled. The [catalog](../../apps/api/src/routers/cameras.py) reads a separate grant file only with V2_CAMERA_INGESTION_ENABLED and CAMERA_GRANTS_FILE configured. A reviewer must establish permitted use, origin, cadence, expiry, preview and retention scope before any field work. Keep credentials and grant material outside Git. A preview grant does not establish training rights. CI uses local replay and mocked HTTP. [Ingestion tests](task-reports/T66.md)
+
+## Data card · clearway-road-replay
+
+ClearWayAI contributors generated 12 synthetic 64 × 32 frames at 6 FPS. The [calibration](../../data/calibration/v2/clearway-road-replay.json) defines the upper-lane ROI v1 and masks. Only frames 6, 8 and 10 have [manual labels](../../data/cameras/congestion_holdout.json), reviewed 11 December 2026. Each contains one vehicle and a FREE label. T84 uses those manual labels. The clip has no surveyed metric area, independent field sessions or labeled night, rain and motorcycle slices. The [pilot protocol](task-reports/T70.md) documents missing field data.
+
+| Field | Interpretation |
+| --- | --- |
+| count | Detections within the eligible ROI for the sampled frame. Zero can be a detector miss. |
+| occupancy_proxy | Fraction of usable road pixels covered by the union of vehicle regions, excluding static masks. |
+| density_veh_per_100m2 | 100 × count divided by surveyed usable area in square metres. Unavailable on the replay. |
+| flow_vph | Tracked crossings of the virtual line over a valid time window, scaled to vehicles per hour. |
+| speed_kmh and queue_length_m | Require applicable calibration and temporal evidence. A single image cannot establish tracked motion. |
+| FREE, MODERATE, HEAVY, CRITICAL | ROI-specific load bands with smoothing and hysteresis. UNKNOWN indicates insufficient evidence. |
+
+Retain source ID, mode, ROI revision and capture or media clock. Stale, duplicate and occluded frames are quality signals. Do not substitute receipt time for missing capture time. A null value means unavailable. Check [perception](task-reports/T68.md) and [metric evaluation](task-reports/T69.md) before interpreting counts.
+
+## Model card · camera perception
+
+The [weight manifest](../../models/weights_manifest.json) describes model provenance. T68 exercised COCO-pretrained YOLO11s on CPU and controlled tracking sequences. T69 missed all three labeled synthetic vehicles and abstained on all three states. The manually reviewed FREE labels do not demonstrate detector accuracy. Installing a runtime alone cannot establish checkpoint identity or licensing. When the model is absent, preserve unavailable metrics.
+
+## Model card · dispatch clearance
+
+The [frozen registry](../../models/clearance/model_registry_manifest.json) and [residual calibration](../../models/clearance/dispatch_residuals.json) cover the eastbound through movement at SUMO node_a under NODE_A_EB_THROUGH_90S. The label measures green onset to the last queued vehicle's rear clearing the junction. The [40 simulated episodes](../../simulation/experiments/dispatch_clearance_episodes.json) use seeds 101–124 for calibration and 125–140 for evaluation. Existing weights were reused. These results cover this program and demand distribution.
+
+| Estimate | Required history | Held-out MAE | Upper bound coverage |
+| --- | --- | --- | --- |
+| Gradient boosting | One complete observation | 3.46 s | 15/16 |
+| GRU | Five complete samples at 1 Hz | 11.74 s | 15/16 |
+| Queue fallback | In-range measured queue | 0.96 s | 16/16 |
+
+The [forecast](task-reports/T71.md) checks movement mapping, feature domain, model hashes and evidence age. An unsupported program or unknown queue leaves the deadline unavailable. Keep the ETA window, clearance upper bound, transition and buffer distinct. A forecast is advisory.
+
+## Benchmark card · paired simulation
+
+The [T83 results](task-reports/T83.md) cover 270 scenario, seed and policy combinations. Thirty downstream-blocked trials needed full six-policy extensions from 420 to 840 s. Both logs remain available. Overall 95% intervals use five seed means of paired differences. B4 had a larger peak side queue than B3. B5 showed no clear improvement over B0. These measurements do not predict field performance.

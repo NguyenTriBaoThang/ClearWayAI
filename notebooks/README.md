@@ -1,5 +1,9 @@
 # ClearWayAI Research & Training Notebooks (`notebooks`)
 
+## V2 scope
+
+Use [the data and model cards](../docs/v2/validation.md) before interpreting observations. Reproduce [the paired results](../docs/v2/task-reports/T83.md) with the Python runner and preserve the original attempt logs.
+
 Contains interactive Jupyter and Google Colab notebooks for model exploration, exploratory data analysis, and benchmark plotting.
 
 ---

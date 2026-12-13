@@ -1,59 +1,17 @@
-# ClearWayAI Technical Documentation Portal (`docs-site`)
+# ClearWayAI technical documentation portal
 
-Standalone technical documentation website built with React, Vite, and TypeScript. Automatically deployed to GitHub Pages via GitHub Actions.
+The existing React, Vite and TypeScript portal opens six V2 guides before the 24 historical MVP chapters. The V2 text comes directly from [docs/v2](../docs/v2/operations.md) through Vite raw imports. The site labels local demonstrations, the release proposal and historical chapters separately. The [V2 matrix](../docs/v2/COMPLETION_MATRIX.md) is the verification record.
 
----
+## Local development
 
-## 1. Directory Structure
-
-```
-docs-site/
-├── public/
-│   └── 404.html            # SPA fallback script for GitHub Pages deep linking
-├── src/
-│   ├── components/
-│   │   ├── Header.tsx      # Top bar with search trigger and theme switcher
-│   │   ├── Sidebar.tsx     # Categorized navigation with task status tags
-│   │   ├── SearchModal.tsx # Full-text keyword search dialog (Ctrl+K)
-│   │   ├── DocViewer.tsx   # Markdown renderer, code copy, and callouts
-│   │   └── MermaidChart.tsx# SVG flowcharts and sequence diagrams
-│   ├── data/
-│   │   └── docsContent.ts  # Knowledge base covering 24 comprehensive chapters
-│   ├── App.tsx             # Theme management and hash router
-│   ├── index.css           # Dark and light theme variables
-│   └── main.tsx            # Entrypoint
-├── package.json
-├── tsconfig.json
-├── vite.config.ts          # Base path configured for /ClearWayAI/
-└── README.md
-```
-
----
-
-## 2. Features
-
-- **24 Technical Chapters:** Covers all aspects from initial mathematical formulation to 3D coordinate mapping and physical hardware prototypes.
-- **Instant Search:** Full-text keyword search across titles, categories, and content snippets.
-- **Theme Support:** Dark and Light themes with persistent state in `localStorage`.
-- **Code Copy:** Single-click copy button for code blocks.
-- **Status Indicators:** Clearly marks each topic as `VERIFIED` or `PLAN` to match the source of truth in `docs/PROJECT_STATUS.md`.
-
----
-
-## 3. Running Locally
+After `pnpm install --frozen-lockfile` from the repository root, run `npm --prefix docs-site run dev`. Open [the portal](http://localhost:3001/ClearWayAI/). Search with Ctrl+K or Cmd+K, open an API entry and try the browser back button. Hash links such as #v2-demo work under the configured Pages base path.
 
 ```bash
-# Start docs development server (port 3001)
-pnpm --filter clearway-docs-site dev
-
-# Build production bundle
-pnpm --filter clearway-docs-site build
+npm --prefix docs-site run build
+node docs-site/tests/check-build.mjs
+npm --prefix docs-site run preview
 ```
 
----
+The asset check reads the actual Vite output, checks styles and verifies all six V2 guide IDs. The [Pages workflow](../.github/workflows/docs-deploy.yml) runs on matching pushes to main and manual dispatch. A local build does not publish the site. Review the [release checklist](../docs/v2/release.md) before merging.
 
-## 4. Deployment
-
-Automated by `.github/workflows/docs-deploy.yml` upon push to `main`. Published to:  
-`https://nguyentribaothang.github.io/ClearWayAI/`
-
+For an optional browser check, install Chrome and make Playwright available to Node. Run `node docs-site/tests/portal.mjs` after the build. It starts a temporary loopback preview, checks navigation, API rows, search, browser history and the 390 px mobile menu, then shuts down. Set `DOCS_SHOT` to a PNG path to capture the start page.

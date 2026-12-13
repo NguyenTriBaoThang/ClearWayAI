@@ -1,5 +1,9 @@
 # ClearWayAI Coordination & Safety Controller (`controller`)
 
+## V2 scope
+
+The [mission reference](../docs/v2/api.md) distinguishes PARTIAL travel in a demo from a verified approach. See [the gateway and deployment limits](../docs/v2/safety.md) for receiving space, the A turn grant, the B service increment and recovery.
+
 Contains the core moving-horizon multi-intersection corridor coordinator and the mathematically verified **Signal Safety Gateway**.
 
 ---

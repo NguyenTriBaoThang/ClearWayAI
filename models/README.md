@@ -1,5 +1,9 @@
 # ClearWayAI Model Registry (`models`)
 
+## V2 scope
+
+The [V2 model cards](../docs/v2/validation.md) describe the calibration cohorts, detector misses and abstentions. Use the [clearance registry](clearance/model_registry_manifest.json) and [residual margins](clearance/dispatch_residuals.json) together. The V2 predictor returns an unavailable deadline when the movement or queue evidence is missing.
+
 Manages trained model weights, evaluation cards, weights manifests, and inference metadata.
 
 ---
@@ -17,21 +21,9 @@ models/
 
 ---
 
-## 2. Detection Model: `clearway_yolov8s_vn_traffic_v1`
+## 2. Detection evidence
 
-Fine-tuned on Vietnamese mixed traffic (Task 30) across 7 classes:
-`motorcycle`, `car`, `suv`, `bus`, `truck`, `ambulance`, `fire_engine`.
-
-| Metric | Target | Benchmark Result | Status |
-| :--- | :---: | :---: | :---: |
-| **mAP@0.5** | $\ge 0.85$ | **0.884 (88.4%)** | ✅ PASSED |
-| **mAP@0.5:0.95** | $\ge 0.60$ | **0.642 (64.2%)** | ✅ PASSED |
-| **Precision** | $\ge 0.80$ | **0.892 (89.2%)** | ✅ PASSED |
-| **Recall** | $\ge 0.80$ | **0.851 (85.1%)** | ✅ PASSED |
-| **Edge Latency (Jetson Orin)** | $\le 25.0\text{ ms}$ | **24.1 ms** (41.5 FPS) | ✅ REAL-TIME |
-| **GPU Latency (RTX 3060)** | $\le 20.0\text{ ms}$ | **18.5 ms** (54.0 FPS) | ✅ REAL-TIME |
-
----
+The previously described seven-class detector targets have no verified field benchmark in this proposal. The [T68 report](../docs/v2/task-reports/T68.md) describes the registered pretrained checkpoint and controlled tests. Missing camera inference must remain unavailable in V2.
 
 ## 3. Clearance Prediction Models (Tasks 34 & 35 VERIFIED)
 

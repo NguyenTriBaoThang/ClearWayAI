@@ -1,5 +1,9 @@
 # ClearWayAI Microscopic Traffic Simulation (`simulation`)
 
+## V2 scope
+
+For first use, open the [offline operator package](../docs/v2/T84-operator.md). For paired experiments use the [T83 methodology](../docs/v2/task-reports/T83.md) and the commands below. All signal plans remain inside the [simulation boundary](../docs/v2/safety.md).
+
 Orchestrates microscopic traffic modeling using **Eclipse SUMO** and the Python **TraCI** interface.
 
 ---

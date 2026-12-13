@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DocSection } from '../data/docsContent';
+import { DocSection, V2_GUIDES } from '../data/docsContent';
 import { Copy, Check, ChevronRight, AlertTriangle, ShieldCheck, Tag, ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface DocViewerProps {
@@ -23,15 +23,29 @@ export const DocViewer: React.FC<DocViewerProps> = ({
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  // Basic markdown-like block renderer
+  const archived = section.status === 'VERIFIED';
+  const inline = (text: string) => text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>;
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!link || archived) return part;
+    const [, label, target] = link;
+    const guide = V2_GUIDES[target];
+    if (guide) return <a key={i} href={'#' + guide}>{label}</a>;
+    const url = new URL(target, 'https://github.com/NguyenTriBaoThang/ClearWayAI/blob/main/docs/v2/');
+    return url.protocol === 'https:' || url.hostname === '127.0.0.1'
+      ? <a key={i} href={url.href}>{label}</a> : label;
+  });
+
   const renderFormattedContent = (raw: string) => {
-    const lines = raw.trim().split('\n');
+    const lines = raw.trim().split(/\r?\n/);
     const elements: React.ReactNode[] = [];
     let inCodeBlock = false;
     let codeBuffer: string[] = [];
-    let codeLang = '';
+    let tableEnd = 0;
 
     lines.forEach((line, idx) => {
+      if (idx < tableEnd) return;
       // Code blocks
       if (line.startsWith('```')) {
         if (inCodeBlock) {
@@ -69,7 +83,6 @@ export const DocViewer: React.FC<DocViewerProps> = ({
           inCodeBlock = false;
         } else {
           inCodeBlock = true;
-          codeLang = line.replace('```', '').trim();
         }
         return;
       }
@@ -79,6 +92,22 @@ export const DocViewer: React.FC<DocViewerProps> = ({
         return;
       }
 
+      if (line.startsWith('|') && /^\|[ :|-]+$/.test(lines[idx+1] ?? '')) {
+        const cells = (row: string) => row.slice(1, -1).split('|').map(cell => cell.trim());
+        tableEnd = idx + 2;
+        while (lines[tableEnd]?.startsWith('|')) tableEnd++;
+        elements.push(
+          <div key={idx} style={{ overflowX: 'auto' }}>
+            <table>
+              <thead><tr>{cells(line).map((cell, i) => <th key={i}>{inline(cell)}</th>)}</tr></thead>
+              <tbody>{lines.slice(idx+2, tableEnd).map((row, i) =>
+                <tr key={i}>{cells(row).map((cell, j) => <td key={j}>{inline(cell)}</td>)}</tr>
+              )}</tbody>
+            </table>
+          </div>
+        );
+        return;
+      }
       // Headers
       if (line.startsWith('# ')) {
         elements.push(<h1 key={idx}>{line.replace('# ', '')}</h1>);
@@ -125,7 +154,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
 
       // Unordered lists
       if (line.startsWith('- ')) {
-        elements.push(<li key={idx}>{line.replace('- ', '')}</li>);
+        elements.push(<li key={idx}>{inline(line.slice(2))}</li>);
         return;
       }
 
@@ -135,14 +164,14 @@ export const DocViewer: React.FC<DocViewerProps> = ({
       }
 
       // Normal paragraph
-      elements.push(<p key={idx}>{line}</p>);
+      elements.push(<p key={idx}>{inline(line)}</p>);
     });
 
     return elements;
   };
 
   return (
-    <div style={{ flex: 1, padding: '32px 40px', maxWidth: '960px', margin: '0 auto', width: '100%' }}>
+    <div style={{ flex: 1, padding: '28px clamp(14px, 4vw, 40px)', maxWidth: '960px', margin: '0 auto', width: '100%', overflowWrap: 'anywhere' }}>
       {/* Breadcrumbs */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
         <span>Docs</span>
@@ -191,7 +220,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
         <div style={{ color: 'var(--border-color)' }}>|</div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ color: 'var(--text-muted)' }}>Implementation State:</span>
+          <span style={{ color: 'var(--text-muted)' }}>Scope</span>
           <span
             style={{
               padding: '2px 8px',
@@ -203,7 +232,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
               border: `1px solid ${section.status === 'VERIFIED' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
             }}
           >
-            {section.status}
+            {archived ? 'MVP ARCHIVE' : section.status}
           </span>
         </div>
       </div>
@@ -232,6 +261,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
 
       {/* Main Prose Article */}
       <article className="doc-prose">
+        {archived && <blockquote>Historical MVP documentation. For current routes, measurements and limitations, see <a href="#v2-start">ClearWay V2</a>.</blockquote>}
         {renderFormattedContent(section.content)}
       </article>
 

@@ -37,10 +37,12 @@ jobs:
           version: 9
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile || pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build documentation portal
-        run: pnpm --filter clearway-docs-site build
+        run: |
+          pnpm --filter clearway-docs-site build
+          node docs-site/tests/check-build.mjs
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

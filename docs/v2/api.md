@@ -1,0 +1,67 @@
+# Dispatch API and state machine
+
+Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http://127.0.0.1:8000/docs) and [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) describe REST bodies and response schemas. WebSocket subscription and operator signing are described below. The paths in this table are relative to /api/v2. Signed operations require the local demo operator. Signed writes also require simulation capability.
+
+| Method and path | Access and result |
+| --- | --- |
+| GET /dispatch/security/context | Instance ID, mode and server time for signing |
+| GET /dispatch/security/audit | Signed. Recent in-memory access decisions |
+| GET /dispatch/console | Required mode query, OBSERVE, REPLAY or SIMULATION. Returns graph, vehicles and operator availability |
+| POST /dispatch/console/missions | Signed. Create a simulation with an Idempotency-Key and a feasible route |
+| GET /dispatch/console/missions/{mission_id} | Signed. Resume a complete snapshot during this worker session |
+| POST /dispatch/console/missions/{mission_id}/{action} | Signed. Use the latest revision, route_id and route_version |
+| GET /dispatch/missions | Signed. List demo missions |
+| POST /dispatch/missions | Signed. Lower-level creation with origin, scene and optional hospital |
+| GET /dispatch/missions/{mission_id} | Signed. Mission details |
+| POST /dispatch/missions/{mission_id}/transition | Signed. Request an allowed target_status |
+| POST /dispatch/missions/{mission_id}/confirm-patient-pickup | Signed. Advance to the hospital leg |
+| POST /dispatch/missions/{mission_id}/cancel | Signed. Cancel and release |
+| POST /dispatch/missions/{mission_id}/gps | Signed. Submit a simulated fix |
+| POST /dispatch/missions/{mission_id}/forecast | Advisory ETA and clearance windows |
+| GET /dispatch/missions/{mission_id}/plan | Read the current planner view |
+| POST /dispatch/missions/{mission_id}/plan | Signed. Submit a versioned PlanEvent |
+| GET /corridor/readiness/{mission_id} | Segment evidence, expiry and handover proposal |
+| GET /dispatch/advisories | Required zones query, comma-separated node_a through node_d. Local mock feed |
+| POST /routing/route | Directed graph route between coordinates |
+| POST /routing/corridor | Corridor geometry, storage and scene buffer |
+| POST /routing/match | Match a GPS point to the graph |
+| POST /routing/reroute | Signed. Review a route change |
+| GET /routing/graph/attribution | Graph provenance |
+| GET /cameras | Source registry view and rights status |
+| GET /cameras/{source_id}/health | Source health and coverage |
+| GET /cameras/{source_id}/observation | Latest eligible sample. Optional include_preview requires preview permission |
+| POST /cameras/{source_id}/shadow | Simulation capability. One local paired SUMO job at a time |
+
+## Signed console example
+
+Use [the setup instructions](operations.md) and a second terminal with the same key set securely. The helper obtains the server instance and signs the request. These coordinates are public demo graph points.
+
+```powershell
+$body = '{"mode":"SIMULATION","vehicle_id":"AMB-115","origin":{"lat":10.776889,"lon":106.700806},"scene":{"lat":10.762622,"lon":106.660172},"hospital":{"lat":10.757766,"lon":106.659632}}'
+$body | python -m scripts.dispatch_request /api/v2/dispatch/console/missions --body - --idempotency-key exercise-001
+```
+
+Reuse a creation key only for the same payload. HMAC-SHA256 covers instance, method, path, body digest, timestamp, nonce and idempotency key. The client sends X-Dispatch-Time, X-Dispatch-Nonce and X-Dispatch-Signature. Use a fresh nonce and a timestamp within the 30 s window. The [helper](../../scripts/dispatch_request.py) and [access layer](../../apps/api/src/dispatch_access.py) define serialization. Never put the secret in a URL.
+
+## Mission transitions
+
+The console validates WGS84 points within 50 m of the demo graph. Its depart command passes through PREPARING and PARTIAL before PASSING. PARTIAL explicitly permits this isolated exercise with missing evidence. A mission status and a verified lane observation are different fields.
+
+```text
+RECEIVED -> PLANNED -> PREPARING -> PARTIAL -> PASSING
+                ^                                |
+                | pickup                         | arrive on leg 1
+                +--------------------------- ON_SCENE
+                                                 |
+                       no hospital, recover -----+
+                                                 v
+PASSING on leg 2 -- arrive -----------------> RECOVERY -> CLOSED
+```
+
+Commands are depart, arrive, pickup, recover, close, cancel, check and approve. A hospital pickup creates a new route lock. Use check to submit the simulated node and approve to confirm the proposed reroute. Cancellation needs a reason. The [domain transition table](../../controller/mission/dispatch_mission.py) also allows READY, transitions between READY and PARTIAL, and BLOCKED recovery paths. CLOSED and CANCELLED are terminal. Expiry prevents further commands.
+
+## Realtime subscription
+
+Connect to /ws/v2/dispatch/{mission_id}. Send signed fields in the first JSON message within five seconds, using method WS and an empty body digest. Each connection starts with version 1, sequence 1, event snapshot and a complete data object. A mission or plan packet follows about once a second. A gap, disconnect or four seconds without updates marks the display stale. The browser retries after two seconds and checks a new snapshot. Close codes 4403 and 4404 indicate denied access and missing mission.
+
+HTTP 401 indicates invalid credentials, 403 unavailable capability or preview permission, 404 unknown resource, 409 stale revision or conflict, 422 invalid input, 429 a rate or concurrency limit, and 503 missing runtime prerequisites. Check the response detail before retrying. [Console router](../../apps/api/src/routers/command_center.py) · [Frontend transport](../../apps/web/src/features/dispatch/transport.ts) · [Verified flow](task-reports/T82.md)

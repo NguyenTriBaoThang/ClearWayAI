@@ -117,9 +117,10 @@ def test_packaging_script_and_manifest_generation(tmp_path):
     test_manifest_path = tmp_path / "release_manifest.json"
     manifest_data = generate_release_manifest(manifest_entries, test_manifest_path)
 
-    assert manifest_data["release_version"] == "v0.1.0-mvp"
-    assert manifest_data["verified_tasks"] in ["58/60", "60/60"]
-    assert manifest_data["completion_ratio"] >= 0.96
+    assert manifest_data["release_version"] == "v0.2.0"
+    assert manifest_data["status"] == "PROPOSED"
+    assert manifest_data["field_access"] == "BLOCKED_EXTERNAL"
+    assert manifest_data["operator_signoff"] == "PENDING"
     assert len(manifest_data["files"]) == len(CORE_DELIVERABLES)
 
     for _rel_path, meta in manifest_data["files"].items():

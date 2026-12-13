@@ -72,7 +72,15 @@ def main():
         ),
         (
             "Pytest Test Matrix",
-            [sys.executable, "-m", "pytest", "--import-mode=importlib", "tests/", "apps/api/tests/", "-q"],
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "--import-mode=importlib",
+                "tests/",
+                "apps/api/tests/",
+                "-q",
+            ],
         ),
     ]
 

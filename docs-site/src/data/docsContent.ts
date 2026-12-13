@@ -1,15 +1,47 @@
+import operations from '../../../docs/v2/operations.md?raw';
+import api from '../../../docs/v2/api.md?raw';
+import safety from '../../../docs/v2/safety.md?raw';
+import validation from '../../../docs/v2/validation.md?raw';
+import operator from '../../../docs/v2/T84-operator.md?raw';
+import release from '../../../docs/v2/release.md?raw';
+
 export interface DocSection {
   id: string;
   title: string;
   category: string;
-  status: 'VERIFIED' | 'IN_PROGRESS' | 'PLANNED';
+  status: 'VERIFIED' | 'IN_PROGRESS' | 'PLANNED' | 'LOCAL' | 'PROPOSAL';
   badge?: string;
   tasks: string[];
   summary: string;
   content: string;
 }
 
+export const V2_GUIDES: Record<string, string> = {
+  'operations.md': 'v2-start',
+  'api.md': 'v2-api',
+  'safety.md': 'v2-safety',
+  'validation.md': 'v2-data',
+  'T84-operator.md': 'v2-demo',
+  'release.md': 'v2-release',
+};
+
+const current: DocSection[] = [
+  { id: 'v2-start', title: 'Start here', content: operations, tasks: ['T82','T84'],
+    summary: 'Local setup, troubleshooting and replay checks.' },
+  { id: 'v2-api', title: 'API and mission states', content: api, tasks: ['T62','T78','T82'],
+    summary: 'REST, operator signing, command lifecycle and WebSocket sequence.' },
+  { id: 'v2-safety', title: 'Safety and modes', content: safety, tasks: ['T74','T75','T77'],
+    summary: 'Readiness, recovery and bounded control inside SUMO.' },
+  { id: 'v2-data', title: 'Data and model cards', content: validation, tasks: ['T65–T71','T83'],
+    summary: 'Source rights, camera measurements, model limits and evidence.' },
+  { id: 'v2-demo', title: 'Demo 5 phút', content: operator, tasks: ['T84'],
+    summary: 'Tiếng Việt · Kịch bản và phiếu nghiệm thu ngoại tuyến.' },
+  { id: 'v2-release', title: 'Release checklist', content: release, tasks: ['T85'],
+    summary: 'Proposal, reproduction steps and remaining blockers.' },
+].map((item) => ({ ...item, category: 'V2 · Simulation', status: item.id === 'v2-release' ? 'PROPOSAL' : 'LOCAL' }));
+
 export const DOCS_SECTIONS: DocSection[] = [
+  ...current,
   // --- 1. Getting Started ---
   {
     id: 'introduction',

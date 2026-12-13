@@ -13,6 +13,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SAFETY_MODE: SIMULATION
+  SIMULATION_ONLY: "true"
+  V2_CAMERA_INGESTION_ENABLED: "false"
+  CAMERA_GRANTS_FILE: ""
+  CLEARWAY_DEMO_OPERATOR_KEY: ""
+
 jobs:
   backend-lint:
     name: Backend Lint (Ruff)
@@ -109,11 +116,16 @@ jobs:
 
       - name: Install Node Dependencies
         run: |
-          pnpm install --frozen-lockfile || pnpm install
+          pnpm install --frozen-lockfile
 
       - name: Build Shared Packages
         run: |
-          pnpm --filter @clearway/shared build || true
+          pnpm --filter @clearway/shared build
+
+      - name: Build V2 documentation and check emitted assets
+        run: |
+          pnpm --filter clearway-docs-site build
+          node docs-site/tests/check-build.mjs
 
       - name: Build Web Application
         run: |
@@ -153,6 +165,11 @@ jobs:
       - name: Verify Documentation Links
         run: |
           python scripts/verify_markdown_links.py
+          python scripts/package_release.py --verify-only
+
+      - name: Verify V2 API and simulation-only fixtures
+        run: |
+          python -m pytest --import-mode=importlib -q tests/test_v2_release_docs.py tests/test_camera_ingestion_v2.py tests/test_command_center_v2.py
 
   security-audit:
     name: Security & Secrets Scan

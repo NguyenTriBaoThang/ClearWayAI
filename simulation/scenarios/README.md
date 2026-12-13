@@ -1,5 +1,9 @@
 # ClearWayAI Traffic Demand Scenarios (`simulation/scenarios`)
 
+## V2 scope
+
+The [V2 benchmark](../experiments/benchmark_v2.py) generates matched inputs in a temporary directory. [T83](../../docs/v2/task-reports/T83.md) lists nine scenarios, five seeds and the whole-block extension rule for incomplete trips.
+
 > **Synthetic Mixed Traffic Generation, Congestion Load Profiles, and Emergency Missions (ADR-0005 & ADR-0006)**
 
 ---

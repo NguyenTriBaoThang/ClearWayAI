@@ -1,5 +1,9 @@
 # ClearWayAI Automation & Developer Scripts (`scripts`)
 
+## V2 scope
+
+Use [the release checklist](../docs/v2/release.md) for builds and required gates. `python -m scripts.dispatch_request` signs local requests as shown in the [API guide](../docs/v2/api.md).
+
 > **Monorepo Quality Gates, Link Verification, Visual Fidelity Audit, and Bootstrap Scripts**
 
 [![Scripts: Python 3](https://img.shields.io/badge/Scripts-Python%203%20%7C%20PowerShell%20%7C%20Bash-blue.svg)](check_all.py)
@@ -26,12 +30,7 @@ scripts/
 ## 2. Utility Scripts Documentation
 
 ### 2.1 Monorepo Quality Checker (`check_all.py`)
-Executes all 5 verification gates in sequence to guarantee zero regression before pushing to git:
-1. `ruff check .` (Python code style & linting)
-2. `pytest` (Complete unit, integration, and safety test suites)
-3. `pnpm --filter @clearway/shared build` (Shared TypeScript packages)
-4. `pnpm --filter clearway-web build` (Operations Center frontend bundle)
-5. `pnpm --filter clearway-docs-site build` (Documentation site bundle)
+Runs internal link verification, system specifications and schemas, Ruff lint, API mypy and both Python test directories. Run the web and docs builds separately.
 
 ```bash
 python scripts/check_all.py
@@ -49,7 +48,7 @@ python scripts/verify_markdown_links.py
 ---
 
 ### 2.3 Release Packaging & Integrity Manifest (`package_release.py`)
-Validates that all core deliverables and documentation artifacts exist, calculates their SHA-256 cryptographic hashes, and generates `release_manifest.json` for formal release distribution and competition submissions.
+Validates that all core deliverables and documentation artifacts exist, calculates their SHA-256 cryptographic hashes, and generates `release_manifest.json` for a local v0.2.0 review bundle. The --verify-only option checks the existing hashes. The optional archive is a selection of review materials and the portable demo.
 
 ```bash
 python scripts/package_release.py

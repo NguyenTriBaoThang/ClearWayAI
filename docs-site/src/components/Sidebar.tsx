@@ -66,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)' }}>ClearWay AI</span>
-          <span style={{ fontSize: '0.65rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>v0.1.0-mvp • 60/60 Tasks</span>
+          <span style={{ fontSize: '0.65rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>v0.2.0 · Proposed</span>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               {items.map((item) => {
                 const isActive = item.id === activeId;
-                const isVerified = item.status === 'VERIFIED';
+                const isVerified = item.status === 'LOCAL';
 
                 return (
                   <button
@@ -124,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     {/* Status indicator */}
                     <span
-                      title={isVerified ? 'Module Verified with Test Evidence' : 'Module Planned in Roadmap'}
+                      title={item.status === 'VERIFIED' ? 'MVP archive' : item.status}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -137,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                     >
                       {isVerified ? <CheckCircle size={10} style={{ marginRight: '2px' }} /> : <Clock size={10} style={{ marginRight: '2px' }} />}
-                      {isVerified ? 'VERIFIED' : 'PLAN'}
+                      {item.status === 'VERIFIED' ? 'MVP' : item.status}
                     </span>
                   </button>
                 );

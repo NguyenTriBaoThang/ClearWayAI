@@ -1,6 +1,10 @@
 # ClearWayAI Data Subsystem (`data`)
 
-Houses synthetic seed fixtures, dataset manifests, privacy scrubber pipelines, YOLO annotation datasets, and data governance frameworks compliant with Vietnam's Decree 13/2023/ND-CP.
+## V2 scope
+
+[Camera registry](cameras/registry.json) · [Rights review](../docs/v2/source_audit.md) · [Sample definitions](../docs/v2/validation.md). The two HCMC sources are BLOCKED_EXTERNAL. Only the project-owned clip is available for the packaged replay. Keep grants, private media and credentials out of version control.
+
+Houses synthetic seed fixtures, dataset manifests, privacy scrubber pipelines, YOLO annotation datasets, and data governance checks for project fixtures.
 
 ---
 

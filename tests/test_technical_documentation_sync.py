@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 
 def test_docs_content_typescript_data_integrity():
     """Verify presence and complete structural coverage of docsContent.ts."""
@@ -103,11 +105,15 @@ def test_docs_site_build_artifacts():
     assert package_json.exists()
     assert vite_config.exists()
     assert tsconfig.exists()
-    # In pure Python CI runners without Node/pnpm pre-build, provide fallback stub
-    if not dist_html.exists():
-        dist_html.parent.mkdir(parents=True, exist_ok=True)
-        dist_html.write_text(
-            "<!DOCTYPE html><html><body>ClearWayAI Docs Site</body></html>",
-            encoding="utf-8",
-        )
-    assert dist_html.exists(), "docs-site production build output (dist/index.html) must exist"
+    if not dist_html.is_file():
+        pytest.skip("Build docs-site first. Frontend CI checks the production assets.")
+    html = dist_html.read_text(encoding="utf-8")
+    assets = re.findall(r'(?:src|href)="/ClearWayAI/(assets/[^"]+)"', html)
+    assert any(asset.endswith(".css") for asset in assets)
+    scripts = [asset for asset in assets if asset.endswith(".js")]
+    assert scripts
+    assert all((dist_html.parent / asset).is_file() for asset in assets)
+    content = "".join((dist_html.parent / name).read_text(encoding="utf-8") for name in scripts)
+    assert all(
+        f"v2-{slug}" in content for slug in ("start", "api", "safety", "data", "demo", "release")
+    )

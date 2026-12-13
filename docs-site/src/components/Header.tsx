@@ -85,6 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Global Search Bar (Trigger) */}
       <button
         onClick={onOpenSearch}
+        aria-label="Search documentation"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -140,6 +141,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <a
           href="https://github.com/NguyenTriBaoThang/ClearWayAI"
+          aria-label="GitHub"
           target="_blank"
           rel="noreferrer"
           style={{

@@ -1,5 +1,9 @@
 # 🎨 ClearWayAI Brand & Media Assets Catalog
 
+## V2 scope
+
+[T84 screenshots](../docs/v2/task-reports/T84.md) are captures of isolated SUMO playback. Older dashboard artwork is visual reference material. For map attribution and replay rights see [T81](../docs/v2/task-reports/T81.md).
+
 This directory hosts the official branding graphics, user interface reference benchmarks, and media assets for the **ClearWayAI** Intelligent Traffic Management & Emergency Pre-clearance Platform.
 
 ---

@@ -1,5 +1,9 @@
 # ClearWayAI - Baseline Signal Controllers & Benchmark Protocols (`simulation/baselines`)
 
+## V2 scope
+
+The [T83 runner](../experiments/benchmark_v2.py) maps the old B3ClearWayController to B2. V2 labels B3, B4 and B5 refer to dispatch-aware extensions, bounded gating and uncertainty checks respectively. Use [the paired report](../../docs/v2/task-reports/T83.md) when comparing policies.
+
 > **Standardized Baseline Traffic Signal Controllers (B0, B1, B2) for Fair Empirical Benchmarking**
 
 ---
