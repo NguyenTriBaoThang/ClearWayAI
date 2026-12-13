@@ -2,6 +2,12 @@
 
 Modern React + Vite + TypeScript web application serving as the primary Traffic Operations Center and 3D Digital Twin command viewport.
 
+## Offline operator demo (T84)
+
+Run `npm run demo` at the repository root and open the printed loopback address. The [four portable files](public/demo/index.html) also work together from disk without a server. From the main app, use **Offline demo · B2 vs V2** on the home page. The five-minute presentation and the two SUMO panels have different clocks. Both panels read the same simulation tick. The synthetic camera has a separate frame control.
+
+With Chrome and Playwright available, run `node apps/web/tests/operator-demo.mjs --play-through`. It checks loopback hosting, offline loading, chapter navigation and playback at 10×. Optional environment variables `DEMO_OFFLINE` and `DEMO_SHOTS` select an extracted index.html and a screenshot directory. [Presenter guide](../../docs/v2/T84-operator.md) · [Evidence](../../docs/v2/task-reports/T84.md)
+
 ## Điện Biên Phủ replay (T81)
 
 Open `/digital-twin` and select **HCMC · SUMO**. The legacy single and split views remain available. Drag the map to orbit, scroll to zoom or choose **Overview**, **Chase EV** or a junction. The junction view marks its feeder entry and downstream exit. Selecting the scene or hospital focuses the simulated stop. Play, pause, scrub or change the speed of the SUMO clock. Chase seeks to the first reported ambulance position if it is currently absent.

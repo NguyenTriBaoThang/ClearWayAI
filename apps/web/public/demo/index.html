@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./demo.css" />
+    <title>ClearWay AI · Demo điều phối ngoại tuyến</title>
+    <script defer src="./recording.js"></script>
+    <script defer src="./player.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#62edc6" />
+            <path d="M15 7h6v8h8v6h-8v8h-6v-8H7v-6h8z" fill="#06232a" /></svg
+          >ClearWay AI
+        </div>
+        <span class="badge">PHÁT LẠI NGOẠI TUYẾN</span>
+        <span id="meta">Mô phỏng SUMO · Không điều khiển đèn thật</span>
+      </header>
+      <p id="error" role="alert">
+        Đang mở bản ghi… Nếu không tải được, hãy kiểm tra đủ bốn tệp trong thư mục demo.
+      </p>
+      <div id="player" hidden>
+        <section class="intro">
+          <div>
+            <small id="phase"></small>
+            <h1 id="title"></h1>
+            <p id="note"></p>
+          </div>
+          <div class="route">
+            <small>TP.HCM · TUYẾN GIẢ LẬP</small>
+            <strong id="route"></strong><span id="coordinates"></span>
+          </div>
+        </section>
+        <section class="controls" aria-label="Điều khiển bản ghi">
+          <button id="play" class="primary">▶ Phát</button>
+          <button id="reset" title="Về đầu" aria-label="Về đầu">↺</button>
+          <button id="back" aria-label="Mốc trước">‹</button>
+          <button id="next" aria-label="Mốc sau">›</button>
+          <output id="elapsed"></output>
+          <input
+            id="seek"
+            aria-label="Thời gian trình bày"
+            type="range"
+            min="0"
+            max="300"
+            step="0.1"
+            value="0"
+          />
+          <select aria-label="Tốc độ" id="rate">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+          </select>
+          <select aria-label="Chọn mốc" id="jump"></select>
+        </section>
+        <section class="panels" aria-label="So sánh hai phương án"></section>
+        <div class="legend">
+          <span><b>✚</b> Xe cấp cứu</span><span>▰ Xe dân sự</span><span>● Đèn trục chính A–D</span
+          ><span>◆ Hiện trường</span><span id="sim"></span>
+        </div>
+        <section class="lower">
+          <article class="camera">
+            <small>CAMERA · MẪU TỔNG HỢP</small>
+            <div class="observation">
+              <div id="image">
+                <img alt="Camera mẫu ClearWay, vùng đếm ở làn trên" /><svg
+                  viewBox="0 0 64 32"
+                  aria-hidden="true"
+                >
+                  <polygon fill="#5cffd62b" stroke="#69ffdf" stroke-width=".6" />
+                  <polyline fill="none" stroke="#ffce76" stroke-width=".6" />
+                </svg>
+              </div>
+              <div>
+                <strong id="density"></strong>
+                <p id="sample"></p>
+                <button id="frame">Khung kế tiếp</button>
+              </div>
+            </div>
+            <p id="source"></p>
+          </article>
+          <article>
+            <small>V2 · ĐIỀU PHỐI SUMO</small><strong id="gate"></strong>
+            <p id="drain"></p>
+            <p class="message" id="advice"></p>
+          </article>
+          <article>
+            <small>V2 · ĐÁNH GIÁ TẠI B</small><strong id="ready"></strong>
+            <p id="claim"></p>
+            <p class="message" id="recovery"></p>
+          </article>
+        </section>
+        <footer><span id="origin"></span><span id="attribution"></span></footer>
+      </div>
+    </main>
+    <template id="comparison">
+      <article class="panel">
+        <div class="row">
+          <h2></h2>
+          <span class="state"></span>
+        </div>
+        <canvas width="1200" height="340" role="img"></canvas>
+        <div class="metrics">
+          <div>Đến hiện trường<strong class="first"></strong></div>
+          <div>Đến bệnh viện<strong class="second"></strong></div>
+          <div>Hàng chờ nhánh<strong class="side"></strong></div>
+        </div>
+        <p class="decision"></p>
+      </article>
+    </template>
+  </body>
+</html>

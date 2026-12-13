@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "demo": "node apps/web/demo.mjs",
     "dev": "npm --prefix apps/web run dev",
     "dev:all": "node apps/web/dev-all.mjs",
     "build": "pnpm --filter @clearway/shared build && pnpm --filter clearway-web build",

@@ -28,7 +28,7 @@
 | **T81** | 3D DIGITAL TWIN REAL-MAP UPGRADE | D | T64, T77, T79, T80 | **PASS** (Three.js HCMC map, SUMO trajectories and separate ROI replay), field camera **BLOCKED_EXTERNAL** | [T81.md](task-reports/T81.md) |
 | **T82** | DISPATCH COMMAND CENTER UI & REALTIME EVENTS | D | T62, T76, T77, T80, T81 | **PASS** (signed demo dispatch, WebSocket resync, two legs and recovery), field camera **BLOCKED_EXTERNAL** | [T82.md](task-reports/T82.md) |
 | **T83** | BENCHMARK & ABLATION V2 | E | T74, T78, T80 | **PASS** (270 matched SUMO trials, 30 preserved horizon failures and complete extensions, paired 95% intervals) | [T83.md](task-reports/T83.md) |
-| **T84** | DEMO PACKAGE & OPERATOR ACCEPTANCE | E | T82, T83 | PENDING | — |
+| **T84** | DEMO PACKAGE & OPERATOR ACCEPTANCE | E | T81, T82, T83 | **PASS** (offline paired replay and automated operator checks, human sign-off pending) | [T84.md](task-reports/T84.md) |
 | **T85** | GITHUB, TECHNICAL DOCS, ALL README V2 | E | T83, T84 | PENDING | — |
 | **T86** | ADVANCED LEARNING & FIELD PILOT PLAN | E | T83 | PENDING | — |
 | **T87–T110** | Integration, AI Training, Multi-EV, QA & Final Release | F–H | T85, T86 | PENDING | — |

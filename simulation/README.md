@@ -128,6 +128,10 @@ The browser assets use SUMO metres in UTM 48N with the network offset. The local
 
 The default rebuild reuses the committed [footprints](../apps/web/public/twin/footprints.json). To regenerate them, supply the original T79 OSM response via `--osm PATH` with pyproj and Shapely installed. The derivative records the source URL, retrieval time, raw checksum and projection. It includes valid closed building ways outside relations, at least 8 m² and more than 8 m to at most 155 m from the route. Buildings use a uniform illustrative 8 m extrusion. Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
+## Operator replay export (T84)
+
+The [offline recording](../apps/web/public/demo/recording.js) ships with the browser demo. To rebuild, use the T83 environment with SUMO 1.29.0 and run `python -m simulation.experiments.export_operator_demo` from the repository root. The [exporter](experiments/export_operator_demo.py) reruns the reference trace and the medium seed 84 B2/B4 pair. It compares decisions, realized events and metrics with T83 before exporting. T76 provides a local advisory and T81 supplies the project-owned clip. [Operator guide](../docs/v2/T84-operator.md)
+
 ## Paired benchmark (T83)
 
 Run from the repository root with the Python dependencies in `requirements.txt` and both `sumo` and `netconvert` on PATH. The archived run uses SUMO 1.29.0. This command creates a fresh local directory and runs all nine scenarios and five seeds with six policies each.

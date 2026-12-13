@@ -335,6 +335,12 @@ Truy cập trên trình duyệt:
 
 ---
 
+### Demo ngoại tuyến 5 phút · T84
+
+Chạy `npm run demo` từ thư mục gốc, mở [trang demo](http://127.0.0.1:4174/) rồi chọn **Phát**. Bạn cũng có thể mở trực tiếp [index.html](apps/web/public/demo/index.html) trên máy sau khi tải đủ thư mục `apps/web/public/demo`. Bản ghi có sẵn hai lượt SUMO cùng seed, chạy được khi tắt mạng và không cần khởi động API hay nhập khóa.
+
+[Kịch bản trình diễn và phiếu nghiệm thu](docs/v2/T84-operator.md) · [Ảnh chụp, nguồn dữ liệu và cách tạo ZIP](docs/v2/task-reports/T84.md)
+
 ### Dispatch · Điều phối mô phỏng T82
 
 OBSERVE và REPLAY chỉ đọc. Để thử SIMULATION trên Windows, chọn một khóa demo riêng có ít nhất 32 byte. Nhập khóa đó trước khi khởi động API và nhập lại trong ô **Demo operator key** trên web. Dùng cùng một cửa sổ PowerShell cho hai lệnh sau.
