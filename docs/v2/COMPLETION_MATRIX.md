@@ -23,7 +23,7 @@
 | **T76** | NETWORK ADVISORY & VMS | C | T72, T75 | **PASS** (zone-scoped mock feed, expiring map and 3D LED advisories) | [T76.md](task-reports/T76.md) |
 | **T77** | CORRIDOR READINESS & HANDOVER | C | T75, T76 | **PASS** (simulation readiness and expiring operator handover proposal) | [T77.md](task-reports/T77.md) |
 | **T78** | MISSION SAFETY, SECURITY & RECOVERY V2 | C | T72, T77 | **PASS** (authenticated single-worker demo, per-link recovery and simulator fallback) | [T78.md](task-reports/T78.md) |
-| **T79** | HCMC ROAD NETWORK SUMO SCENARIO | D | T64, T75 | PENDING | — |
+| **T79** | HCMC ROAD NETWORK SUMO SCENARIO | D | T64, T75 | **PASS** (four-signal OSM corridor and six reproducible SUMO cases), field calibration **BLOCKED_EXTERNAL** | [T79.md](task-reports/T79.md) |
 | **T80** | LIVE-SEEDED SHADOW SIMULATION | D | T66, T79 | PENDING | — |
 | **T81** | 3D DIGITAL TWIN REAL-MAP UPGRADE | D | T64, T79 | PENDING | — |
 | **T82** | DISPATCH COMMAND CENTER UI & REALTIME EVENTS | D | T62, T77, T81 | PENDING | — |

@@ -1,0 +1,120 @@
+{
+  "scenario": "hcmc_dien_bien_phu_v1",
+  "mode": "ISOLATED_SUMO",
+  "source": "SIMULATED_DEMAND",
+  "time_basis": "seconds from simulated departure clock origin at 0",
+  "map_attribution": "\u00a9 OpenStreetMap contributors",
+  "map_license": "https://www.openstreetmap.org/copyright",
+  "simulator": "Eclipse SUMO sumo 1.29.0",
+  "network_sha256": "f4f7b7f6a3fa40ca7e0b50c58f695a57fbaefe1c5aedf0d88edf2ab7ab3b463f",
+  "route": [
+    "408246393#0",
+    "408246393#1",
+    "408246393#2",
+    "408246393#3",
+    "408246393#4",
+    "408246393#5",
+    "408246393#6"
+  ],
+  "runs": [
+    {
+      "mix": "balanced",
+      "seed": 79,
+      "emergency_braking_warnings": [
+        "Warning: Vehicle 'side_411926403_111' performs emergency braking on lane '658328100#0_1' with decel=10.00, wished=4.50, severity=1.00, time=130.50.",
+        "Warning: Vehicle 'main_122' performs emergency braking on lane '408246393#4_3' with decel=9.00, wished=4.50, severity=1.00, time=231.00."
+      ],
+      "vehicles": {
+        "motorcycle": 71,
+        "car": 70,
+        "bus": 9,
+        "ambulance": 1
+      },
+      "scene_s": 139.0,
+      "arrival_s": 273.0,
+      "demand_sha256": "f2ee705f6295306027c3b65aed7d1e944220b71448e40ee3beb378d87de602c6",
+      "trace_sha256": "0f1310723736697ac5414a994ea7a405a3343f5507aed3bb29acace7e044190d"
+    },
+    {
+      "mix": "balanced",
+      "seed": 80,
+      "emergency_braking_warnings": [],
+      "vehicles": {
+        "motorcycle": 67,
+        "car": 68,
+        "bus": 15,
+        "ambulance": 1
+      },
+      "scene_s": 135.5,
+      "arrival_s": 187.0,
+      "demand_sha256": "2d53f139588516d07f3a51425fbb8d0303815bce4aeb919559a8dc36a9244e48",
+      "trace_sha256": "cf2b23cbfa654a3a0ba426fbfdee7ba35c7dbb22bb95ab1a5cbb4ed109b06d8b"
+    },
+    {
+      "mix": "balanced",
+      "seed": 81,
+      "emergency_braking_warnings": [
+        "Warning: Vehicle 'main_116' performs emergency braking on lane '408246393#2_1' with decel=9.00, wished=4.50, severity=1.00, time=138.50."
+      ],
+      "vehicles": {
+        "car": 68,
+        "motorcycle": 71,
+        "bus": 11,
+        "ambulance": 1
+      },
+      "scene_s": 141.5,
+      "arrival_s": 273.0,
+      "demand_sha256": "d4fcb6f1f62dd3d104b776d35b916621ad043456eb07cc22d0c8dc9e760e75ac",
+      "trace_sha256": "411c019fba695ff7d1cf66ecac5ac0ccfed746d0f7b9e37a113d696891fd1743"
+    },
+    {
+      "mix": "motorcycle_heavy",
+      "seed": 79,
+      "emergency_braking_warnings": [],
+      "vehicles": {
+        "motorcycle": 119,
+        "car": 25,
+        "bus": 6,
+        "ambulance": 1
+      },
+      "scene_s": 136.0,
+      "arrival_s": 187.0,
+      "demand_sha256": "d92b8eecb684570f23a5afcc1615df0203e31a77d3f814d5fd5c6ed6340743af",
+      "trace_sha256": "53bc1b0d2b5ee9fca90519e7eecbe541d6975c9f0f309908032da1a89df7c64b"
+    },
+    {
+      "mix": "motorcycle_heavy",
+      "seed": 80,
+      "emergency_braking_warnings": [
+        "Warning: Vehicle 'side_411926415_146' performs emergency braking on lane ':411926415_8_0' with decel=10.00, wished=4.50, severity=1.00, time=189.50."
+      ],
+      "vehicles": {
+        "motorcycle": 105,
+        "car": 37,
+        "bus": 8,
+        "ambulance": 1
+      },
+      "scene_s": 134.0,
+      "arrival_s": 184.5,
+      "demand_sha256": "5a4212cc7b0827d3c00269cf48c6f7fb6a5fbec79466bd3d15b6bf7360cee900",
+      "trace_sha256": "30114cd0a395a72f2cc92d1cc4548dad29ed04b8cc6ddc4d900e4c9a9f9f4deb"
+    },
+    {
+      "mix": "motorcycle_heavy",
+      "seed": 81,
+      "emergency_braking_warnings": [
+        "Warning: Vehicle 'main_170' performs emergency braking on lane '408246393#2_3' with decel=9.00, wished=4.50, severity=1.00, time=189.00."
+      ],
+      "vehicles": {
+        "motorcycle": 109,
+        "car": 36,
+        "bus": 5,
+        "ambulance": 1
+      },
+      "scene_s": 136.0,
+      "arrival_s": 187.0,
+      "demand_sha256": "05e13684b0c91b88ff9e29ab758e5702028bb072d8fc83a941854a1233e2a5b5",
+      "trace_sha256": "f88e7573fdce2af05ccad9f1970acb9efd1a1d756ae6b2b944b839f40ab2e17c"
+    }
+  ]
+}

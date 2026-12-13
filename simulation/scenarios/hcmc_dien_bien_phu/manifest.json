@@ -1,0 +1,60 @@
+{
+  "id": "hcmc_dien_bien_phu_v1",
+  "mode": "ISOLATED_SUMO",
+  "simulator": "Eclipse SUMO 1.29.0",
+  "map": {
+    "source": "https://api.openstreetmap.org/api/0.6/map?bbox=106.6834,10.7700,106.6947,10.7840",
+    "retrieved_utc": "2026-12-13T01:45:52Z",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "copyright": "https://www.openstreetmap.org/copyright",
+    "extract": "corridor.osm.xml",
+    "sha256": "9893427d40c7be2635ebc4c735711425da4c5f9db667a329320ec1e4d24dc0b2",
+    "scope": "Selected road centerlines clipped at existing nodes. Local access alleys, buildings and boundary intersections omitted. No restriction relation applies to the selected through movement.",
+    "crs": "WGS84",
+    "main_way": "408246393",
+    "street": "Điện Biên Phủ",
+    "length_m": 1049.5,
+    "lanes": 3,
+    "oneway": true,
+    "route_nodes": ["411918640", "411926054", "3257247348", "411917834", "411926607", "411926415", "411926403", "411926532"],
+    "missing_maxspeed_kmh": 40,
+    "geometry_assumptions": "Default SUMO lane widths and missing lane counts. Sidewalks on both sides. Crosswalks inferred from sidewalks. Main-way signal heads grouped at intersections. Boundary signal heads excluded."
+  },
+  "signals": {
+    "411917834": {"street": "Bà Huyện Thanh Quan", "osm_signal_nodes": ["13625475217", "13625475216"], "feeder": "516182048", "exit": "327048054", "turn": "l"},
+    "411926607": {"street": "Trương Định", "osm_signal_nodes": ["12482698513", "12482698512"], "feeder": "654858471", "exit": "1222962347", "turn": "r"},
+    "411926415": {"street": "Trần Quốc Thảo", "osm_signal_nodes": ["411926415"], "feeder": "35114553", "exit": "694973742", "turn": "l"},
+    "411926403": {"street": "Lê Quý Đôn", "osm_signal_nodes": ["411926403"], "feeder": "658328100#0", "exit": "658328100#1", "turn": "r"}
+  },
+  "program": {
+    "source": "SIMULATED_FIXED_TIME",
+    "id": "HCMC_PROTECTED_V1",
+    "arterial_s": 36, "side_s": 16, "pedestrian_s": 15,
+    "yellow_s": 4, "all_red_s": 3, "pedestrian_clearance_s": 10
+  },
+  "mission": {
+    "source": "SIMULATED_DISPATCH",
+    "depart_s": 60,
+    "scene": {"lane": "408246393#4_1", "position_m": 82, "dwell_s": 20},
+    "hospital": {"lane": "408246393#6_1", "position_m": 155},
+    "behavior": "Use the same demand file for each baseline. Ambulance shape with passenger permissions, fixed speed factor, standard right-of-way and collision checks. No blue-light device."
+  },
+  "demand": {
+    "source": "SIMULATED_DEMAND",
+    "measured_inputs": null,
+    "calibration": "BLOCKED_EXTERNAL",
+    "fleet": "Vehicle dimensions from corridor_spillback_emergency.rou.xml. Centered lateral alignment, no lateral pushing or sublane preference and 0.6 m minimum lateral gap.",
+    "feeder_routing": "Every third departure turns onto the arterial. Other departures cross the arterial.",
+    "seeds": [79, 80, 81],
+    "mixes": {
+      "balanced": {"motorcycle": 45, "car": 50, "bus": 5},
+      "motorcycle_heavy": {"motorcycle": 75, "car": 23, "bus": 2}
+    },
+    "arterial_interval_s": 2,
+    "feeder_interval_s": 12,
+    "depart_until_s": 180,
+    "end_s": 720,
+    "step_s": 0.5
+  }
+}

@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" generator="ClearWayAI T79 corridor subset" attribution="OpenStreetMap contributors" license="ODbL 1.0">
+  <node id="411917832" lat="10.7785370" lon="106.6865528" version="4" timestamp="2025-11-20T10:32:16Z" />
+  <node id="411917833" lat="10.7787824" lon="106.6862869" version="4" timestamp="2025-11-20T10:32:16Z" />
+  <node id="411917834" lat="10.7789718" lon="106.6860858" version="9" timestamp="2026-10-15T12:48:40Z" />
+  <node id="411918618" lat="10.7819193" lon="106.6901860" version="3" timestamp="2025-08-10T02:55:26Z" />
+  <node id="411918640" lat="10.7768944" lon="106.6838744" version="7" timestamp="2025-12-19T08:10:06Z" />
+  <node id="411919619" lat="10.7816342" lon="106.6880308" version="3" timestamp="2025-06-25T04:44:52Z" />
+  <node id="411926049" lat="10.7774209" lon="106.6853982" version="3" timestamp="2013-03-29T04:13:32Z" />
+  <node id="411926054" lat="10.7771974" lon="106.6841936" version="8" timestamp="2025-12-19T08:10:06Z" />
+  <node id="411926403" lat="10.7823954" lon="106.6896689" version="9" timestamp="2025-12-19T08:10:06Z">
+    <tag k="highway" v="traffic_signals" />
+  </node>
+  <node id="411926415" lat="10.7812471" lon="106.6884593" version="8" timestamp="2026-09-28T18:38:38Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+  </node>
+  <node id="411926532" lat="10.7834531" lon="106.6907830" version="12" timestamp="2026-09-20T20:15:01Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="411926607" lat="10.7800648" lon="106.6872153" version="7" timestamp="2026-09-21T06:20:24Z" />
+  <node id="3081520486" lat="10.7781194" lon="106.6844284" version="3" timestamp="2025-12-19T08:10:06Z" />
+  <node id="3257247348" lat="10.7778559" lon="106.6848872" version="3" timestamp="2025-12-19T08:10:06Z" />
+  <node id="4013900152" lat="10.7781952" lon="106.6869230" version="4" timestamp="2025-07-07T21:50:21Z" />
+  <node id="4035870191" lat="10.7763265" lon="106.6856829" version="2" timestamp="2025-11-02T01:51:44Z" />
+  <node id="4932267125" lat="10.7782467" lon="106.6842069" version="2" timestamp="2025-12-19T08:10:06Z" />
+  <node id="5772027667" lat="10.7827429" lon="106.6900349" version="4" timestamp="2025-12-19T08:10:06Z" />
+  <node id="5778212332" lat="10.7783709" lon="106.6854296" version="3" timestamp="2025-12-19T08:10:06Z" />
+  <node id="5778300404" lat="10.7792366" lon="106.6856495" version="3" timestamp="2025-11-27T05:07:29Z" />
+  <node id="5778300406" lat="10.7807024" lon="106.6890494" version="1" timestamp="2018-07-23T04:06:07Z" />
+  <node id="5778300411" lat="10.7795061" lon="106.6866254" version="3" timestamp="2025-12-19T08:10:06Z" />
+  <node id="5778300416" lat="10.7795116" lon="106.6878009" version="3" timestamp="2024-05-01T05:31:29Z" />
+  <node id="5778300423" lat="10.7806546" lon="106.6878352" version="5" timestamp="2025-12-19T08:10:06Z" />
+  <node id="10725627685" lat="10.7809993" lon="106.6881983" version="3" timestamp="2025-12-19T08:10:06Z" />
+  <node id="12482698512" lat="10.7799174" lon="106.6873566" version="2" timestamp="2026-03-07T18:35:58Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="12482698513" lat="10.7799883" lon="106.6871363" version="6" timestamp="2026-10-15T12:48:40Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="12482698515" lat="10.7805701" lon="106.6864552" version="3" timestamp="2026-03-08T08:09:25Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="12606344449" lat="10.7817731" lon="106.6878809" version="1" timestamp="2025-02-21T07:16:51Z" />
+  <node id="12923547884" lat="10.7795127" lon="106.6851977" version="2" timestamp="2025-07-07T21:50:21Z">
+    <tag k="button_operated" v="no" />
+    <tag k="crossing" v="traffic_signals" />
+    <tag k="crossing:island" v="no" />
+    <tag k="crossing:markings" v="zebra" />
+    <tag k="highway" v="crossing" />
+    <tag k="traffic_signals:sound" v="no" />
+    <tag k="traffic_signals:vibration" v="no" />
+  </node>
+  <node id="13625475216" lat="10.7790490" lon="106.6859607" version="1" timestamp="2026-03-07T18:35:58Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="13625475217" lat="10.7788874" lon="106.6859985" version="2" timestamp="2026-09-21T06:20:24Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="forward" />
+  </node>
+  <node id="14203056185" lat="10.7814475" lon="106.6906979" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="highway" v="traffic_signals" />
+    <tag k="traffic_signals" v="signal" />
+    <tag k="traffic_signals:direction" v="backward" />
+  </node>
+  <node id="14203056198" lat="10.7799626" lon="106.6873133" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203056199" lat="10.7801413" lon="106.6872957" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203056200" lat="10.7800974" lon="106.6871663" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203086101" lat="10.7800288" lon="106.6871781" version="2" timestamp="2026-10-15T12:48:40Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203086113" lat="10.7790217" lon="106.6860060" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203086114" lat="10.7789194" lon="106.6860316" version="2" timestamp="2026-10-15T12:48:40Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203086115" lat="10.7788877" lon="106.6861737" version="1" timestamp="2026-09-21T06:20:24Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14203086116" lat="10.7790375" lon="106.6861537" version="2" timestamp="2026-10-15T12:48:40Z">
+    <tag k="crossing" v="uncontrolled" />
+    <tag k="crossing:markings" v="yes" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <node id="14301711906" lat="10.7830894" lon="106.6889146" version="1" timestamp="2026-10-20T06:11:03Z">
+    <tag k="crossing" v="traffic_signals" />
+    <tag k="highway" v="crossing" />
+  </node>
+  <way id="408246393" version="30" timestamp="2026-09-21T06:20:24Z">
+    <nd ref="411918640" />
+    <nd ref="411926054" />
+    <nd ref="3257247348" />
+    <nd ref="5778212332" />
+    <nd ref="13625475217" />
+    <nd ref="14203086114" />
+    <nd ref="411917834" />
+    <nd ref="14203086116" />
+    <nd ref="5778300411" />
+    <nd ref="12482698513" />
+    <nd ref="14203086101" />
+    <nd ref="411926607" />
+    <nd ref="14203056199" />
+    <nd ref="5778300423" />
+    <nd ref="10725627685" />
+    <nd ref="411926415" />
+    <nd ref="411926403" />
+    <nd ref="5772027667" />
+    <nd ref="411926532" />
+    <tag k="highway" v="primary" />
+    <tag k="lanes" v="3" />
+    <tag k="maxspeed" v="60" />
+    <tag k="name" v="Điện Biên Phủ" />
+    <tag k="name:en" v="Dien Bien Phu Street" />
+    <tag k="name:th" v="ถนนเดียนเบียนฟู" />
+    <tag k="name:vi" v="Đường Ðiện Biên Phủ" />
+    <tag k="name:zh" v="奠边府路" />
+    <tag k="old_name:1897-1955" v="Rue Legrand de la Liraye" />
+    <tag k="old_name:1955-1975" v="Đường Phan Thanh Giản" />
+    <tag k="oneway" v="yes" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="35112908" version="9" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="4035870191" />
+    <nd ref="411926054" />
+    <tag k="highway" v="residential" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Lê Ngô Cát" />
+    <tag k="name:en" v="Le Ngo Cat Street" />
+    <tag k="name:vi" v="Đường Lê Ngô Cát" />
+    <tag k="name:zh" v="黎吴吉街" />
+    <tag k="old_name" v="Rue Louis Cazeau" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="1180975825" version="9" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="4932267125" />
+    <nd ref="3081520486" />
+    <nd ref="3257247348" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Nguyễn Thông" />
+    <tag k="name:en" v="Nguyen Thong Street" />
+    <tag k="name:vi" v="Đường Nguyễn Thông" />
+    <tag k="name:zh" v="阮通路" />
+    <tag k="old_name" v="Rue des Eparges" />
+    <tag k="sidewalk" v="both" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="700026885" version="17" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="3257247348" />
+    <nd ref="411926049" />
+    <tag k="highway" v="tertiary" />
+    <tag k="name" v="Nguyễn Thông" />
+    <tag k="name:en" v="Nguyen Thong Street" />
+    <tag k="name:vi" v="Đường Nguyễn Thông" />
+    <tag k="name:zh" v="阮通路" />
+    <tag k="old_name" v="Rue des Eparges" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="327048054" version="22" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="411917834" />
+    <nd ref="14203086115" />
+    <nd ref="411917833" />
+    <nd ref="411917832" />
+    <nd ref="4013900152" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="2" />
+    <tag k="maxspeed" v="60" />
+    <tag k="name" v="Bà Huyện Thanh Quan" />
+    <tag k="name:en" v="Ba Huyen Thanh Quan Street" />
+    <tag k="name:vi" v="Đường Bà Huyện Thanh Quan" />
+    <tag k="name:zh" v="青关县夫人路" />
+    <tag k="old_name" v="Rue Pierre Flandin" />
+    <tag k="oneway" v="yes" />
+    <tag k="sidewalk" v="both" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="516182048" version="6" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="12923547884" />
+    <nd ref="5778300404" />
+    <nd ref="13625475216" />
+    <nd ref="14203086113" />
+    <nd ref="411917834" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="2" />
+    <tag k="maxspeed" v="60" />
+    <tag k="name" v="Bà Huyện Thanh Quan" />
+    <tag k="name:en" v="Ba Huyen Thanh Quan Street" />
+    <tag k="name:vi" v="Đường Bà Huyện Thanh Quan" />
+    <tag k="name:zh" v="青关县夫人路" />
+    <tag k="old_name" v="Rue Pierre Flandin" />
+    <tag k="oneway" v="yes" />
+    <tag k="sidewalk" v="both" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="654858471" version="22" timestamp="2026-10-17T11:53:45Z">
+    <nd ref="5778300416" />
+    <nd ref="12482698512" />
+    <nd ref="14203056198" />
+    <nd ref="411926607" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="3" />
+    <tag k="maxspeed" v="60" />
+    <tag k="name" v="Trương Định" />
+    <tag k="name:en" v="Truong Dinh Street" />
+    <tag k="name:vi" v="Đường Trương Định" />
+    <tag k="old_name:1897-1955" v="Rue Larégnère" />
+    <tag k="old_name:1955-1975" v="Đường Đoàn Thị Điểm" />
+    <tag k="oneway" v="yes" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="1222962347" version="8" timestamp="2026-10-13T07:49:14Z">
+    <nd ref="411926607" />
+    <nd ref="14203056200" />
+    <nd ref="12482698515" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="3" />
+    <tag k="maxspeed" v="60" />
+    <tag k="name" v="Trương Định" />
+    <tag k="name:en" v="Truong Dinh Street" />
+    <tag k="name:vi" v="Đường Trương Định" />
+    <tag k="old_name:1897-1955" v="Rue Larégnère" />
+    <tag k="old_name:1955-1975" v="Đường Đoàn Thị Điểm" />
+    <tag k="oneway" v="yes" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="35114553" version="32" timestamp="2026-09-10T10:57:45Z">
+    <nd ref="12606344449" />
+    <nd ref="411919619" />
+    <nd ref="411926415" />
+    <tag k="highway" v="secondary" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Trần Quốc Thảo" />
+    <tag k="name:en" v="Tran Quoc Thao Street" />
+    <tag k="name:th" v="ถนนจันก๊วกเถ่า" />
+    <tag k="name:vi" v="Đường Trần Quốc Thảo" />
+    <tag k="name:zh" v="陈国草路" />
+    <tag k="old_name:1906-1955" v="Rue Eyriaud des Vergnes" />
+    <tag k="old_name:1955-1975" v="Đường Trương Minh Giảng" />
+    <tag k="old_name:1975-1985" v="Đường Nguyễn Văn Trỗi" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="694973742" version="12" timestamp="2026-09-21T06:20:24Z">
+    <nd ref="411926415" />
+    <nd ref="5778300406" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Trần Quốc Thảo" />
+    <tag k="name:en" v="Tran Quoc Thao Street" />
+    <tag k="name:th" v="ถนนจันก๊วกเถ่า" />
+    <tag k="name:vi" v="Đường Trần Quốc Thảo" />
+    <tag k="name:zh" v="陈国草路" />
+    <tag k="old_name:1906-1955" v="Rue Eyriaud des Vergnes" />
+    <tag k="old_name:1955-1975" v="Đường Trương Minh Giảng" />
+    <tag k="old_name:1975-1985" v="Đường Nguyễn Văn Trỗi" />
+    <tag k="surface" v="asphalt" />
+  </way>
+  <way id="658328100" version="13" timestamp="2026-11-08T07:04:41Z">
+    <nd ref="14203056185" />
+    <nd ref="411918618" />
+    <nd ref="411926403" />
+    <nd ref="14301711906" />
+    <tag k="highway" v="tertiary" />
+    <tag k="lanes" v="2" />
+    <tag k="name" v="Lê Quý Đôn" />
+    <tag k="name:en" v="Le Quy Don Street" />
+    <tag k="name:vi" v="Đường Lê Quý Đôn" />
+    <tag k="name:zh" v="黎贵惇街" />
+    <tag k="old_name" v="Rue Barbet;Rue Barbé" />
+    <tag k="surface" v="asphalt" />
+  </way>
+</osm>

@@ -36,6 +36,23 @@ python -m simulation.traci.manager --scenario peak --seed 42
 
 ---
 
+### Điện Biên Phủ, Ho Chi Minh City (T79)
+
+Run from the repository root with SUMO and netconvert 1.29.0 on PATH. The command uses the pinned map extract offline. The first two PowerShell lines select the local Windows SUMO package when installed in the project virtual environment.
+
+```powershell
+$env:SUMO_HOME = (Resolve-Path .venv/Lib/site-packages/sumo).Path
+$env:PATH = "$env:SUMO_HOME/bin;$env:PATH"
+python -m simulation.experiments.hcmc_corridor
+sumo-gui -c simulation/output/hcmc_dien_bien_phu/balanced_79/replay.sumocfg
+```
+
+The builder writes a projected network, six runnable cases and a JSON report under `simulation/output/hcmc_dien_bien_phu`. Use `--output` to select a different directory. Each case includes the demand file, configuration, completed trips, pickup stop, actual routes, collision log and vehicle position trace. Compare `trace_sha256` for matching cases. The digest covers the simulated timesteps and excludes the run-specific SUMO header. Use the same case files and ambulance policy for all controllers in a comparison.
+
+The one-way route follows 1,049.5 m of Điện Biên Phủ and passes four modeled signals. The vehicle named `ev` parks for 20 seconds at a fictional scene and ends its trip at a simulated hospital. All demand and signal timings are simulation assumptions. The model gives each vehicle approach a separate protected stage and reserves a stage for pedestrians. Sidewalks and crossings are inferred. The case includes no pedestrian demand. [Scenario manifest](scenarios/hcmc_dien_bien_phu/manifest.json) · [Verification and limitations](../docs/v2/task-reports/T79.md)
+
+Map geometry © OpenStreetMap contributors. The clipped road database and derived network are available under ODbL 1.0. The source retains OSM identifiers, versions, coordinates and timestamps. [Clipped extract](scenarios/hcmc_dien_bien_phu/corridor.osm.xml) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
 ## 4. Standardized Baselines (`simulation/baselines`)
 
 Provides standardized signal controllers for fair, reproducible scientific benchmarking:
