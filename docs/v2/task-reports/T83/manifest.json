@@ -1,0 +1,37 @@
+{
+  "mode": "ISOLATED_SUMO",
+  "started_utc": "2026-12-13T08:50:51.494377+00:00",
+  "sumo": "Eclipse SUMO sumo 1.29.0",
+  "network_sha256": "14914f3ef3dc3276c903795ed0d0c9fe13397431d0d7335b879daae8ea5bf792",
+  "scenarios": [
+    "low",
+    "medium",
+    "high",
+    "downstream_blocked",
+    "side_road_overflow",
+    "route_change",
+    "camera_stale",
+    "two_ev",
+    "scene_near_congestion"
+  ],
+  "seeds": [
+    83,
+    84,
+    85,
+    86,
+    87
+  ],
+  "policies": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+  ],
+  "step_s": 0.5,
+  "horizon_s": 420,
+  "source": "simulation/sumo/corridor_4node",
+  "fleet": "simulation/scenarios/corridor_spillback_emergency.rou.xml",
+  "expected": 270
+}

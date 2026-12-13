@@ -48,6 +48,10 @@ The [command center](../../apps/web/src/features/dispatch/CommandCenter.tsx) at 
 
 See [T82 verification](task-reports/T82.md) for the two-leg scenario and limitations.
 
+## Paired simulation benchmark (T83)
+
+The [offline runner](../../simulation/experiments/benchmark_v2.py) branches from a fixed-time SUMO trace at the first policy decision. Each policy receives only the history preceding its decision. T74 supplies the bounded feeder grant and T75 checks the discharge window. The Safety Gateway reviews all four programs before SUMO executes them. The runner checks the resulting traffic-light traces and compares vehicle histories up to the branch. T77 evaluates observed readiness on the B approach. The [T83 report](task-reports/T83.md) defines the metrics, treatments and limits of this adapter.
+
 ## 3. Migration & Rollback Plan
 
 ### Migration Steps

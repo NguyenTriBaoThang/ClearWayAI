@@ -128,3 +128,18 @@ The browser assets use SUMO metres in UTM 48N with the network offset. The local
 
 The default rebuild reuses the committed [footprints](../apps/web/public/twin/footprints.json). To regenerate them, supply the original T79 OSM response via `--osm PATH` with pyproj and Shapely installed. The derivative records the source URL, retrieval time, raw checksum and projection. It includes valid closed building ways outside relations, at least 8 m² and more than 8 m to at most 155 m from the route. Buildings use a uniform illustrative 8 m extrusion. Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
+## Paired benchmark (T83)
+
+Run from the repository root with the Python dependencies in `requirements.txt` and both `sumo` and `netconvert` on PATH. The archived run uses SUMO 1.29.0. This command creates a fresh local directory and runs all nine scenarios and five seeds with six policies each.
+
+```powershell
+$env:SUMO_HOME = (Resolve-Path .venv/Lib/site-packages/sumo).Path
+$env:PATH = "$env:SUMO_HOME/bin;$env:PATH"
+$out = Join-Path $env:TEMP ("clearway-t83-" + [guid]::NewGuid())
+python -m simulation.experiments.benchmark_v2 --output $out
+```
+
+For a smaller run, add `--cases medium route_change --seeds 83 84`. The runner writes one JSON line per attempt. If any vehicle is unfinished after 420 s, a second pass allows 840 s for all six policies in that block. Both logs remain on disk. Use `--extend-incomplete` to finish eligible blocks after an initial pass. Use `--report-only` to regenerate tables and plots from saved logs without invoking SUMO. Both options take the same `--output` directory. Missing, failed or unmatched trials and observed collisions produce a nonzero exit. Unavailable readiness values remain blank.
+
+The [T83 report](../docs/v2/task-reports/T83.md) explains the policy mapping, observed data, paired intervals and limitations. The B2 label in this experiment refers to the previous ClearWay controller, implemented by `B3ClearWayController` in the original baseline package.
+

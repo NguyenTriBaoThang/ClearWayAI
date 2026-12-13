@@ -233,6 +233,14 @@ flowchart TD
 
 ## 📊 Kết quả Thực nghiệm Khoa học (Scientific Benchmarks)
 
+### Benchmark V2 · T83
+
+[Báo cáo T83](docs/v2/task-reports/T83.md) so sánh B0–B5 trên hành lang SUMO bốn nút, với 9 tình huống và 5 seed. Mỗi nhóm dùng chung nhu cầu, hành trình và hành vi xe cấp cứu. Báo cáo tách thời gian đến hiện trường, thời gian đến bệnh viện và ảnh hưởng tới xe dân sự. [Cách chạy lại](simulation/README.md#paired-benchmark-t83) · [Số liệu từng lượt](docs/v2/task-reports/T83/runs.csv) · [Chênh lệch và khoảng tin cậy 95%](docs/v2/task-reports/T83/paired.csv).
+
+### Bảng so sánh phiên bản trước
+
+Bảng cũ bên dưới dùng kịch bản và cách đánh số phương án riêng. Khi đánh giá V2, dùng số liệu từ báo cáo T83.
+
 Hệ thống đã trải qua kiểm nghiệm nghiêm ngặt so sánh 3 phương pháp điều phối trên hành lang 4 nút giao:
 - **Baseline B0:** Chu kỳ cố định tối ưu Webster truyền thống (Webster Fixed-time).
 - **Baseline B1:** Cắt pha cục bộ truyền thống (Reactive Local Preemption / Opticom).
