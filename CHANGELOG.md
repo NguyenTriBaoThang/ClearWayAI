@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [T90 congestion evaluation and camera overlays](docs/v2/task-reports/T90.md). The inspector hides stale readings, explains abstention and shows sensitivity to threshold changes. Flow now requires calibrated video. Four-class field validation remains BLOCKED_EXTERNAL.
+
 - Added [reviewed traffic splits, YOLO11s training, evaluation and TorchScript export](docs/v2/task-reports/T89.md). Verified pretrained inference on a single package example. Fine-tuning remains BLOCKED_EXTERNAL pending licensed, independently reviewed data.
 
 - Added [camera health reporting](docs/v2/camera-source-report.md) to Dispatch and Dashboard, optional server-side Bearer credentials, grant expiry checks and a replay-only sample exporter. Field access remains BLOCKED_EXTERNAL. Restored web compilation with the shared contract reader.

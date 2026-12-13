@@ -1,0 +1,21 @@
+{
+  "mode": "SYNTHETIC_STRESS",
+  "version": 1,
+  "roi_source": "clearway-road-replay",
+  "roi_version": 1,
+  "road_px": 888,
+  "pixels": {"s": 24, "v": 32, "l": 40},
+  "steps": 8,
+  "layouts": {
+    "FREE": ["...v............", "..s.........v...", "........l.......", "...v.........v.."],
+    "MODERATE": ["...sv..v.....l..", "..vl..vs....v...", "...vvv.....ss...", "..slv....v...l.."],
+    "HEAVY": ["..vslvv..svlv...", ".slvvvs.vvvs....", "...vlvv.lvvsv...", ".lvvsvv..vlv...."],
+    "CRITICAL": ["vvlvvsvvvvsvvv..", "svlvvvvvlvvvvvs.", "lvsvvvvvvvvvv...", "vsvvvvvvlsvvvvl."]
+  },
+  "sessions": [
+    {"id": "layout-a", "split": "train", "variant": 0, "seed": 901, "drop_rate": 0.08, "sequence": ["FREE", "MODERATE", "HEAVY", "CRITICAL", "HEAVY", "MODERATE", "FREE"]},
+    {"id": "layout-b", "split": "train", "variant": 1, "seed": 902, "drop_rate": 0.15, "sequence": ["CRITICAL", "HEAVY", "FREE", "MODERATE", "CRITICAL"]},
+    {"id": "layout-c", "split": "val", "variant": 2, "seed": 903, "drop_rate": 0.10, "sequence": ["FREE", "HEAVY", "CRITICAL", "MODERATE", "FREE"]},
+    {"id": "layout-d", "split": "test", "variant": 3, "seed": 904, "drop_rate": 0.20, "sequence": ["MODERATE", "HEAVY", "CRITICAL", "HEAVY", "FREE"]}
+  ]
+}

@@ -10,7 +10,9 @@ The [T86 research design](../docs/v2/research-plan.md) proposes calibrated ETA a
 
 [Data and model cards](../docs/v2/validation.md) separate synthetic labels from detector output. YOLO11s missed the three labeled T69 frames. For dispatch bounds, check [T71](../docs/v2/task-reports/T71.md) before choosing a movement or model.
 
-## Camera density and congestion (T69)
+## Camera density and congestion (T69, T90)
+
+The [comparison CLI](state/congestion_comparison.py) runs the registered detector on reviewed sessions and benchmarks the classifiers separately on scripted scenarios. See the [T90 model card](../models/T90-model-card.md) for selection, missing classes and limitations.
 
 In **Dashboard → Camera sources & frame preview**, select a camera to see the reason for its congestion state. The observation API returns the same result in `congestion`, alongside the camera ID, timestamps, mode, directed edge and ROI version. Replay uses its media clock. A field estimate requires a fresh capture timestamp. The legacy V1 approach estimator continues to serve its existing callers.
 
@@ -19,7 +21,8 @@ In **Dashboard → Camera sources & frame preview**, select a camera to see the 
 | `count`, `occupancy_proxy` | Detected vehicles in the ROI and the fraction of usable road pixels covered by the union of their boxes. |
 | `density_veh_per_100m2` | Count per 100 m² of visible road. The checked homography projects the same mask used for occupancy, including all static exclusions. |
 | `speed_kmh`, `queue_length_m` | T68 measurements from calibrated tracks with sufficient visibility and history. |
-| `flow_vph` | Distinct tracked vehicles crossing the finite stop line in either direction in the last ten seconds, scaled to vehicles/hour. A full, continuously tracked window is required. One crossing in ten seconds is 360 vehicles/hour. |
+| `flow_vph` | Distinct tracked vehicles crossing the finite stop line in either direction in a full ten-second window of continuously tracked, calibrated video, scaled to vehicles/hour. |
+| `switch_margin`, `uncertainty` | Distance from smoothed occupancy to the closest switching boundary. NEAR_SWITCH means the distance is at most the ROI hysteresis width. UNKNOWN has no margin. |
 | `confidence`, `freshness` | Mean vehicle detection confidence and the sample's time basis. The confidence is a detection score. |
 
 For each reviewed camera/ROI, the optional `congestion` block specifies the detector, three increasing occupancy thresholds, hysteresis margin, minimum confidence and review reference. Choose thresholds from local load scenarios and record their basis. The replay's thresholds use the size of a painted vehicle on the upper lane. Smoothing uses a two-second half-life. After initialization, a band change requires crossing the threshold plus or minus its margin. History resets on quality failure, changed ROI, reversed time or gaps over ten seconds. Missing thresholds, an unverified empty detection or low confidence give `UNKNOWN`. Missing physical measurements serialize as null. [Replay profile](../data/calibration/v2/clearway-road-replay.json)

@@ -1,0 +1,583 @@
+{
+  "generated_utc": "2026-12-13T15:13:19.571311+00:00",
+  "seed": 90,
+  "reviewed": {
+    "manifest_sha256": "cdfd50c52050a94bf2e5cf3c5c009b8d49500c2dd0df29986f04d15d8d7e53fb",
+    "detector": {
+      "model_id": "yolo11s-coco",
+      "weights_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5"
+    },
+    "mode": "DEMO_FIXTURE",
+    "comparison": {
+      "splits": {
+        "train": {
+          "frames": 0,
+          "sessions": [],
+          "support": {
+            "FREE": 0,
+            "MODERATE": 0,
+            "HEAVY": 0,
+            "CRITICAL": 0,
+            "UNKNOWN": 0
+          }
+        },
+        "val": {
+          "frames": 0,
+          "sessions": [],
+          "support": {
+            "FREE": 0,
+            "MODERATE": 0,
+            "HEAVY": 0,
+            "CRITICAL": 0,
+            "UNKNOWN": 0
+          }
+        },
+        "test": {
+          "frames": 3,
+          "sessions": [
+            [
+              "clearway-road-replay",
+              1,
+              "t65-two-lane-original"
+            ]
+          ],
+          "support": {
+            "FREE": 3,
+            "MODERATE": 0,
+            "HEAVY": 0,
+            "CRITICAL": 0,
+            "UNKNOWN": 0
+          }
+        }
+      },
+      "training_rows": 0,
+      "status": "INSUFFICIENT_TRAIN_OR_VALIDATION_LABELS",
+      "validation": {
+        "hysteresis": {
+          "macro_f1_supported_states": null,
+          "state_coverage": null,
+          "confusion_matrix": null,
+          "congestion_labels": 0,
+          "count_labels": 0,
+          "count_coverage": null,
+          "count_mae": null,
+          "occupancy_labels": 0,
+          "occupancy_coverage": null,
+          "occupancy_mae": null,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 0,
+          "critical_recall": null,
+          "false_alerts": null,
+          "false_alert_rate": null,
+          "probability_samples": 0,
+          "top_label_ece": null,
+          "p95_decision_ms": null,
+          "frames": 0
+        }
+      },
+      "selected_on_validation": null,
+      "test": {
+        "hysteresis": {
+          "macro_f1_supported_states": 0.0,
+          "state_coverage": 0.0,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 3
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 3,
+          "count_labels": 3,
+          "count_coverage": 1.0,
+          "count_mae": 1.0,
+          "occupancy_labels": 3,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.036036036036036036,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 0,
+          "critical_recall": null,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 0,
+          "top_label_ece": null,
+          "p95_decision_ms": 0.03631,
+          "frames": 3
+        }
+      }
+    },
+    "test_observations": [
+      {
+        "camera_id": "clearway-road-replay",
+        "session_id": "t65-two-lane-original",
+        "roi_version": 1,
+        "time_s": 1.0,
+        "state": "FREE",
+        "prediction": "UNKNOWN",
+        "count": 1,
+        "predicted_count": 0,
+        "occupancy": 0.036036036036036036,
+        "predicted_occupancy": 0.0,
+        "confidence": null,
+        "switch_margin": null,
+        "reason": "INSUFFICIENT_DETECTION_CONFIDENCE"
+      },
+      {
+        "camera_id": "clearway-road-replay",
+        "session_id": "t65-two-lane-original",
+        "roi_version": 1,
+        "time_s": 1.3333333333333333,
+        "state": "FREE",
+        "prediction": "UNKNOWN",
+        "count": 1,
+        "predicted_count": 0,
+        "occupancy": 0.036036036036036036,
+        "predicted_occupancy": 0.0,
+        "confidence": null,
+        "switch_margin": null,
+        "reason": "INSUFFICIENT_DETECTION_CONFIDENCE"
+      },
+      {
+        "camera_id": "clearway-road-replay",
+        "session_id": "t65-two-lane-original",
+        "roi_version": 1,
+        "time_s": 1.6666666666666667,
+        "state": "FREE",
+        "prediction": "UNKNOWN",
+        "count": 1,
+        "predicted_count": 0,
+        "occupancy": 0.036036036036036036,
+        "predicted_occupancy": 0.0,
+        "confidence": null,
+        "switch_margin": null,
+        "reason": "INSUFFICIENT_DETECTION_CONFIDENCE"
+      }
+    ]
+  },
+  "scripted": {
+    "mode": "SYNTHETIC_STRESS",
+    "design_sha256": "cf393f34010b387649c86b8deab2ba067ad160d3b182cdf43f92860423e98064",
+    "comparison": {
+      "splits": {
+        "train": {
+          "frames": 96,
+          "sessions": [
+            [
+              "layout-a",
+              1,
+              "layout-a"
+            ],
+            [
+              "layout-b",
+              1,
+              "layout-b"
+            ]
+          ],
+          "support": {
+            "FREE": 24,
+            "MODERATE": 24,
+            "HEAVY": 24,
+            "CRITICAL": 24,
+            "UNKNOWN": 0
+          }
+        },
+        "val": {
+          "frames": 40,
+          "sessions": [
+            [
+              "layout-c",
+              1,
+              "layout-c"
+            ]
+          ],
+          "support": {
+            "FREE": 16,
+            "MODERATE": 8,
+            "HEAVY": 8,
+            "CRITICAL": 8,
+            "UNKNOWN": 0
+          }
+        },
+        "test": {
+          "frames": 40,
+          "sessions": [
+            [
+              "layout-d",
+              1,
+              "layout-d"
+            ]
+          ],
+          "support": {
+            "FREE": 8,
+            "MODERATE": 8,
+            "HEAVY": 16,
+            "CRITICAL": 8,
+            "UNKNOWN": 0
+          }
+        }
+      },
+      "training_rows": 96,
+      "status": "COMPARED",
+      "validation": {
+        "hysteresis": {
+          "macro_f1_supported_states": 0.4108431614152438,
+          "state_coverage": 0.9,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 10,
+              "MODERATE": 2,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 4
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 5,
+              "HEAVY": 3,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 4,
+              "HEAVY": 4,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 8,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 0.6,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.024625439824245785,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 0,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 0,
+          "top_label_ece": null,
+          "p95_decision_ms": 0.025839999999999988,
+          "frames": 40
+        },
+        "logistic": {
+          "macro_f1_supported_states": 0.9642857142857143,
+          "state_coverage": 0.9,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 12,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 4
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 8,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 8,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 8,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 0.6,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.024625439824245785,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 1,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 36,
+          "top_label_ece": 0.2945513704832009,
+          "p95_decision_ms": 0.9446,
+          "frames": 40
+        },
+        "random_forest": {
+          "macro_f1_supported_states": 0.9642857142857143,
+          "state_coverage": 0.9,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 12,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 4
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 8,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 8,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 8,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 0.6,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.024625439824245785,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 1,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 36,
+          "top_label_ece": 0.0334201388888889,
+          "p95_decision_ms": 5.645619999999997,
+          "frames": 40
+        }
+      },
+      "selected_on_validation": "random_forest",
+      "test": {
+        "hysteresis": {
+          "macro_f1_supported_states": 0.6984629953379953,
+          "state_coverage": 1.0,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 3,
+              "MODERATE": 5,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 8,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 3,
+              "HEAVY": 13,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 3,
+              "CRITICAL": 5,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 1.075,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.042936331877750276,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 0.625,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 0,
+          "top_label_ece": null,
+          "p95_decision_ms": 0.022609999999999998,
+          "frames": 40
+        },
+        "logistic": {
+          "macro_f1_supported_states": 0.9555555555555555,
+          "state_coverage": 1.0,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 8,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 8,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 2,
+              "HEAVY": 14,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 8,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 1.075,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.042936331877750276,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 1,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 40,
+          "top_label_ece": 0.28232868303962216,
+          "p95_decision_ms": 0.9081649999999994,
+          "frames": 40
+        },
+        "random_forest": {
+          "macro_f1_supported_states": 0.9035842293906811,
+          "state_coverage": 1.0,
+          "confusion_matrix": {
+            "FREE": {
+              "FREE": 7,
+              "MODERATE": 1,
+              "HEAVY": 0,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "MODERATE": {
+              "FREE": 0,
+              "MODERATE": 7,
+              "HEAVY": 1,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "HEAVY": {
+              "FREE": 0,
+              "MODERATE": 2,
+              "HEAVY": 14,
+              "CRITICAL": 0,
+              "UNKNOWN": 0
+            },
+            "CRITICAL": {
+              "FREE": 0,
+              "MODERATE": 0,
+              "HEAVY": 0,
+              "CRITICAL": 8,
+              "UNKNOWN": 0
+            }
+          },
+          "congestion_labels": 40,
+          "count_labels": 40,
+          "count_coverage": 1.0,
+          "count_mae": 1.075,
+          "occupancy_labels": 40,
+          "occupancy_coverage": 1.0,
+          "occupancy_mae": 0.042936331877750276,
+          "queue_labels": 0,
+          "queue_coverage": null,
+          "queue_mae": null,
+          "clearance_labels": 0,
+          "clearance_mae_s": null,
+          "critical_support": 8,
+          "critical_recall": 1,
+          "false_alerts": 0,
+          "false_alert_rate": 0,
+          "probability_samples": 40,
+          "top_label_ece": 0.048046875000000024,
+          "p95_decision_ms": 7.877004999999998,
+          "frames": 40
+        }
+      }
+    }
+  }
+}

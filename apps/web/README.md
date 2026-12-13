@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[T90](../../docs/v2/task-reports/T90.md) adds the reason for a load decision, confidence, distance to the next threshold and ROI overlays. Stale frames hide the previous preview and readings. A detector count of zero can still mean missed vehicles.
+
 **Dispatch → OBSERVE** and **Dashboard → Camera sources & frame preview** share the [T88 health panel](../../docs/v2/camera-source-report.md). Check status reads metadata only. Selecting a permitted source or refreshing an observation can sample a frame under the server's grant limits. The replay has a separate media clock.
 
 For an optional Chrome check, build the web app with the default API URL. With Chrome, Playwright and the API dependencies installed, run `node apps/web/tests/camera-health.mjs` from the root with ports 3000 and 8000 available. The test starts isolated local services with remote camera ingestion disabled.

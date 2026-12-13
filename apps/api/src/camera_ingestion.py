@@ -184,12 +184,17 @@ class CameraStream:
                 traffic = gated
                 self.perception.reset()
             estimate = self.congestion.estimate(traffic, self.frame_profile, meta["freshness"])
+            if meta["freshness"] == "FRESH" and self.capture:
+                age = (datetime.now(timezone.utc) - self.capture).total_seconds()
+                if meta["duplicate"]:
+                    age = max(age, time.monotonic() - self.changed_at)
+                meta["fresh_for_s"] = max(0, self.stale_after - age)
             meta["congestion"] = asdict(estimate)
             meta["traffic_observation"] = traffic.model_dump()
-            meta["traffic_observation"]["flow_vph"] = estimate.flow_vph
-            meta["traffic_observation"]["metric_availability"]["flow_vph"] = (
-                estimate.flow_vph is not None
-            )
+            for metric in ("flow_vph", "speed_kmh", "queue_length_m"):
+                value = getattr(estimate, metric)
+                meta["traffic_observation"][metric] = value
+                meta["traffic_observation"]["metric_availability"][metric] = value is not None
             if not include_preview or not self.info.allow_preview:
                 meta["traffic_observation"]["boxes"] = None
             if not self.info.allow_preview:

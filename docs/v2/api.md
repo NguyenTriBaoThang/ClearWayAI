@@ -1,5 +1,7 @@
 # Dispatch API and state machine
 
+The camera observation endpoint returns `congestion.reason`, `uncertainty` and `switch_margin` in occupancy units. Unclassified frames return UNASSESSED and null margin. For fresh field samples `fresh_for_s` gives the remaining lifetime at response time. Replay uses media time. Stale samples must hide the preview and readings. See the [T90 comparison](task-reports/T90.md).
+
 Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http://127.0.0.1:8000/docs) and [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) describe REST bodies and response schemas. WebSocket subscription and operator signing are described below. The paths in this table are relative to /api/v2. Signed operations require the local demo operator. Signed writes also require simulation capability.
 
 | Method and path | Access and result |

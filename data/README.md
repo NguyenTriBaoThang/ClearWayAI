@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[T90](../models/T90-model-card.md) reuses the [reviewed sessions](pilots/hcmc_v2/manifest.json) and [annotation rubric](pilots/hcmc_v2/ANNOTATION_GUIDE.md). The separate [scripted layouts](pilots/congestion_v2/layouts.json) exercise the classifiers under controlled detection loss. Keep them out of field splits.
+
 The [T89 dataset card](pilots/yolo_v2/DATASET_CARD.md) defines reviewed bounding boxes, camera and session isolation, and the private field grant ledger. The versioned split is empty pending permission and annotation.
 
 The [T88 registry report](../docs/v2/camera-source-report.md) records the blocked candidates and a [sanitized local replay sample](../docs/v2/task-reports/T88-sample.json). Neither candidate has confirmed coverage on the T79 corridor.

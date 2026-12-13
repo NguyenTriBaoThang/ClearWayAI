@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T90 observation response](../../docs/v2/api.md) exposes freshness lifetime and sensitivity to occupancy changes. Only calibrated tracked video can provide speed, queue or flow. Replay and snapshots leave those fields null.
+
 Use [compat.adapt](src/compat.py) for the optional [T87 read-only projection](../../docs/v2/contracts.md). Pass missing producer context explicitly. Existing endpoints, authorization and database formats stay unchanged.
 
 Run one local worker with `npm run dev:all` from the root. [V2 REST and WebSocket reference](../../docs/v2/api.md) lists the signed routes, mode checks, revision conflicts, readiness and camera permissions. The [deployment matrix](../../docs/v2/safety.md) defines the demo boundary.

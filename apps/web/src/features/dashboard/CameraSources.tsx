@@ -32,12 +32,15 @@ type Coverage = {
 type Observation = {
   source_id: string; source_type: string; status: string; captured_at: string | null;
   ingested_at: string | null; freshness: string; preview_png?: string | null;
+  fresh_for_s?: number; mode: string; replay_frame: number | null;
   coverage?: Coverage;
   traffic_observation?: Traffic;
   congestion?: {
     state: string; reason: string; freshness: string; threshold_reference: string | null;
     count: number | null; density_veh_per_100m2: number | null; visible_area_m2: number | null;
     smoothed_occupancy: number | null; confidence: number | null; flow_vph: number | null;
+    speed_kmh: number | null; queue_length_m: number | null;
+    switch_margin: number | null; uncertainty: string; occupancy_proxy: number | null;
   };
 };
 const endpoint = API_BASE_URL + '/api/v2/cameras';
@@ -102,7 +105,7 @@ function FramePreview({ frame }: { frame: Observation }) {
         {geometry.static_masks.map((mask, i) => <polygon key={i} points={coords(mask)} fill="#ea9cff" stroke="#ea9cff" />)}
         <polyline points={coords(geometry.stop_line)} fill="none" stroke="#ffd166" />
       </svg>}
-      {vehicles && traffic?.boxes && size && <svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none"
+      {vehicles && !!traffic?.boxes?.length && size && <svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none"
         role="img" aria-label="Vehicle detections">
         {traffic.boxes.map(({ bbox: [l,t,r,b], label, confidence }, i) =>
           <g key={i}>
@@ -118,7 +121,7 @@ function FramePreview({ frame }: { frame: Observation }) {
       </svg>}
     </div>
     {geometry && <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)} /> Show ROI overlay</label>}
-    {traffic?.boxes && <label><input type="checkbox" checked={vehicles} onChange={e => setVehicles(e.target.checked)} /> Show vehicle detections</label>}
+    {!!traffic?.boxes?.length && <label><input type="checkbox" checked={vehicles} onChange={e => setVehicles(e.target.checked)} /> Show vehicle detections</label>}
     {geometry && overlay && <small className="camera-roi-legend">
       <span>Road surface</span><span>Downstream</span><span>Static mask</span><span>Stop line</span>
     </small>}
@@ -183,25 +186,14 @@ export function SourceInspector({readOnly=false,replayOnly=false}:{readOnly?:boo
     </select></label>
     {selected && <small>{selected.attribution} · {selected.rights_status}</small>}
     {selected?.rights_status === 'BLOCKED_EXTERNAL' && <p>Congestion UNKNOWN · Camera access unavailable</p>}
-    {selected && result?.source_id !== id && <small>ROI v{selected.roi_version ?? 0} · {selected.coverage_status ?? 'UNKNOWN'}</small>}
+    {selected && result?.source_id !== id && selected.roi_version > 0 && <small>ROI v{selected.roi_version} · {selected.coverage_status}</small>}
     {fallback && <button onClick={() => select(fallback)}>Open offline replay</button>}
     {selected && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
       <button onClick={() => refresh(r => r + 1)}>Refresh observation</button>}
     {!readOnly && selected && <ShadowComparison key={`${id}-${revision}`} url={`${endpoint}/${encodeURIComponent(id)}/shadow`} />}
     {error && <p role="alert">{error}</p>}
-    {!catalogError && result?.source_id === id && result && <div aria-live="polite">
-      {selected?.health?.error && selected.health.status !== result.status ?
-        <p role="status">Previous sample unavailable. Refresh the observation to check the source.</p> : <>
-      <strong>Independent camera sample · {result.source_type} · {result.status}</strong>
-      <p>Captured {result.captured_at ?? 'UNKNOWN'} · Ingested {result.ingested_at ?? 'UNKNOWN'} · Freshness {result.freshness}</p>
-      {result.coverage && <p>ROI v{result.coverage.roi_version} · {result.coverage.status}
-        {result.coverage.edge_id ? ` · ${result.coverage.edge_id} (${result.coverage.direction})` : ` · ${result.coverage.reason}`}
-        {result.coverage.metric_model && ` · Check RMSE ${result.coverage.metric_model.check_rmse_m.toFixed(3)} m`}</p>}
-      {result.preview_png && <FramePreview frame={result} />}
-      {result.traffic_observation ? <TrafficReadout traffic={result.traffic_observation} /> : <p>Vehicle counts UNKNOWN · Quality UNKNOWN</p>}
-      {result.congestion && <CongestionReadout estimate={result.congestion} />}
-      </>}
-    </div>}
+    {!catalogError && selected && result?.source_id === id && result && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
+      <CameraSample frame={result} health={selected.health} />}
   </div>;
 }
 
@@ -210,28 +202,59 @@ const reasons: Record<string, string> = {
   REVIEWED_OCCUPANCY_BANDS: 'Load band from smoothed road occupancy in the reviewed ROI.',
   NO_REVIEWED_LOAD_BANDS: 'This ROI and model have no reviewed occupancy thresholds.',
   FRESHNESS_UNKNOWN: 'The capture time is unavailable.',
+  STALE: 'This frame has expired. Refresh the observation.',
+  MODEL_RUNTIME_UNAVAILABLE: 'The detector runtime is unavailable on this server.',
+  MODEL_UNAVAILABLE: 'The detector checkpoint is unavailable.',
+  NO_REVIEWED_OBSERVATION: 'A usable frame with a reviewed ROI is required.',
 };
 
-function CongestionReadout({ estimate: e }: { estimate: NonNullable<Observation['congestion']> }) {
-  return <section aria-label="Camera congestion">
-    <strong>Congestion {e.state}</strong>
-    <p>{reasons[e.reason] ?? e.reason} · {e.freshness}</p>
-    <p>Density {e.density_veh_per_100m2 == null ? 'UNKNOWN' : `${e.density_veh_per_100m2.toFixed(2)} vehicles/100 m²`}
-      {e.visible_area_m2 == null ? ' · Surveyed road area unavailable' : ` · Visible area ${e.visible_area_m2.toFixed(1)} m²`}</p>
-    <p>Smoothed occupancy {e.smoothed_occupancy == null ? 'UNKNOWN' : `${(100*e.smoothed_occupancy).toFixed(1)}%`}
-      {' · '}Stop-line flow {e.flow_vph == null ? 'UNKNOWN' : `${e.flow_vph.toFixed(0)} vehicles/h`}</p>
-    {e.threshold_reference && <small>{e.threshold_reference}</small>}
-  </section>;
-}
-
-function TrafficReadout({ traffic }: { traffic: Traffic }) {
-  const percent = (value: number | null) => value === null ? 'UNKNOWN' : `${(value*100).toFixed(1)}%`;
-  return <section aria-label="Vehicle perception">
-    <strong>{traffic.model_id} · {traffic.quality}</strong>
-    {traffic.quality_flags.length > 0 && <p>{traffic.quality_flags.join(' · ')}</p>}
-    <p>{traffic.counts ? Object.entries(traffic.counts).map(([name,count]) => `${name} ${count}`).join(' · ') : 'Vehicle counts UNKNOWN'}</p>
-    <p>Road occupancy proxy {percent(traffic.occupancy_proxy)} · Mean detection confidence {percent(traffic.mean_confidence)}</p>
-    <p>{traffic.temporal_status} · Speed {traffic.speed_kmh == null ? 'UNKNOWN' : `${traffic.speed_kmh.toFixed(1)} km/h`} · Queue {traffic.queue_length_m == null ? 'UNKNOWN' : `${traffic.queue_length_m.toFixed(1)} m`}</p>
+function CameraSample({ frame, health }: { frame: Observation; health: Health }) {
+  const [expired, setExpired] = useState(false);
+  const { congestion: e, coverage: roi, traffic_observation: traffic } = frame;
+  const replay = frame.source_type === 'REPLAY';
+  useEffect(() => {
+    setExpired(false);
+    if (replay || frame.fresh_for_s == null) return;
+    const timer = window.setTimeout(() => setExpired(true), frame.fresh_for_s * 1000);
+    return () => window.clearTimeout(timer);
+  }, [frame, replay]);
+  const stale = expired || frame.freshness === 'STALE' || health.freshness === 'STALE';
+  const unavailable = stale || !!health.error || !['OK', 'DUPLICATE'].includes(frame.status);
+  const usable = !unavailable && traffic?.quality === 'USABLE' && roi && ['PROXY_ONLY', 'METRIC'].includes(roi.status) &&
+    (replay ? e?.freshness === 'REPLAY_TIME' : frame.freshness === 'FRESH' && e?.freshness === 'FRESH');
+  const calibrated = frame.source_type === 'VIDEO' && roi?.metric_model && traffic?.temporal_status === 'TRACKING';
+  const state = usable && e ? e.state : 'UNKNOWN';
+  const reason = stale ? 'STALE' : health.error || e?.reason || 'NO_REVIEWED_OBSERVATION';
+  const percent = (value: number) => `${(value*100).toFixed(1)}%`;
+  return <section className="camera-sample" aria-label="Camera congestion" aria-live="polite" data-state={state}>
+    <header><strong>Congestion {state}</strong><small>{frame.source_type} · {stale ? 'STALE' : e?.freshness ?? frame.freshness}</small></header>
+    <p>{reasons[reason] ?? reason}</p>
+    <small>{frame.mode}{frame.replay_frame != null && ` · Frame ${frame.replay_frame}`}
+      {frame.captured_at && ` · Captured ${utc(frame.captured_at)}`}</small>
+    {roi && <small>{roi.roi_version > 0 && `ROI v${roi.roi_version} · `}{roi.status}
+      {roi.edge_id ? ` · ${roi.edge_id} (${roi.direction})` : ` · ${roi.reason}`}
+      {roi.metric_model && ` · Check RMSE ${roi.metric_model.check_rmse_m.toFixed(3)} m`}</small>}
+    {!unavailable && frame.preview_png && <FramePreview frame={frame} />}
+    <p>Quality {unavailable ? 'UNKNOWN' : traffic?.quality ?? 'UNKNOWN'} · {traffic?.model_id}
+      {traffic?.quality_flags.map(flag => <span key={flag}> · {flag}</span>)}</p>
+    {usable && e && <>
+      <dl>
+        {e.count != null && <><dt>Vehicles detected</dt><dd>{e.count}</dd></>}
+        {e.occupancy_proxy != null && <><dt>Box occupancy proxy</dt><dd>{percent(e.occupancy_proxy)}</dd></>}
+        {e.confidence != null && <><dt>Mean detection confidence</dt><dd>{percent(e.confidence)}</dd></>}
+        {e.smoothed_occupancy != null && <><dt>Smoothed occupancy</dt><dd>{percent(e.smoothed_occupancy)}</dd></>}
+        {e.switch_margin != null && <><dt>Distance to next switch</dt><dd>{(100*e.switch_margin).toFixed(1)} pp</dd></>}
+        {roi?.metric_model && e.density_veh_per_100m2 != null && <><dt>Density</dt><dd>{e.density_veh_per_100m2.toFixed(2)} vehicles/100 m²</dd></>}
+        {roi?.metric_model && e.visible_area_m2 != null && <><dt>Visible area</dt><dd>{e.visible_area_m2.toFixed(1)} m²</dd></>}
+        {calibrated && e.speed_kmh != null && <><dt>Speed</dt><dd>{e.speed_kmh.toFixed(1)} km/h</dd></>}
+        {calibrated && e.queue_length_m != null && <><dt>Queue</dt><dd>{e.queue_length_m.toFixed(1)} m</dd></>}
+        {calibrated && e.flow_vph != null && <><dt>Stop-line flow</dt><dd>{e.flow_vph.toFixed(0)} vehicles/h</dd></>}
+      </dl>
+      {e.count === 0 && <small>No vehicles detected. The road may still be occupied.</small>}
+      {traffic?.counts && !!e.count && <small>{Object.entries(traffic.counts).map(([name,count]) => `${name} ${count}`).join(' · ')}</small>}
+      {e.uncertainty === 'NEAR_SWITCH' && <strong>Near a threshold. Small changes can switch the label.</strong>}
+      {e.threshold_reference && <small>{e.threshold_reference}</small>}
+    </>}
   </section>;
 }
 

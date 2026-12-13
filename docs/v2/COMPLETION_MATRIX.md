@@ -33,4 +33,5 @@
 | **T87** | V1/V2 GAP REVIEW & CONTRACT FREEZE | F | T61–T86 | **PASS** (read-only contracts and [86-task review](completion-matrix.md)), historical gaps remain open | [T87.md](task-reports/T87.md) |
 | **T88** | HCMC CAMERA CONNECTOR & HEALTH CHECK | F | T65, T66, T87 | **PASS** (offline replay, mock HTTP and health UI), HCMC access **BLOCKED_EXTERNAL** | [T88.md](task-reports/T88.md) |
 | **T89** | MIXED TRAFFIC DATASET & YOLO11s | F | T70, T88 | **PASS** (offline checks, pretrained inference and export), field data and fine-tuning **BLOCKED_EXTERNAL** | [T89.md](task-reports/T89.md) |
-| **T90–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T89 | PENDING | — |
+| **T90** | DENSITY CALIBRATION & CONGESTION CLASSIFICATION | F | T69, T89 | **PASS** (offline comparison, abstention and UI), field calibration and four-class human labels **BLOCKED_EXTERNAL** | [T90.md](task-reports/T90.md) |
+| **T91–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T71, T79, T90 | PENDING | — |

@@ -81,6 +81,8 @@ Mở [Dispatch](http://127.0.0.1:3000/dispatch) → **OBSERVE → Source health*
 
 Chạy `python -m ai.detection.traffic_yolo audit` để kiểm tra dữ liệu bốn lớp xe. [T89](docs/v2/task-reports/T89.md) giữ nguyên YOLO11s pretrained vì chưa có ảnh đủ điều kiện huấn luyện. Xem [quy trình gán nhãn](data/pilots/yolo_v2/DATASET_CARD.md) và [hướng dẫn chạy mô hình](models/T89-model-card.md).
 
+Mở **Dashboard → Camera sources & frame preview** để xem vùng đường, chất lượng ảnh và lý do phân loại. [T90](docs/v2/task-reports/T90.md) giữ UNKNOWN khi thiếu bằng chứng. Trên replay, YOLO11s đã bỏ sót xe trong cả ba khung có nhãn. [Kết quả so sánh mô phỏng](models/T90-model-card.md) được ghi riêng.
+
 [Đối chiếu T01–T86](docs/v2/completion-matrix.md) · [Hợp đồng V1/V2](docs/v2/contracts.md). Chạy `python scripts/check_progress.py` để kiểm tra bằng chứng đã lưu. Thêm `--strict` để báo lỗi khi còn mục chưa đạt hoặc bị chặn.
 
 [Kế hoạch nghiên cứu T86](docs/v2/research-plan.md) · [Điều kiện quan sát thực địa và sổ rủi ro](docs/v2/field-pilot.md). Các thí nghiệm mới đang ở bước đề xuất. Chưa có nguồn camera hoặc pha đèn thực địa được duyệt.

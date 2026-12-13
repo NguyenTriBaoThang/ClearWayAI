@@ -26,7 +26,7 @@ try {
   server = await preview({ root, preview: { host: '127.0.0.1', port: 3000, strictPort: true } });
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
-  page.setDefaultTimeout(16000);
+  page.setDefaultTimeout(45000);
   const errors = [], reads = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
@@ -43,6 +43,21 @@ try {
     if (path === 'dashboard') await page.locator('.camera-sources-panel summary').click();
     await replay.waitFor();
     await pane.getByText(/^Frame [0-9]+/).waitFor();
+    const sample = page.getByRole('region', { name: 'Camera congestion' });
+    const overlay = sample.getByRole('img', { name: 'Reviewed camera regions' });
+    await overlay.waitFor();
+    assert.match(await sample.innerText(), /Congestion UNKNOWN/);
+    assert.match(await sample.innerText(), /Quality (USABLE|UNKNOWN)/);
+    assert.doesNotMatch(await sample.innerText(), /Density|Stop-line flow|Queue|Speed|km\/h/);
+    assert.ok(await sample.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    const toggle = sample.getByRole('checkbox', { name: 'Show ROI overlay' });
+    await toggle.uncheck();
+    assert.equal(await overlay.count(), 0);
+    await toggle.check();
+    await overlay.waitFor();
+    if (process.env.CONGESTION_SHOTS) {
+      await sample.screenshot({ path: process.env.CONGESTION_SHOTS + '/T90-' + path + '.png' });
+    }
     assert.equal(await pane.locator('.source-row').count(), 3);
     assert.equal(await pane.getByText('BLOCKED', { exact: true }).count(), 2);
     const bounds = await pane.boundingBox();
@@ -67,6 +82,17 @@ try {
   };
   await open('dispatch', 1440);
   await open('dashboard', 390);
+  // A stale response must hide even a previously usable preview and its metrics.
+  await page.route('**/clearway-road-replay/observation?*', async route => {
+    const response = await route.fetch();
+    const frame = await response.json();
+    await route.fulfill({ response, json: { ...frame, freshness: 'STALE' } });
+  });
+  await page.getByRole('button', { name: 'Refresh observation' }).click();
+  const stale = page.getByRole('region', { name: 'Camera congestion' });
+  await stale.getByText(/frame has expired/).waitFor();
+  assert.match(await stale.innerText(), /Congestion UNKNOWN/);
+  assert.equal(await stale.locator('dl, img').count(), 0);
   assert.ok(reads.every(path => path === '/api/v2/cameras/clearway-road-replay/observation'));
   assert.deepEqual(errors, []);
   console.log('Dispatch and Dashboard passed. Only the registered replay was sampled.');

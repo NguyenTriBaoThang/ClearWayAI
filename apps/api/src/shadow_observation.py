@@ -101,7 +101,9 @@ def observed_input(info, stream) -> dict:
                     "count": band["count"],
                     "confidence": band["confidence"],
                     "occupancy": band["smoothed_occupancy"],
-                    "flow_vph": band["flow_vph"] if info.source_type == "VIDEO" else None,
+                    "flow_vph": band["flow_vph"]
+                    if info.source_type == "VIDEO" and coverage["status"] == "METRIC"
+                    else None,
                     "fallback_reason": None,
                 }
     elif info.id != REPLAY_ID:

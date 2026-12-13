@@ -56,6 +56,9 @@ class CongestionEstimate:
     occupancy_proxy: float | None = None
     smoothed_occupancy: float | None = None
     confidence: float | None = None
+    # Distance in occupancy units to the closest boundary that would switch state.
+    switch_margin: float | None = None
+    uncertainty: str = "UNASSESSED"
     speed_kmh: float | None = None
     queue_length_m: float | None = None
     flow_vph: float | None = None
@@ -82,7 +85,7 @@ class CameraCongestion:
     def _flow(self, obs: TrafficObservation, profile: ROIProfile, stamp: float) -> float | None:
         tracks = obs.trajectories
         if (
-            obs.source_type not in {"VIDEO", "REPLAY"}
+            obs.source_type != "VIDEO"
             or obs.temporal_status != "TRACKING"
             or tracks is None
             or len(tracks) != sum((obs.counts or {}).values())
@@ -158,9 +161,11 @@ class CameraCongestion:
         if self.area and obs.calibration_version == profile.roi_version:
             out.visible_area_m2 = self.area
             out.density_veh_per_100m2 = 100 * out.count / self.area
-            if obs.source_type in {"VIDEO", "REPLAY"} and obs.temporal_status == "TRACKING":
-                out.speed_kmh, out.queue_length_m = obs.speed_kmh, obs.queue_length_m
-        out.flow_vph = self._flow(obs, profile, stamp)
+        if out.visible_area_m2 and obs.source_type == "VIDEO" and obs.temporal_status == "TRACKING":
+            out.speed_kmh, out.queue_length_m = obs.speed_kmh, obs.queue_length_m
+            out.flow_vph = self._flow(obs, profile, stamp)
+        else:
+            self.wire = None
         policy = profile.congestion
         out.confidence = obs.mean_confidence
         if policy is None or policy.model_id != obs.model_id:
@@ -183,6 +188,16 @@ class CameraCongestion:
                     level -= 1
                 self.level = level
             out.state = STATES[self.level or 0]
+            level = self.level or 0
+            boundaries = []
+            if level > 0:
+                boundaries.append(thresholds[level - 1] - policy.hysteresis)
+            if level < 3:
+                boundaries.append(thresholds[level] + policy.hysteresis)
+            out.switch_margin = min(abs(self.smoothed - edge) for edge in boundaries)
+            out.uncertainty = (
+                "NEAR_SWITCH" if out.switch_margin <= policy.hysteresis else "AWAY_FROM_SWITCH"
+            )
             out.reason = "REVIEWED_OCCUPANCY_BANDS"
             out.smoothed_occupancy = self.smoothed
         if policy:

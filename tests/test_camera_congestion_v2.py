@@ -48,7 +48,7 @@ def test_reviewed_load_levels_depend_on_roi_occupancy(ratio, state):
     assert out.occupancy_proxy == ratio and out.threshold_reference
 
 
-def test_profile_specific_thresholds_and_checked_metric_area():
+def surveyed_profile():
     data = load_profile(SOURCE).model_dump()
     data["congestion"]["occupancy_bands"] = (0.2, 0.4, 0.7)
     # 0.5 metres per pixel on each axis; independent verification point.
@@ -59,7 +59,12 @@ def test_profile_specific_thresholds_and_checked_metric_area():
         "fit": pairs[:4],
         "checks": pairs[4:],
     }
-    profile = ROIProfile.model_validate(data)
+    return ROIProfile.model_validate(data)
+
+
+def test_profile_specific_thresholds_and_checked_metric_area():
+    profile = surveyed_profile()
+    data = profile.model_dump()
     out = CameraCongestion().estimate(
         sample(occupancy=0.15, calibration_version=1), profile, "FRESH"
     )
@@ -93,6 +98,7 @@ def test_missing_evidence_and_stale_cached_sample_reset_history():
     assert estimator.estimate(first, profile, "FRESH") is valid
     stale = estimator.estimate(first, profile, "STALE")
     assert stale.state == "UNKNOWN" and stale.count is stale.occupancy_proxy is None
+    assert stale.uncertainty == "UNASSESSED" and stale.switch_margin is None
     for obs in (
         sample(captured_at=None),
         sample(quality="UNKNOWN", quality_flags=["RAIN"]),
@@ -106,6 +112,20 @@ def test_missing_evidence_and_stale_cached_sample_reset_history():
     unreviewed = profile.model_copy(update={"congestion": None})
     assert estimator.estimate(sample(), unreviewed, "FRESH").reason == "NO_REVIEWED_LOAD_BANDS"
     assert estimator.estimate(sample(model_id="new model"), profile, "FRESH").state == "UNKNOWN"
+
+
+def test_switch_margin_tracks_history_and_resets_for_unknown_quality():
+    profile = load_profile(SOURCE)
+    estimator = CameraCongestion()
+    first = estimator.estimate(sample(0, 0.1), profile, "FRESH")
+    assert first.switch_margin == pytest.approx(0.023)
+    assert first.uncertainty == "AWAY_FROM_SWITCH"
+    near = estimator.estimate(sample(2, 0.13), profile, "FRESH")
+    assert near.switch_margin == pytest.approx(0.008)
+    assert near.uncertainty == "NEAR_SWITCH"
+    unknown = estimator.estimate(sample(3, quality="UNKNOWN"), profile, "FRESH")
+    assert unknown.switch_margin is None and unknown.uncertainty == "UNASSESSED"
+    assert estimator.estimate(sample(4, 0.11), profile, "FRESH").state == "MODERATE"
 
 
 def test_smoothing_hysteresis_and_temporal_resets():
@@ -127,7 +147,7 @@ def test_smoothing_hysteresis_and_temporal_resets():
 
 def test_video_rate_is_unique_crossings_per_observed_window():
     estimator = CameraCongestion()
-    profile = load_profile(SOURCE)
+    profile = surveyed_profile()
 
     def x(j):
         return 0.55 if j < 20 or 50 <= j < 70 else 0.75
@@ -137,10 +157,20 @@ def test_video_rate_is_unique_crossings_per_observed_window():
         path = VehiclePath(
             track_id=73, label="car", points=[(now - 0.1, x(i - 1), y), (now, x(i), y)]
         )
-        return sample(i / 10, source_type="VIDEO", temporal_status="TRACKING", trajectories=[path])
+        return sample(
+            i / 10,
+            source_type="VIDEO",
+            calibration_version=1,
+            temporal_status="TRACKING",
+            trajectories=[path],
+        )
 
+    uncalibrated = CameraCongestion()
+    proxy = load_profile(SOURCE)
     for i in range(100):
         assert estimator.estimate(tracked(i), profile, "FRESH").flow_vph is None
+        uncalibrated.estimate(tracked(i), proxy, "FRESH")
+    assert uncalibrated.estimate(tracked(100), proxy, "FRESH").flow_vph is None
     assert estimator.estimate(tracked(100), profile, "FRESH").flow_vph == 360
     assert estimator.estimate(tracked(105), profile, "FRESH").flow_vph is None
     for i in range(106, 206):
@@ -161,7 +191,7 @@ def test_evaluation_charges_abstentions_and_reports_empty_slices():
     assert score([])["count_mae"] is score([])["macro_f1_supported_states"] is None
 
 
-def test_stream_exposes_measured_flow_with_metadata_only_grant():
+def test_uncalibrated_replay_never_reports_metric_flow():
     clip = (Path(__file__).resolve().parents[1] / "data/cameras/traffic_replay.y4m").read_bytes()
     background = LocalReplayProvider.decode(clip, 0).image
 
@@ -185,8 +215,8 @@ def test_stream_exposes_measured_flow_with_metadata_only_grant():
         metadata, preview = stream.observe()
     observation = metadata["traffic_observation"]
     assert preview is observation["boxes"] is observation["trajectories"] is None
-    assert observation["flow_vph"] == metadata["congestion"]["flow_vph"] == 360
-    assert observation["metric_availability"]["flow_vph"]
+    assert observation["flow_vph"] is metadata["congestion"]["flow_vph"] is None
+    assert not observation["metric_availability"]["flow_vph"]
 
 
 def test_dashboard_observation_has_source_and_explicit_unknowns():

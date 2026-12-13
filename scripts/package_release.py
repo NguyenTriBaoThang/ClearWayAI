@@ -34,6 +34,13 @@ CORE_DELIVERABLES = [
     "docs/v2/contracts.md",
     "docs/v2/camera-source-report.md",
     "models/T89-model-card.md",
+    "models/T90-model-card.md",
+    "data/pilots/congestion_v2/layouts.json",
+    "data/pilots/hcmc_v2/ANNOTATION_GUIDE.md",
+    "data/pilots/hcmc_v2/manifest.json",
+    "docs/v2/task-reports/T90-comparison.json",
+    "docs/v2/task-reports/T90-dispatch.png",
+    "docs/v2/task-reports/T90-dashboard.png",
     "data/pilots/yolo_v2/DATASET_CARD.md",
     "data/pilots/yolo_v2/manifest.schema.json",
     "data/pilots/yolo_v2/manifest.json",
@@ -63,7 +70,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 90)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 91)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

@@ -61,6 +61,8 @@ def test_permitted_stream_transfers_only_reviewed_aggregates(monkeypatch, kind):
     meta["congestion"]["flow_vph"] = 360
     cached = Mock()
     cached.observe.return_value = meta, None
+    assert observed_input(info, cached)["flow_vph"] is None
+    meta["coverage"]["status"] = "METRIC"
     assert observed_input(info, cached)["flow_vph"] == (360 if kind == "VIDEO" else None)
 
 

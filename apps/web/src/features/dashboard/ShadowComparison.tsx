@@ -36,7 +36,8 @@ function Results({ result }: { result: Comparison }) {
         <strong>{o.source_id} · {o.mode}</strong>
         {o.preview_png && <img src={`data:image/png;base64,${o.preview_png}`} alt="Reviewed synthetic replay frame" />}
         <p>{o.state} · ROI count {o.count ?? 'UNKNOWN'} · {o.edge_id} ({o.direction})</p>
-        <p>Occupancy {o.occupancy == null ? 'UNKNOWN' : `${(o.occupancy*100).toFixed(1)}%`} · Flow {o.flow_vph == null ? 'UNKNOWN' : `${o.flow_vph} veh/h`}</p>
+        {o.occupancy != null && <p>Occupancy {(o.occupancy*100).toFixed(1)}%</p>}
+        {o.source_type === 'VIDEO' && o.flow_vph != null && <p>Flow {o.flow_vph} veh/h</p>}
         <p>{o.method} · Confidence {o.confidence == null ? 'Unscored' : `${(100*o.confidence).toFixed(1)}%`}</p>
         <small>{o.media_time_s == null ? `Captured ${o.captured_at}` : `Clip time ${o.media_time_s.toFixed(2)} s`} · Ingested {o.ingested_at} · {o.attribution}</small>
       </section>

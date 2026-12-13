@@ -19,11 +19,13 @@ ClearWayAI contributors generated 12 synthetic 64 × 32 frames at 6 FPS. The [ca
 | count | Detections within the eligible ROI for the sampled frame. Zero can be a detector miss. |
 | occupancy_proxy | Fraction of usable road pixels covered by the union of vehicle regions, excluding static masks. |
 | density_veh_per_100m2 | 100 × count divided by surveyed usable area in square metres. Unavailable on the replay. |
-| flow_vph | Tracked crossings of the virtual line over a valid time window, scaled to vehicles per hour. |
+| flow_vph | Tracked crossings of the virtual line in a continuous ten-second window of calibrated video, scaled to vehicles per hour. |
 | speed_kmh and queue_length_m | Require applicable calibration and temporal evidence. A single image cannot establish tracked motion. |
 | FREE, MODERATE, HEAVY, CRITICAL | ROI-specific load bands with smoothing and hysteresis. UNKNOWN indicates insufficient evidence. |
 
 Retain source ID, mode, ROI revision and capture or media clock. Stale, duplicate and occluded frames are quality signals. Do not substitute receipt time for missing capture time. A null value means unavailable. Check [perception](task-reports/T68.md) and [metric evaluation](task-reports/T69.md) before interpreting counts.
+
+The [T90 comparison](../../models/T90-model-card.md) separates reviewed replay frames from scripted load patterns. The dashboard uses the distance to the switching boundary to show when small changes in occupancy could change the label. All three labeled replay frames returned UNKNOWN.
 
 ## Model card · camera perception
 

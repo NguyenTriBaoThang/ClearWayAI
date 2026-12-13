@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import time
 from datetime import date, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Literal
@@ -162,7 +163,11 @@ def private_file(media: Path, name: str | None) -> Path:
 
 
 def run(
-    manifest_path: Path = MANIFEST, *, evaluate: bool = False, grants_path: Path | None = None
+    manifest_path: Path = MANIFEST,
+    *,
+    evaluate: bool = False,
+    grants_path: Path | None = None,
+    comparison_rows: list[dict] | None = None,
 ) -> dict:
     digest = text_digest(manifest_path)
     if manifest_path.with_suffix(".sha256").read_text(encoding="ascii").strip() != digest:
@@ -177,6 +182,18 @@ def run(
         raise ValueError("Unlisted file in the public metadata-only pilot release")
     validate_splits(manifest.sessions)
     sources = load_sources()
+    if comparison_rows is not None:
+        blocked = {
+            key.casefold()
+            for key, source in sources.items()
+            if source.rights_status != "AUTHORIZED"
+        }
+        if any(
+            s.mode == "HCMC_FIELD" and s.camera_id.casefold() in blocked for s in manifest.sessions
+        ):
+            raise ValueError("Registry references and replay cannot supply field training data")
+        if len({s.mode for s in manifest.sessions}) > 1:
+            raise ValueError("Keep field and fixture comparisons separate")
     grants = TypeAdapter(list[Grant]).validate_json(grants_path.read_bytes()) if grants_path else []
     if len({(g.camera_id, g.session_id) for g in grants}) != len(grants):
         raise ValueError("Duplicate dataset grant")
@@ -219,7 +236,13 @@ def run(
                 not grant
                 or grant.license != session.license
                 or not {"store_redacted", "annotate", "evaluate"} <= grant.uses
-                or (session.split == "train" and "train" not in grant.uses)
+                or (
+                    (
+                        session.split == "train"
+                        or (session.split == "val" and comparison_rows is not None)
+                    )
+                    and "train" not in grant.uses
+                )
             ):
                 raise ValueError("Missing dataset grant for field session")
             if isinstance(source, LocalReplay) or media.resolve().is_relative_to(ROOT):
@@ -246,9 +269,15 @@ def run(
         report["sessions"] += 1
         report["reviewed_frames"] += len(session.samples)
         predictions = check_frames(
-            session, profile, media, clip, evaluate and session.split == "test"
+            session,
+            profile,
+            media,
+            clip,
+            comparison_rows is not None or (evaluate and session.split == "test"),
         )
-        if predictions:
+        if comparison_rows is not None:
+            comparison_rows.extend(predictions)
+        if predictions and session.split == "test":
             by_source.setdefault(session.camera_id, []).extend(predictions)
     for key, rows in by_source.items():
         reports[key]["metrics"] = metrics(rows)
@@ -338,10 +367,22 @@ def check_frames(
         obs = detector.process(observation, image, profile)
         if any("MODEL_" in flag or flag == "INFERENCE_FAILED" for flag in obs.quality_flags):
             raise RuntimeError("Evaluation requires the registered YOLO11s checkpoint and runtime")
+        start = time.perf_counter_ns()
         estimate = estimator.estimate(obs, profile, "UNKNOWN" if clip else "FRESH")
+        latency_ms = (time.perf_counter_ns() - start) / 1e6
         if label:
             results.append(
                 {
+                    "camera_id": session.camera_id,
+                    "session_id": session.session_id,
+                    "split": session.split,
+                    "roi_version": session.roi_version,
+                    "mode": session.mode,
+                    "time_s": stamp,
+                    "reason": estimate.reason,
+                    "confidence": estimate.confidence,
+                    "switch_margin": estimate.switch_margin,
+                    "latency_ms": latency_ms,
                     "count": label.count,
                     "predicted_count": estimate.count,
                     "state": label.congestion,
