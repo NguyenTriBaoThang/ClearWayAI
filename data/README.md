@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+See the [T86 source inventory and read-only protocol](../docs/v2/field-pilot.md) for data minimization, review responsibilities and stop conditions. The proposal grants no access.
+
 [Camera registry](cameras/registry.json) · [Rights review](../docs/v2/source_audit.md) · [Sample definitions](../docs/v2/validation.md). The two HCMC sources are BLOCKED_EXTERNAL. Only the project-owned clip is available for the packaged replay. Keep grants, private media and credentials out of version control.
 
 Houses synthetic seed fixtures, dataset manifests, privacy scrubber pipelines, YOLO annotation datasets, and data governance checks for project fixtures.

@@ -31,9 +31,9 @@ flowchart TD
     T78 & T80 & T82 --> T83["T83: Benchmark & Ablation V2"]
     T82 & T83 --> T84["T84: Demo Package & Operator Acceptance"]
     T83 & T84 --> T85["T85: GitHub, Technical Docs & README V2"]
-    T83 --> T86["T86: Advanced Learning & Field Pilot Plan"]
+    T83 & T85 --> T86["T86: Advanced Learning & Field Pilot Plan"]
 
-    T85 --> T87["T87–T110: Full Integration, Training, Multi-EV, QA & Final Release"]
+    T85 & T86 --> T87["T87–T110: Full Integration, Training, Multi-EV, QA & Final Release"]
 ```
 
 ---

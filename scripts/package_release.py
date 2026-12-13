@@ -36,6 +36,9 @@ CORE_DELIVERABLES = [
     "docs/v2/validation.md",
     "docs/v2/safety.md",
     "docs/v2/release.md",
+    "docs/v2/research-plan.md",
+    "docs/v2/field-pilot.md",
+    "docs/v2/T86-design.json",
     "docs/v2/source_audit.md",
     "docs/v2/T84-operator.md",
     "docs/v2/task-reports/T83/manifest.json",
@@ -45,7 +48,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 86)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 87)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

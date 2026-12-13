@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 58,
+  "deliverables_count": 62,
   "files": {
     "README.md": {
-      "size_bytes": 6802,
-      "sha256": "67f171a58ea719c906c378847921f45e0867f65af198d1982d3687d8058cc564"
+      "size_bytes": 7080,
+      "sha256": "7379bbe7fdec93849f547b469b0c2650ade17b2fdff591a84704faa05124efbf"
     },
     "CHANGELOG.md": {
-      "size_bytes": 1281,
-      "sha256": "be8913b4d4591b2b53ce5d16151343cf6e7759d13e656af173db5fc8ef0e6368"
+      "size_bytes": 1483,
+      "sha256": "4813d7651e8dc998d8f8cdcfea801f3fde2dcd722f1a2c450f5c2232ff963119"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -41,16 +41,16 @@
       "sha256": "30c138eff023e7bb2e7fe4097e5fb77d70d5a37f75e6e5bfe7a5adddc43aa23b"
     },
     "simulation/README.md": {
-      "size_bytes": 11372,
-      "sha256": "953e00e02e06c9584b54d49ab5f83a66ffb11249c87b0b3513fb75d1d4057985"
+      "size_bytes": 11620,
+      "sha256": "bed12d4d961b3396023d93d9421a1c09b65abda7768a401611d39f42c6eb10f4"
     },
     "data/README.md": {
-      "size_bytes": 5364,
-      "sha256": "158fe8d8af39f2d31fd7b2bdb7cced0e2a2b62fb841c66392df17cb94bc1aff1"
+      "size_bytes": 5545,
+      "sha256": "3db7994902ef7e43bc30813b2c5b09c6ed47a5c6e231374a4cf9b04fa12d3a48"
     },
     "ai/README.md": {
-      "size_bytes": 11034,
-      "sha256": "294f78a820499f7e420ee1df193939e312d67f69b7de3c23aa96eb67e764cdb8"
+      "size_bytes": 11219,
+      "sha256": "12c9095437825d25448c6afcae2b88249f0b626cdb04e15c3bb07eb8a7f97cdc"
     },
     "models/README.md": {
       "size_bytes": 3800,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 4749,
-      "sha256": "b1d492a5d2b7ece7576b18cf28a1eaa453741245be02792045e636480b95cd74"
+      "size_bytes": 4851,
+      "sha256": "ff9300276a518156a06160341f4aaf434eff00b38bb6eb0e251fe34e8c2a399e"
     },
     "docs/v2/architecture.md": {
       "size_bytes": 4351,
@@ -87,6 +87,18 @@
     "docs/v2/release.md": {
       "size_bytes": 2938,
       "sha256": "b0c7826c22f4c0c848a785020b373a5037f88fb20f5827fbb77a8219f5cd8afd"
+    },
+    "docs/v2/research-plan.md": {
+      "size_bytes": 14872,
+      "sha256": "a0871c7e539e1aa5c4406a52c9efe42d023ac31ccfe5fd1984782178cb2be497"
+    },
+    "docs/v2/field-pilot.md": {
+      "size_bytes": 9816,
+      "sha256": "5b238baf2654f1741711691c3ab073d3b0be87383accf70dd931358dee01ae21"
+    },
+    "docs/v2/T86-design.json": {
+      "size_bytes": 1314,
+      "sha256": "7ed3e24d15b63e744ffbbc482da0b605f7f46fdce26accd29e3d3a4838d78edf"
     },
     "docs/v2/source_audit.md": {
       "size_bytes": 4136,
@@ -224,6 +236,10 @@
       "size_bytes": 4500,
       "sha256": "3f1d4e02a6e8cf50854f6bfffc7bf8d865cb5e135ccd86ca798f5165ba74e9e7"
     },
+    "docs/v2/task-reports/T86.md": {
+      "size_bytes": 3645,
+      "sha256": "c9128b085e4e3f680c177660abac10ad801660a88a86bf3258547cc7dbf19229"
+    },
     "apps/web/public/demo/index.html": {
       "size_bytes": 4773,
       "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
@@ -241,5 +257,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-13T10:31:45.953844+00:00"
+  "generated_at_utc": "2026-12-13T10:48:11.520653+00:00"
 }

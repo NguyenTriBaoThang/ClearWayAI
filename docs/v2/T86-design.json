@@ -1,0 +1,80 @@
+{
+  "task": "T86",
+  "as_of": "2026-12-13",
+  "status": "PROPOSED",
+  "mode": "ISOLATED_SUMO",
+  "reference": "task-reports/T83/manifest.json",
+  "controls": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+  ],
+  "primary_control": "B5",
+  "candidate": "MPC",
+  "ablations": [
+    "POINT",
+    "LOCAL",
+    "RULE",
+    "FIFO"
+  ],
+  "exploratory": [
+    "PPO"
+  ],
+  "seed_ranges_inclusive": {
+    "train": [
+      86001,
+      86100
+    ],
+    "validation": [
+      86101,
+      86120
+    ],
+    "calibration": [
+      86121,
+      86140
+    ],
+    "test": [
+      86141,
+      86170
+    ]
+  },
+  "dispatch_cycle_fractions": [
+    0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875
+  ],
+  "horizon_s": [
+    420,
+    840
+  ],
+  "primary_metric": "dispatch_to_scene_s",
+  "guardrails": [
+    "civilian_p95_delay_s",
+    "max_side_queue",
+    "spillback_s",
+    "recovery_s",
+    "scene_to_hospital_s",
+    "safety_violations"
+  ],
+  "field_review": {
+    "decision": "NO_GO",
+    "status": "BLOCKED_EXTERNAL",
+    "camera_candidates": [
+      "CAM_ITS_HCMC_0104",
+      "CAM_ITS_HCMC_0522"
+    ],
+    "approved_cameras": [],
+    "approved_phase_feeds": [],
+    "operator_approval": "PENDING",
+    "independent_safety_review": "PENDING",
+    "permitted_field_actions": []
+  }
+}

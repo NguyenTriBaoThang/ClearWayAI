@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T86 research design](../docs/v2/research-plan.md) proposes calibrated ETA and clearance intervals, graph forecasting and constrained planning. The proposal adds no trained model.
+
 [Data and model cards](../docs/v2/validation.md) separate synthetic labels from detector output. YOLO11s missed the three labeled T69 frames. For dispatch bounds, check [T71](../docs/v2/task-reports/T71.md) before choosing a movement or model.
 
 ## Camera density and congestion (T69)

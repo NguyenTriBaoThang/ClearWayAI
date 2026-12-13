@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Documented the [T86 SUMO research design](docs/v2/research-plan.md) and [conditional read-only pilot](docs/v2/field-pilot.md). Training remains prospective and field access remains BLOCKED_EXTERNAL.
+
 - Added two-leg simulated dispatch, directed route matching, revision checks and WebSocket recovery. [Console evidence](docs/v2/task-reports/T82.md)
 - Added a rights-aware camera registry, reviewed synthetic replay and metric availability states. The T69 detector missed all three labeled examples. HCMC field access remains BLOCKED_EXTERNAL. [Data and model cards](docs/v2/validation.md)
 - Added movement-specific forecasting, storage checks, protected discharge, bounded feeder delays, local advisory expiry and operator handover proposals. [Operating limits](docs/v2/safety.md)

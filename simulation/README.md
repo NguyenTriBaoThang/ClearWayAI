@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[T86](../docs/v2/research-plan.md) proposes a paired SUMO evaluation against B5 across the signal cycle. Its [design file](../docs/v2/T86-design.json) describes future experiments. The current T83 runner supports B0–B5 at fixed dispatch timing.
+
 For first use, open the [offline operator package](../docs/v2/T84-operator.md). For paired experiments use the [T83 methodology](../docs/v2/task-reports/T83.md) and the commands below. All signal plans remain inside the [simulation boundary](../docs/v2/safety.md).
 
 Orchestrates microscopic traffic modeling using **Eclipse SUMO** and the Python **TraCI** interface.

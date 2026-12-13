@@ -29,5 +29,5 @@
 | **T83** | BENCHMARK & ABLATION V2 | E | T74, T78, T80 | **PASS** (270 matched SUMO trials, 30 preserved horizon failures and complete extensions, paired 95% intervals) | [T83.md](task-reports/T83.md) |
 | **T84** | DEMO PACKAGE & OPERATOR ACCEPTANCE | E | T81, T82, T83 | **PASS** (offline paired replay and automated operator checks, human sign-off pending) | [T84.md](task-reports/T84.md) |
 | **T85** | GITHUB, TECHNICAL DOCS, ALL README V2 | E | T61–T84 | **PASS** (local documentation, schema checks and proposed review bundle) | [T85.md](task-reports/T85.md) |
-| **T86** | ADVANCED LEARNING & FIELD PILOT PLAN | E | T83 | PENDING | — |
+| **T86** | ADVANCED LEARNING & FIELD PILOT PLAN | E | T83, T85 | **PASS** (research design and protocol only), field pilot **BLOCKED_EXTERNAL** | [T86.md](task-reports/T86.md) |
 | **T87–T110** | Integration, AI Training, Multi-EV, QA & Final Release | F–H | T85, T86 | PENDING | — |

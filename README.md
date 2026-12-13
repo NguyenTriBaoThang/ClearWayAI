@@ -77,6 +77,8 @@ T83 so sánh B0 chu kỳ cố định, B1 phản ứng, B2 ClearWay cũ, B3 đi�
 
 ## Tài liệu và kiểm thử
 
+[Kế hoạch nghiên cứu T86](docs/v2/research-plan.md) · [Điều kiện quan sát thực địa và sổ rủi ro](docs/v2/field-pilot.md). Các thí nghiệm mới đang ở bước đề xuất. Chưa có nguồn camera hoặc pha đèn thực địa được duyệt.
+
 Chạy `npm --prefix docs-site run dev` và mở [cổng tài liệu V2](http://localhost:3001/ClearWayAI/). Trước khi đề xuất phát hành, xem [checklist v0.2.0](docs/v2/release.md).
 
 ```bash
