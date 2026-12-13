@@ -77,6 +77,8 @@ T83 so sánh B0 chu kỳ cố định, B1 phản ứng, B2 ClearWay cũ, B3 đi�
 
 ## Tài liệu và kiểm thử
 
+Mở [Dispatch](http://127.0.0.1:3000/dispatch) → **OBSERVE → Source health** để xem trạng thái từng camera. Chọn **Check status** để đọc trạng thái đã ghi hoặc **Open offline replay** để xem bản phát lại khi nguồn bị chặn. [Báo cáo nguồn camera T88](docs/v2/camera-source-report.md)
+
 [Đối chiếu T01–T86](docs/v2/completion-matrix.md) · [Hợp đồng V1/V2](docs/v2/contracts.md). Chạy `python scripts/check_progress.py` để kiểm tra bằng chứng đã lưu. Thêm `--strict` để báo lỗi khi còn mục chưa đạt hoặc bị chặn.
 
 [Kế hoạch nghiên cứu T86](docs/v2/research-plan.md) · [Điều kiện quan sát thực địa và sổ rủi ro](docs/v2/field-pilot.md). Các thí nghiệm mới đang ở bước đề xuất. Chưa có nguồn camera hoặc pha đèn thực địa được duyệt.

@@ -2,6 +2,10 @@
 
 ## V2 scope
 
+**Dispatch → OBSERVE** and **Dashboard → Camera sources & frame preview** share the [T88 health panel](../../docs/v2/camera-source-report.md). Check status reads metadata only. Selecting a permitted source or refreshing an observation can sample a frame under the server's grant limits. The replay has a separate media clock.
+
+For an optional Chrome check, build the web app with the default API URL. With Chrome, Playwright and the API dependencies installed, run `node apps/web/tests/camera-health.mjs` from the root with ports 3000 and 8000 available. The test starts isolated local services with remote camera ingestion disabled.
+
 Select **Dispatch** for OBSERVE, REPLAY or signed SIMULATION. Use [local setup and troubleshooting](../../docs/v2/operations.md) before creating a mission. The [T82 exercise](../../docs/v2/task-reports/T82.md) covers disconnects, two legs and cancellation.
 
 Modern React + Vite + TypeScript web application serving as the primary Traffic Operations Center and 3D Digital Twin command viewport.

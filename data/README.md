@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T88 registry report](../docs/v2/camera-source-report.md) records the blocked candidates and a [sanitized local replay sample](../docs/v2/task-reports/T88-sample.json). Neither candidate has confirmed coverage on the T79 corridor.
+
 See the [T86 source inventory and read-only protocol](../docs/v2/field-pilot.md) for data minimization, review responsibilities and stop conditions. The proposal grants no access.
 
 [Camera registry](cameras/registry.json) · [Rights review](../docs/v2/source_audit.md) · [Sample definitions](../docs/v2/validation.md). The two HCMC sources are BLOCKED_EXTERNAL. Only the project-owned clip is available for the packaged replay. Keep grants, private media and credentials out of version control.

@@ -27,8 +27,8 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | POST /routing/match | Match a GPS point to the graph |
 | POST /routing/reroute | Signed. Review a route change |
 | GET /routing/graph/attribution | Graph provenance |
-| GET /cameras | Source registry view and rights status |
-| GET /cameras/{source_id}/health | Source health and coverage |
+| GET /cameras | Registry, rights and [per-source health](camera-source-report.md). No frame requests |
+| GET /cameras/{source_id}/health | Latest check, coverage, freshness, error, retry delay and last successful frame metadata. No frame requests |
 | GET /cameras/{source_id}/observation | Latest eligible sample. Optional include_preview requires preview permission |
 | POST /cameras/{source_id}/shadow | Simulation capability. One local paired SUMO job at a time |
 

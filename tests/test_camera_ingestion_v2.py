@@ -273,3 +273,128 @@ def test_api_replay_blocked_sources_and_preview_rights():
         assert Image.open(io.BytesIO(base64.b64decode(meta["preview_png"]))).size == (64, 32)
     finally:
         app.dependency_overrides.pop(camera_catalog)
+
+
+def test_monitored_grant_bearer_timeout_and_retry_keep_last_good_frame(monkeypatch):
+    from secrets import token_hex
+
+    name = "CLEARWAY_CAMERA_TOKEN_TEST"
+    secret = token_hex(32)
+    monkeypatch.setenv(name, secret)
+    calls = []
+    old = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+
+    def serve(req):
+        assert req.headers["authorization"] == "Bearer " + secret
+        assert secret not in str(req.url)
+        calls.append(req.method)
+        if len(calls) == 1:
+            return reply(**{"x-capture-timestamp": datetime.now(timezone.utc).isoformat()})
+        if len(calls) == 2:
+            raise httpx.ReadTimeout("private details " + secret)
+        if len(calls) == 3:
+            return reply(429, **{"retry-after": "120"})
+        if len(calls) == 4:
+            return reply(body=picture("JPEG"), mime="image/jpeg", **{"x-capture-timestamp": old})
+        return reply(403)
+
+    camera = stream(serve, bearer_token_env=name)
+    first, _ = camera.observe()
+    good = first["last_successful_frame"]
+    assert good["ingested_at"] == first["ingested_at"]
+    assert good["captured_at"] == first["captured_at"]
+    for i, (reason, code) in enumerate(
+        [("TIMEOUT", None), ("RATE_LIMITED", 429), ("STALE", 200), ("FORBIDDEN", 403)], 2
+    ):
+        camera.next_read = 0
+        meta, preview = camera.observe(True)
+        assert meta["status"] == meta["error"] == reason
+        assert meta["http_status"] == code
+        assert meta["last_successful_frame"] == good and preview is None
+        assert meta["checked_at"] >= good["ingested_at"]
+        assert meta["freshness"] != "FRESH"
+        assert secret not in str(meta) and name not in str(meta)
+        if code == 429:
+            assert meta["retry_after_s"] >= 119
+        assert camera.health()["status"] == reason
+        assert camera.observe()[0]["error"] == reason
+        assert calls == ["GET"] * i
+    assert camera.health()["retry_after_s"] is None
+
+
+def test_grant_expiry_and_token_removal_disable_cached_previews(monkeypatch):
+    token_env = "CLEARWAY_CAMERA_TOKEN_PREVIEW"
+    monkeypatch.setenv(token_env, "mock-token")
+    calls = []
+
+    def serve(req):
+        calls.append(req.method)
+        return reply()
+
+    camera = stream(serve, bearer_token_env=token_env, cache_ttl_s=5)
+    assert camera.observe(True)[1]
+    monkeypatch.delenv(token_env)
+    assert camera.health()["error"] == "CREDENTIAL_UNAVAILABLE"
+    assert camera.observe(True)[1] is None
+    expired = stream(serve, expires_at=datetime.now(timezone.utc) - timedelta(seconds=1))
+    assert expired.observe()[0]["status"] == "GRANT_EXPIRED"
+    assert calls == ["GET"]
+    with pytest.raises(ValueError):
+        grant(bearer_token_env="PATH")
+
+
+def test_public_health_and_invalid_configuration_never_expose_grant_details(monkeypatch, tmp_path):
+    path = tmp_path / "grants.json"
+    name = "CLEARWAY_CAMERA_TOKEN_HCMC_TEST"
+    reviewed = grant(bearer_token_env=name)
+    path.write_text(json.dumps([reviewed.model_dump()]), encoding="utf8")
+    monkeypatch.setattr(settings, "CAMERA_GRANTS_FILE", str(path))
+    monkeypatch.setattr(settings, "CAMERA_POLICY_JSON", POLICY.model_dump_json())
+    monkeypatch.setattr(settings, "V2_CAMERA_INGESTION_ENABLED", True)
+    monkeypatch.delenv(name, raising=False)
+    _load_catalog.cache_clear()
+    try:
+        client = TestClient(app)
+        root = "/api/v2/cameras"
+        response = client.get(root)
+        assert response.headers["cache-control"] == "no-store"
+        rows = {row["id"]: row for row in response.json()}
+        assert rows["approved"]["health"]["error"] == "CREDENTIAL_UNAVAILABLE"
+        for suffix in ("", "/approved/health", "/approved/observation"):
+            public = client.get(root + suffix).text
+            for private in (name, HOST, reviewed.authorization_ref, str(path)):
+                assert private not in public
+        path.write_text("invalid private grant", encoding="utf8")
+        _load_catalog.cache_clear()
+        offline = client.get(root)
+        assert "invalid private grant" not in offline.text
+        assert all(row["configuration_error"] == "REMOTE_CONFIG_INVALID" for row in offline.json())
+        assert client.get(root + "/clearway-road-replay/observation").json()["status"] == "OK"
+    finally:
+        _load_catalog.cache_clear()
+
+
+def test_sanitized_registry_report_uses_only_reviewed_replay(monkeypatch):
+    from scripts.camera_source_report import sample
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Offline report attempted an HTTP request")
+
+    monkeypatch.setattr(httpx.Client, "stream", unexpected)
+    report = sample()
+    assert report["verified_field_coverage"] is None
+    rows = {row["source_id"]: row for row in report["sources"]}
+    assert len(rows) == 3
+    for key in ("CAM_ITS_HCMC_0104", "CAM_ITS_HCMC_0522"):
+        candidate = rows[key]
+        assert candidate["status"] == "BLOCKED_EXTERNAL"
+        assert candidate["last_successful_frame"] is None
+        replay = rows[candidate["fallback_id"]]
+        assert replay["source_mode"] == "DEMO_FIXTURE" and replay["status"] == "OK"
+        assert replay["captured_at"] is None and replay["freshness"] == "UNKNOWN"
+        assert 0 <= replay["last_successful_frame"]["replay_frame"] < 12
+    serialized = json.dumps(report)
+    assert all(
+        key not in serialized
+        for key in ("preview_png", "url", "authorization_ref", "token", "boxes")
+    )

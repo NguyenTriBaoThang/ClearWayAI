@@ -15,7 +15,7 @@ function fields<S extends Shape>(shape: S, value: unknown): Fields<S> {
   if (Object.keys(input).length !== Object.keys(shape).length) invalid();
   const result: Record<string, unknown> = {};
   for (const key of Object.keys(shape)) {
-    if (!Object.hasOwn(input, key)) invalid();
+    if (!Object.prototype.hasOwnProperty.call(input, key)) invalid();
     result[key] = shape[key](input[key]);
   }
   return result as Fields<S>;
@@ -69,7 +69,7 @@ export type ReviewRecord = {
 
 export function readReviewRecord(input: unknown, previousSequence = 0): ReviewRecord {
   const kind = object(input).kind;
-  if (typeof kind !== 'string' || !Object.hasOwn(shapes, kind)) invalid();
+  if (typeof kind !== 'string' || !Object.prototype.hasOwnProperty.call(shapes, kind)) invalid();
   const row = fields({ ...header, kind: choice(kind), ...shapes[kind as Kind] }, input) as ReviewRecord;
   if (row.kind === 'Readiness' && row.state === 'READY' &&
       (row.valid_until_s === null || row.valid_until_s <= row.timestamp_s)) invalid();

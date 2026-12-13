@@ -119,6 +119,12 @@ python -m pytest apps/api/tests/ -v
 
 ## Camera ingestion (T66)
 
+### T88 · Registry health and optional authentication
+
+The [source report](../../docs/v2/camera-source-report.md) explains timestamps and errors. The catalog returns a compact `health` object per source. Catalog and health requests perform no remote reads. An invalid deployment configuration disables the grant list and reports `REMOTE_CONFIG_INVALID` while keeping the local registry available.
+
+For a reviewed API that requires Bearer authentication, set the grant's optional `bearer_token_env` to a dedicated API process variable named `CLEARWAY_CAMERA_TOKEN_<ID>` using uppercase letters, digits or underscores. Supply the value through the deployment secret store. Keep credentials out of URLs, Git and browser variables. A missing or malformed token stops the request. For time-limited permission, set `expires_at` to the approved ISO 8601 deadline with timezone. Expiry blocks cached previews as well as new reads. Existing grants without these fields retain their T66 behavior. Restart the worker after changing or revoking a grant file. Both field candidates remain blocked.
+
 The default camera catalog uses the T65 registry and runs offline. In **Dashboard →
 Camera sources & frame preview**, select a source and refresh the observation. A blocked
 portal candidate exposes its fallback ID. Opening that replay shows the fixture's ID,

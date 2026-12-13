@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 66,
+  "deliverables_count": 71,
   "files": {
     "README.md": {
-      "size_bytes": 7353,
-      "sha256": "db850136f1b9c0ea15dfb1de1f29c32e9f0a2f4f9bdb9bf5b6e117912232acb6"
+      "size_bytes": 7683,
+      "sha256": "837550c5db99dd05bcc8e1f35dd142c8f3a7cf324c33a72a0876961e5860902d"
     },
     "CHANGELOG.md": {
-      "size_bytes": 1776,
-      "sha256": "77123bd656f3e3eace08bb8dd2eabef5ccd40e7207adf28066807b3860a24647"
+      "size_bytes": 2064,
+      "sha256": "a295ffe754a4c9be4a7c043127abbcc42edfa8f8c59754759f1755a3943e174c"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -29,12 +29,12 @@
       "sha256": "38f74fc557f6c32767557f260576884a84335023a6b0777daba44aca504f6d2e"
     },
     "apps/api/README.md": {
-      "size_bytes": 12960,
-      "sha256": "4a5a673b4fab3a726890a134b98a6633aa022a74c6d12721bcaf6b661f5726e7"
+      "size_bytes": 14047,
+      "sha256": "db3848d152a12bfda113bf98dca0c3d577af9193e1f0c997d007ba37adccfb07"
     },
     "apps/web/README.md": {
-      "size_bytes": 8042,
-      "sha256": "7e72d7c8bd1f888539633b26a955768d46daa3a39acf260bd2eafb5af9f2a703"
+      "size_bytes": 8681,
+      "sha256": "a9ad8dbcbdc2612b58c2f58115e11dc260bbe59548ce5dd6c2902ea602f66966"
     },
     "controller/README.md": {
       "size_bytes": 31737,
@@ -45,8 +45,8 @@
       "sha256": "bed12d4d961b3396023d93d9421a1c09b65abda7768a401611d39f42c6eb10f4"
     },
     "data/README.md": {
-      "size_bytes": 5545,
-      "sha256": "3db7994902ef7e43bc30813b2c5b09c6ed47a5c6e231374a4cf9b04fa12d3a48"
+      "size_bytes": 5781,
+      "sha256": "e2285dd2ee6767ac681acb9f5a3a0087184a14c957c1e678d94ac96ebdcc89ef"
     },
     "ai/README.md": {
       "size_bytes": 11495,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 5035,
-      "sha256": "b4de97e86287b0d1b33b5c179bb6c2645d6a18ff3acfe32339ea45aaabe84de9"
+      "size_bytes": 5225,
+      "sha256": "2f222fa4bbc7edcb6dd275b0ed3d3d3a85ef88620c2a650111822ade3a5d81c7"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -71,6 +71,22 @@
     "docs/v2/contracts.md": {
       "size_bytes": 6330,
       "sha256": "1c6bc464623d460d9aed3f677cb72f21fd05c3d65e832f3cd7e4288fe12b7fbe"
+    },
+    "docs/v2/camera-source-report.md": {
+      "size_bytes": 5321,
+      "sha256": "1954b5b65ed9bc70824993f69fac974c8ddea9b1d5d59ffbc79eda6c0d387713"
+    },
+    "docs/v2/task-reports/T88-sample.json": {
+      "size_bytes": 1846,
+      "sha256": "16bd398f997fd7d8e41600dbedc5696861624ea8bc48d1614441f8efac403afb"
+    },
+    "docs/v2/task-reports/T88-dispatch.png": {
+      "size_bytes": 29555,
+      "sha256": "b3b63a7373cf13aba0e195b860dbccf04099554d03bd93d714428fead937dd91"
+    },
+    "docs/v2/task-reports/T88-dashboard.png": {
+      "size_bytes": 24384,
+      "sha256": "a4c6b0cdd25e47912615228b12ff6a780318267de33025a785f2af3a9a989c44"
     },
     "docs/v2/task-reports/T87-regression.json": {
       "size_bytes": 11109,
@@ -85,8 +101,8 @@
       "sha256": "3af845ef38becc1633e5c7b61818c28e15315807c3a0306abdeac8795f79b7e6"
     },
     "docs/v2/api.md": {
-      "size_bytes": 6032,
-      "sha256": "e65cc9f19d7771ac7dea5f6f66f41ad7b14e7108f3900eeb383fbe80c56d5b28"
+      "size_bytes": 6159,
+      "sha256": "6102658adc2b2d067f0afa16d3c96285f13902f01ec011bb89a8f0f7590dd9c1"
     },
     "docs/v2/validation.md": {
       "size_bytes": 4743,
@@ -256,6 +272,10 @@
       "size_bytes": 8400,
       "sha256": "9f2b6e488aae8766e87fec0183047c00156fbddfef0bb3ccbc0eae6abb73ab86"
     },
+    "docs/v2/task-reports/T88.md": {
+      "size_bytes": 5036,
+      "sha256": "bee4da96a75585b9a9cff679909794cdffbb4f18969d08dbdd3b2b779998aacb"
+    },
     "apps/web/public/demo/index.html": {
       "size_bytes": 4773,
       "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
@@ -273,5 +293,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-13T11:20:05.595195+00:00"
+  "generated_at_utc": "2026-12-13T11:41:54.751743+00:00"
 }

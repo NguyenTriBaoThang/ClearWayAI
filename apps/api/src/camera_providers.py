@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import ipaddress
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -16,7 +17,7 @@ from typing import Literal, Protocol
 
 import httpx
 from PIL import Image
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from data.scripts.audit_camera_sources import LocalReplay, replay_path
 
@@ -30,11 +31,17 @@ class CameraPolicy(BaseModel):
 
 
 class Grant(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_min_length=1, allow_inf_nan=False)
+    model_config = ConfigDict(
+        extra="forbid", str_min_length=1, allow_inf_nan=False, hide_input_in_errors=True
+    )
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]+$")
     name: str
     source_type: Literal["SNAPSHOT", "VIDEO"]
-    url: str
+    url: str = Field(repr=False)
+    bearer_token_env: str | None = Field(
+        default=None, pattern=r"^CLEARWAY_CAMERA_TOKEN_[A-Z0-9_]+$", repr=False
+    )
+    expires_at: AwareDatetime | None = None
     rights_status: Literal["AUTHORIZED"]
     authorization_ref: str
     attribution: str
@@ -113,7 +120,10 @@ class RemoteProvider:
         self.grant = grant
         self.policy = policy
         self.transport = transport
-        url = httpx.URL(grant.url)
+        try:
+            url = httpx.URL(grant.url)
+        except httpx.InvalidURL:
+            raise ValueError("Invalid camera origin") from None
         self.host = url.host
         if (
             url.scheme != "https"
@@ -131,8 +141,23 @@ class RemoteProvider:
     def decode(self, response: httpx.Response, chunks) -> Frame:
         raise NotImplementedError
 
+    def authorization(self) -> dict[str, str]:
+        """Resolve a grant's optional bearer token only inside the API process."""
+        if (
+            self.grant.expires_at is not None
+            and datetime.now(timezone.utc) >= self.grant.expires_at
+        ):
+            raise SourceError("GRANT_EXPIRED")
+        name = self.grant.bearer_token_env
+        if name is None:
+            return {}
+        token = os.environ.get(name, "")
+        if not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
+            raise SourceError("CREDENTIAL_UNAVAILABLE")
+        return {"Authorization": f"Bearer {token}"}
+
     def read(self, etag: str | None) -> Frame:
-        headers = {"Host": self.host, "Accept-Encoding": "identity"}
+        headers = {"Host": self.host, "Accept-Encoding": "identity", **self.authorization()}
         if etag:
             headers["If-None-Match"] = etag
         deadline = time.monotonic() + self.policy.timeout_s
@@ -180,6 +205,7 @@ class RemoteProvider:
                         yield chunk
 
                 frame = self.decode(res, chunks())
+                self.authorization()  # A grant can expire during the read.
                 tag = res.headers.get("etag", "")
                 frame.etag = tag if re.fullmatch(r'(?:W/)?"[!-~]{0,200}"', tag) else None
                 return frame

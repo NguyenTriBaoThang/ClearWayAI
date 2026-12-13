@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
+import { Film, LockKeyhole, Radio, RefreshCw } from 'lucide-react';
 import { API_BASE_URL } from '../../services/api';
 import { ShadowComparison } from './ShadowComparison';
 
+type FrameTimes = {
+  captured_at: string | null; ingested_at: string; replay_frame: number | null; media_time_s: number | null;
+};
+type Health = {
+  source_mode: string; reported_at: string; status: string; freshness: string;
+  checked_at: string | null; last_successful_frame: FrameTimes | null;
+  error: string | null; http_status: number | null; retry_after_s: number | null;
+};
 type Camera = {
   id: string; name: string; source_type: 'REPLAY' | 'VIDEO' | 'SNAPSHOT' | 'PORTAL_REFERENCE';
   rights_status: string; allow_preview: boolean; fallback_id: string | null; attribution: string;
-  roi_version: number; coverage_status: string;
+  roi_version: number; coverage_status: string; health: Health; configuration_error: string | null;
 };
 type Point = [number, number];
 type Traffic = {
@@ -32,6 +41,48 @@ type Observation = {
   };
 };
 const endpoint = API_BASE_URL + '/api/v2/cameras';
+
+function utc(value?: string | null) {
+  return value ? new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '—';
+}
+
+function CameraHealth({ cameras, selected, select, check }: {
+  cameras: Camera[]; selected: Camera; select: (id: string) => void; check: () => void;
+}) {
+  const health = selected.health;
+  const last = health.last_successful_frame;
+  return <section className="source-health" aria-label="Camera health">
+    <header><strong>Source health</strong>
+      <button onClick={check} title="Read status without requesting a frame"><RefreshCw size={13} /> Check status</button>
+    </header>
+    {selected.configuration_error && <p role="alert">Remote configuration unavailable. Replay only.</p>}
+    {cameras.map(camera => {
+      const h = camera.health;
+      const blocked = h.status === 'BLOCKED_EXTERNAL';
+      const Icon = blocked ? LockKeyhole : camera.source_type === 'REPLAY' ? Film : Radio;
+      return <button className="source-row" key={camera.id} aria-pressed={selected.id === camera.id}
+        onClick={() => select(camera.id)} data-tone={blocked ? 'blocked' : h.error ? 'error' : 'normal'}>
+        <Icon size={16} aria-hidden />
+        <span>{camera.name.replace(' (manifest candidate)', '')}
+          <small>{camera.source_type === 'PORTAL_REFERENCE' ? 'Field candidate' : camera.source_type} · {camera.id}</small>
+        </span>
+        <b>{blocked ? 'BLOCKED' : h.status}</b>
+      </button>;
+    })}
+    <dl>
+      <dt>Source mode</dt><dd>{health.source_mode}</dd>
+      <dt>Last check</dt><dd>{utc(health.checked_at)}</dd>
+      <dt>Last successful frame</dt><dd>{last ? utc(last.ingested_at) : 'None'}</dd>
+      {last?.captured_at && <><dt>Frame captured</dt><dd>{utc(last.captured_at)}</dd></>}
+      {last?.replay_frame != null && <><dt>Replay position</dt>
+        <dd>Frame {last.replay_frame} · {last.media_time_s?.toFixed(2)} s</dd></>}
+      <dt>Freshness</dt><dd>{health.freshness}</dd>
+      {health.error && <><dt>Issue</dt><dd>{health.error}{health.http_status && health.http_status >= 400 ? ' · HTTP ' + health.http_status : ''}</dd></>}
+      {health.error && !!health.retry_after_s && <><dt>Retry delay at check</dt><dd>{health.retry_after_s} s</dd></>}
+    </dl>
+    <small>Reported {utc(health.reported_at)} · Check status reads metadata only.</small>
+  </section>;
+}
 
 function FramePreview({ frame }: { frame: Observation }) {
   const [overlay, setOverlay] = useState(true);
@@ -81,40 +132,51 @@ export function SourceInspector({readOnly=false,replayOnly=false}:{readOnly?:boo
   const [result, setResult] = useState<Observation | null>(null);
   const [error, setError] = useState('');
   const [revision, refresh] = useState(0);
+  const [healthRevision, recheck] = useState(0);
+  const [catalogError, setCatalogError] = useState(false);
   const selected = cameras.find(camera => camera.id === id);
+  const preview = selected?.allow_preview;
+  const rights = selected?.rights_status;
   useEffect(() => {
     const controller = new AbortController();
     async function loadCatalog() {
-      const res = await fetch(endpoint, { signal: controller.signal });
+      const res = await fetch(endpoint, { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const catalog: Camera[] = await res.json();
       const list=catalog.filter(item=>!replayOnly || item.source_type==='REPLAY');
       if (!controller.signal.aborted) {
         setCameras(list);
+        setCatalogError(false);
         setLoaded(true);
-        select(list.find(c => c.source_type === 'REPLAY')?.id || list[0]?.id || '');
+        select(current => list.some(c => c.id === current) ? current :
+          list.find(c => c.source_type === 'REPLAY')?.id || list[0]?.id || '');
       }
     }
-    loadCatalog().catch(e => { if (!controller.signal.aborted) setError(String(e)); });
+    loadCatalog().catch(() => { if (!controller.signal.aborted) setCatalogError(true); });
     return () => controller.abort();
-  }, [replayOnly]);
+  }, [replayOnly, healthRevision]);
   useEffect(() => {
     setError('');
     setResult(null);
-    if (!selected || selected.rights_status === 'BLOCKED_EXTERNAL') return;
+    if (!id || !rights || rights === 'BLOCKED_EXTERNAL') return;
     const controller = new AbortController();
-    async function sample(camera: Camera) {
-      const res = await fetch(`${endpoint}/${encodeURIComponent(camera.id)}/observation?include_preview=${camera.allow_preview}`,
+    async function sample() {
+      const res = await fetch(`${endpoint}/${encodeURIComponent(id)}/observation?include_preview=${preview}`,
         { signal: controller.signal, cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const value: Observation = await res.json();
       if (!controller.signal.aborted) setResult(value);
     }
-    sample(selected).catch(e => { if (!controller.signal.aborted) setError(String(e)); });
+    sample().catch(e => { if (!controller.signal.aborted) setError(String(e)); })
+      .finally(() => { if (!controller.signal.aborted) recheck(v => v + 1); });
     return () => controller.abort();
-  }, [selected, revision]);
+  }, [id, rights, preview, revision]);
+  const fallback = selected?.fallback_id || (selected?.source_type !== 'REPLAY' &&
+    (selected?.health?.error || error) ? cameras.find(c => c.source_type === 'REPLAY')?.id : null);
   return <div className="camera-sources">
-    {!error && !selected && <p role="status">{loaded?'No approved sources available.':'Loading camera catalog…'}</p>}
+    {catalogError && <p role="alert">Camera status unavailable. <button onClick={() => recheck(v => v+1)}>Retry</button></p>}
+    {!catalogError && !error && !selected && <p role="status">{loaded?'No approved sources available.':'Loading camera catalog…'}</p>}
+    {!catalogError && selected?.health && <CameraHealth cameras={cameras} selected={selected} select={select} check={() => recheck(v => v + 1)} />}
     {selected && selected.rights_status!=='BLOCKED_EXTERNAL' && !result && !error && <p role="status">Loading observation…</p>}
     <label>Camera source <select value={id} onChange={e => select(e.target.value)}>
       {cameras.map(c => <option key={c.id} value={c.id}>{c.name} · {c.source_type}</option>)}
@@ -122,12 +184,14 @@ export function SourceInspector({readOnly=false,replayOnly=false}:{readOnly?:boo
     {selected && <small>{selected.attribution} · {selected.rights_status}</small>}
     {selected?.rights_status === 'BLOCKED_EXTERNAL' && <p>Congestion UNKNOWN · Camera access unavailable</p>}
     {selected && result?.source_id !== id && <small>ROI v{selected.roi_version ?? 0} · {selected.coverage_status ?? 'UNKNOWN'}</small>}
-    {selected?.fallback_id && <button onClick={() => select(selected.fallback_id!)}>Open offline replay</button>}
+    {fallback && <button onClick={() => select(fallback)}>Open offline replay</button>}
     {selected && selected.rights_status !== 'BLOCKED_EXTERNAL' &&
       <button onClick={() => refresh(r => r + 1)}>Refresh observation</button>}
     {!readOnly && selected && <ShadowComparison key={`${id}-${revision}`} url={`${endpoint}/${encodeURIComponent(id)}/shadow`} />}
     {error && <p role="alert">{error}</p>}
-    {result?.source_id === id && result && <div aria-live="polite">
+    {!catalogError && result?.source_id === id && result && <div aria-live="polite">
+      {selected?.health?.error && selected.health.status !== result.status ?
+        <p role="status">Previous sample unavailable. Refresh the observation to check the source.</p> : <>
       <strong>Independent camera sample · {result.source_type} · {result.status}</strong>
       <p>Captured {result.captured_at ?? 'UNKNOWN'} · Ingested {result.ingested_at ?? 'UNKNOWN'} · Freshness {result.freshness}</p>
       {result.coverage && <p>ROI v{result.coverage.roi_version} · {result.coverage.status}
@@ -136,6 +200,7 @@ export function SourceInspector({readOnly=false,replayOnly=false}:{readOnly?:boo
       {result.preview_png && <FramePreview frame={result} />}
       {result.traffic_observation ? <TrafficReadout traffic={result.traffic_observation} /> : <p>Vehicle counts UNKNOWN · Quality UNKNOWN</p>}
       {result.congestion && <CongestionReadout estimate={result.congestion} />}
+      </>}
     </div>}
   </div>;
 }

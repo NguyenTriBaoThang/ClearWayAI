@@ -32,6 +32,10 @@ CORE_DELIVERABLES = [
     "docs/v2/COMPLETION_MATRIX.md",
     "docs/v2/completion-matrix.md",
     "docs/v2/contracts.md",
+    "docs/v2/camera-source-report.md",
+    "docs/v2/task-reports/T88-sample.json",
+    "docs/v2/task-reports/T88-dispatch.png",
+    "docs/v2/task-reports/T88-dashboard.png",
     "docs/v2/task-reports/T87-regression.json",
     "docs/v2/architecture.md",
     "docs/v2/operations.md",
@@ -51,7 +55,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 88)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 89)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

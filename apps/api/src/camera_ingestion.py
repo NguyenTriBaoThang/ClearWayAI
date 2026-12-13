@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import math
 import threading
 import time
 from dataclasses import asdict, dataclass
@@ -14,7 +15,7 @@ from PIL import Image, ImageFilter
 from ai.calibration.camera_roi import ROIProfile, coverage, load_profile
 from ai.detection.camera_perception import CameraPerception, TrafficObservation, visibility_flags
 from ai.state.camera_congestion import CameraCongestion
-from apps.api.src.camera_providers import Frame, Provider, SourceError
+from apps.api.src.camera_providers import Frame, Provider, RemoteProvider, SourceError
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,8 @@ class CameraStream:
         self.ingested: datetime | None = None
         self.capture: datetime | None = None
         self.index: int | None = None
+        self.last_success: dict | None = None
+        self.http_status: int | None = None
         self.state = "UNOBSERVED"
         self.preview: bytes | None = None
         self.expiry = 0.0
@@ -108,10 +111,20 @@ class CameraStream:
         )
         stuck = self.state == "DUPLICATE" and time.monotonic() - self.changed_at >= self.stale_after
         status = "STALE" if (stale or stuck) and self.state in {"OK", "DUPLICATE"} else self.state
+        mode = "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY"
+        error = None if status in {"OK", "DUPLICATE", "UNOBSERVED"} else status
         return {
             "source_id": self.info.id,
             "source_type": self.info.source_type,
-            "mode": "DEMO_FIXTURE" if self.info.source_type == "REPLAY" else "AUTHORIZED_READ_ONLY",
+            "mode": mode,
+            "source_mode": mode,
+            "reported_at": datetime.now(timezone.utc),
+            "last_successful_frame": self.last_success,
+            "error": error,
+            "http_status": self.http_status,
+            "retry_after_s": math.ceil(max(0, self.next_read - time.monotonic()))
+            if math.isfinite(self.next_read)
+            else None,
             "status": status,
             "coverage": self._coverage(status),
             "duplicate": self.state == "DUPLICATE",
@@ -121,18 +134,34 @@ class CameraStream:
             "freshness": "STALE"
             if stale or stuck
             else "UNKNOWN"
-            if self.capture is None
+            if self.capture is None or error
             else "FRESH",
             "replay_frame": self.index,
-            "preview_available": self.preview is not None and time.monotonic() < self.expiry,
+            "preview_available": not error
+            and self.preview is not None
+            and time.monotonic() < self.expiry,
         }
+
+    def _check_access(self) -> None:
+        # A cached preview must not outlive permission, even inside the polling interval.
+        if isinstance(self.provider, RemoteProvider):
+            try:
+                self.provider.authorization()
+            except SourceError as exc:
+                self.state = exc.reason
+                self.preview = self.etag = self.traffic = None
+                self.http_status = None
+                self.perception.reset()
+                self.congestion.reset()
 
     def health(self) -> dict:
         with self.lock:
+            self._check_access()
             return self._metadata()
 
     def observe(self, include_preview: bool = False) -> tuple[dict, bytes | None]:
         with self.lock:
+            self._check_access()
             now = time.monotonic()
             fresh_preview = None
             if now >= self.next_read:
@@ -181,6 +210,7 @@ class CameraStream:
                 frame = self.provider.read(validator)
             except SourceError as exc:
                 self.checked = datetime.now(timezone.utc)
+                self.http_status = exc.status
                 delay = max(self.interval, exc.retry_after, min(2**attempt, 4))
                 self.next_read = time.monotonic() + delay
                 if exc.reason == "NOT_MODIFIED" and validator and self.digest is not None:
@@ -198,6 +228,7 @@ class CameraStream:
                     self.next_read = float("inf")
                 return None
             self.checked = self.ingested = datetime.now(timezone.utc)
+            self.http_status = 200 if isinstance(self.provider, RemoteProvider) else None
             self.next_read = time.monotonic() + max(self.interval, self.ttl)
             digest = hashlib.sha256(frame.image.tobytes() + str(frame.image.size).encode()).digest()
             self.state = "DUPLICATE" if self.digest == digest else "OK"
@@ -231,6 +262,16 @@ class CameraStream:
                 self.perception.reset()
                 sample.quality_flags = visibility_flags(frame.image, frame.conditions)
                 self.traffic = sample
+            if meta["status"] == "OK":
+                self.last_success = {
+                    "captured_at": self.capture,
+                    "ingested_at": self.ingested,
+                    "replay_frame": self.index,
+                    "media_time_s": frame.media_time_s,
+                }
+            if meta["status"] == "STALE":
+                self.preview = self.etag = None
+                return None
             if self.info.allow_preview:
                 self.preview = safe_preview(frame, self.info.source_type == "REPLAY")
                 if self.timer:
