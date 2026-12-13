@@ -2,6 +2,16 @@
 
 Modern React + Vite + TypeScript web application serving as the primary Traffic Operations Center and 3D Digital Twin command viewport.
 
+## Điện Biên Phủ replay (T81)
+
+Open `/digital-twin` and select **HCMC · SUMO**. The legacy single and split views remain available. Drag the map to orbit, scroll to zoom or choose **Overview**, **Chase EV** or a junction. The junction view marks its feeder entry and downstream exit. Selecting the scene or hospital focuses the simulated stop. Play, pause, scrub or change the speed of the SUMO clock. Chase seeks to the first reported ambulance position if it is currently absent.
+
+Select **ROI 01** to focus the simulated input approach and display the reviewed seed frame. **Play clip** loops the project-owned two-second camera replay independently at six frames per second. The cyan polygon is the reviewed upper lane, yellow marks the virtual stop line and violet indicates masks. Only frames 6, 8 and 10 carry manual count and load labels. Camera flow remains unknown. The clip comes from a synthetic eastbound lane. Only its congestion band transfers to the HCMC scenario.
+
+The [Three.js view](src/features/digital-twin/HcmcTwin.tsx) loads [pinned SUMO and clip data](public/twin/hcmc.json) and [OSM footprints](public/twin/footprints.json) on demand. The browser needs WebGL and no live feeds. The T80 pair contains no T77 readiness confirmation, so junction indicators remain gray. Green requires fresh simulated evidence. Vehicle positions derive from SUMO's front-bumper coordinates, with interpolation between consecutive observations of the same vehicle. The performance counter measures rendering locally.
+
+Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). [Rebuild instructions](../../simulation/README.md#browser-replay-export-t81) · [Results](../../docs/v2/task-reports/T81.md)
+
 ---
 
 ## 1. Directory Structure

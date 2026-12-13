@@ -120,3 +120,11 @@ The [experiment](experiments/shadow_corridor.py) places rows of three stationary
 
 The baseline uses 36 s of protected arterial green. Shadow V2 extends that stage on all four signals. Both cycles must pass the Safety Gateway. The T74 feeder gate remains withheld because its approved program covers the synthetic node A. All files are temporary. The response includes demand, network and trajectory digests, emergency braking warnings and mission timestamps. [Verification and limitations](../docs/v2/task-reports/T80.md)
 
+## Browser replay export (T81)
+
+Use the same SUMO environment as T80 and run `python -m simulation.experiments.export_hcmc_twin` from the repository root. This rebuilds both runs, compares V2 with the pinned T80 evidence, then exports the verified network and all occupied FCD ticks to the [web application](../apps/web/README.md). The API keeps its temporary-file behavior. Only the local Python runner accepts an optional V2 export directory.
+
+The browser assets use SUMO metres in UTM 48N with the network offset. The local scene origin is (375, 425). Three.js X increases east, Y points up and Z increases south. For SUMO bearing θ clockwise from north, the model's +Z nose turns by 180° − θ around Y. Each initial or final lane position is normalized by lane length before measuring along the polyline. The marked feeder entry and exit are illustrative points 75% along the incoming lane and 25% along its outgoing continuation.
+
+The default rebuild reuses the committed [footprints](../apps/web/public/twin/footprints.json). To regenerate them, supply the original T79 OSM response via `--osm PATH` with pyproj and Shapely installed. The derivative records the source URL, retrieval time, raw checksum and projection. It includes valid closed building ways outside relations, at least 8 m² and more than 8 m to at most 155 m from the route. Buildings use a uniform illustrative 8 m extrusion. Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
+

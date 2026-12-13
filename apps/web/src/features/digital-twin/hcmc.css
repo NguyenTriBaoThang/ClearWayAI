@@ -1,0 +1,58 @@
+.hcm-twin { display:grid; height:100%; grid-template-columns:minmax(0,1fr) 304px; gap:12px; font-size:13px; line-height:1.45; }
+.hcm-viewport,.hcm-twin aside { background:#0c1930; border:1px solid #243952; border-radius:10px; overflow:hidden; }
+.hcm-viewport { display:flex; flex-direction:column; }
+.hcm-world { flex:1; min-height:300px; overflow:hidden; position:relative; isolation:isolate; }
+.hcm-world canvas { display:block; position:absolute; inset:0; }
+.hcm-tools,.hcm-legend { display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:10px; }
+.hcm-twin button,.hcm-twin select,.hcm-tab,.hcm-pin span { display:inline-flex; align-items:center; justify-content:center; gap:5px; background:#112744; color:#c6d7ef; border:1px solid #304968; border-radius:5px; padding:6px 9px; cursor:pointer; font:600 12px Inter,sans-serif; }
+.hcm-tab { font-size:11px; }
+.hcm-twin button:hover,.hcm-twin button[aria-pressed=true],.hcm-tab[aria-pressed=true] { border-color:#00e5ff; color:#42eaff; background:#103852; }
+.hcm-twin select { max-width:190px; }
+.hcm-twin small,.hcm-legend { font-size:11px; color:#a1b5d1; }
+.hcm-tools small { margin-left:auto; }
+.hcm-timeline b { width:60px; font-variant-numeric:tabular-nums; }
+.hcm-timeline input { flex:1; min-width:60px; accent-color:#13d8ef; cursor:pointer; }
+.hcm-legend { border-top:1px solid #203652; gap:8px 16px; }
+.hcm-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+.hcm-tag,.hcm-perf,.hcm-world a { position:absolute; z-index:3; background:#091528df; padding:5px 9px; border-radius:5px; }
+.hcm-tag { left:12px; top:12px; color:#44eaff; font-size:12px; font-weight:600; pointer-events:none; }
+.hcm-tag span { color:#c8d6ec; padding-left:10px; }
+.hcm-perf { bottom:8px; left:8px; pointer-events:none; }
+.hcm-world a { bottom:8px; right:8px; font-size:11px; color:#afc6d9; }
+.hcm-pin { position:absolute; left:0; top:0; pointer-events:none; }
+.hcm-pin::before { content:''; position:absolute; height:34px; top:-34px; border-left:1px solid #a7c4de; }
+.hcm-pin::after { content:''; position:absolute; width:6px; height:6px; background:#d0e3f7; left:-3px; top:-3px; border-radius:50%; }
+.hcm-pin :is(button,span) { position:absolute; transform:translate(-50%,-100%); top:-34px; white-space:nowrap; box-shadow:0 3px 8px #0006; font-size:11px; background:#0c1a2df5; padding:5px 7px; }
+.hcm-pin button { pointer-events:auto; }
+.hcm-pin b { color:#a2b5d1; }
+.hcm-pin:is(.camera,.destination,.gate)::before { top:0; }
+.hcm-pin:is(.camera,.destination,.gate) :is(button,span) { top:34px; transform:translateX(-50%); }
+.hcm-pin.camera button,.hcm-camera .hcm-label { color:#d2abff; border-color:#9460db; }
+.hcm-pin.destination button { color:#eff5ff; border-color:#bacde9; }
+.hcm-pin.ev span { background:#00dcee; color:#05142a; padding:2px 4px; border-radius:10px; top:-8px; }
+.hcm-pin.ev::before { height:8px; top:-8px; }
+.hcm-pin.ev::after { background:#00e5ff; }
+.hcm-twin aside { overflow-y:auto; }
+.hcm-twin section { padding:15px; display:grid; gap:10px; }
+.hcm-twin section + section { border-top:1px solid #243952; }
+.hcm-twin h3 { font-size:16px; }
+.hcm-twin p { color:#afc4df; font-size:12px; }
+.hcm-label { color:#3ce5fe; display:flex; gap:6px; align-items:center; font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.07em; }
+.hcm-feed { position:relative; }
+.hcm-feed img { width:100%; display:block; image-rendering:pixelated; }
+.hcm-feed svg { position:absolute; inset:0; width:100%; height:100%; }
+.hcm-feed span { position:absolute; bottom:5px; left:5px; font-size:11px; padding:3px 6px; background:#080f21ec; border-radius:4px; }
+.hcm-camera .hcm-tools { padding:0; }
+.hcm-stat { display:flex; justify-content:space-between; font-size:12px; color:#b6cce4; }
+.hcm-stat b { color:#eef5ff; }
+@media(max-width:1050px) {
+  .hcm-twin { grid-template-columns:minmax(0,1fr); height:auto; }
+  .hcm-viewport { min-height:570px; }
+  .hcm-twin aside { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+  .hcm-pin.node button { font-size:0; gap:0; }
+  .hcm-pin.node b { font-size:10px; }
+}
+.twin-header { display:flex; gap:12px; align-items:center; padding:0 16px; height:48px; flex-shrink:0; border-bottom:1px solid #1b2f5b; font-size:13px; color:#b4c4dc; }
+.twin-header img { border-radius:6px; }
+.twin-header strong { color:#00e5ff; }
+.twin-header b { margin-left:auto; color:#50e1ce; }

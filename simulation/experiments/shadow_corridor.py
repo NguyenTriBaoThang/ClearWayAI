@@ -75,7 +75,7 @@ def seed_traffic(spec, route, state, seed):
     }
 
 
-def run_pair(state: str, seed: int = 80) -> dict:
+def run_pair(state: str, seed: int = 80, *, export_v2: Path | None = None) -> dict:
     if state not in BANDS:
         raise ValueError("A reviewed load band is required")
     sumo, netconvert = shutil.which("sumo"), shutil.which("netconvert")
@@ -117,6 +117,10 @@ def run_pair(state: str, seed: int = 80) -> dict:
             runs[path.name] = {**result, "network_sha256": digest(path / "corridor.net.xml")}
         if runs["baseline"]["demand_sha256"] != runs["v2"]["demand_sha256"]:
             raise ValueError("Unmatched shadow demand")
+        if export_v2 is not None:
+            export_v2.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(v2 / "corridor.net.xml", export_v2 / "corridor.net.xml")
+            shutil.copyfile(v2 / f"{MIX}_{seed}" / "trace.xml", export_v2 / "trace.xml")
         return {
             "mode": spec["mode"],
             "source": spec["id"],

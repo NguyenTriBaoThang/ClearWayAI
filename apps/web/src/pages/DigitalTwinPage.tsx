@@ -1,10 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Layers, Zap } from 'lucide-react';
 import { DigitalTwinCanvas } from '../features/digital-twin/DigitalTwinCanvas';
 import { DualSimulationComparison } from '../features/digital-twin/DualSimulationComparison';
+import { HcmcTwin } from '../features/digital-twin/HcmcTwin';
 
 export const DigitalTwinPage: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'SINGLE' | 'SPLIT_COMPARISON'>('SINGLE');
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('view');
+  const viewMode = requested === 'SINGLE' || requested === 'SPLIT_COMPARISON' ? requested : 'HCMC';
+  function setViewMode(view: 'HCMC' | 'SINGLE' | 'SPLIT_COMPARISON') {
+    setParams(current => {
+      if (view === 'HCMC') current.delete('view');
+      else current.set('view', view);
+      return current;
+    }, { replace: true });
+  }
 
   return (
     <div
@@ -17,17 +28,17 @@ export const DigitalTwinPage: React.FC = () => {
         backgroundColor: '#070d1e',
       }}
     >
-      <div style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ marginBottom: '8px', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#f8fafc' }}>
-            Full-Screen 3D Digital Twin View
+            {viewMode === 'HCMC' ? 'Điện Biên Phủ · Ho Chi Minh City' : 'Full-Screen 3D Digital Twin View'}
           </h2>
           <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-            Interactive WebGL 3D scene inspecting junction INT-0457 & 1,000m arterial corridor (5th Ave).
+            {viewMode === 'HCMC' ? '1.05 km · Four junctions · Simulated dispatch' : 'Interactive WebGL 3D scene inspecting junction INT-0457 & 1,000m arterial corridor (5th Ave).'}
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
           {/* Viewport Mode Switcher */}
           <div
             style={{
@@ -36,9 +47,11 @@ export const DigitalTwinPage: React.FC = () => {
               borderRadius: '6px',
               padding: '2px',
               display: 'flex',
+              flexWrap: 'wrap',
               gap: '2px',
             }}
           >
+            <button className="hcm-tab" aria-pressed={viewMode === 'HCMC'} onClick={()=>setViewMode('HCMC')}>HCMC · SUMO</button>
             <button
               onClick={() => setViewMode('SINGLE')}
               style={{
@@ -90,13 +103,13 @@ export const DigitalTwinPage: React.FC = () => {
               color: '#00f5d4',
             }}
           >
-            Model Coordinates: Meters (SI) | 1,000m Corridor
+            {viewMode === 'HCMC' ? 'UTM 48N · metres' : 'Model Coordinates: Meters (SI) | 1,000m Corridor'}
           </div>
         </div>
       </div>
 
       <div style={{ flex: 1, minHeight: '500px' }}>
-        {viewMode === 'SINGLE' ? (
+        {viewMode === 'HCMC' ? <HcmcTwin /> : viewMode === 'SINGLE' ? (
           <DigitalTwinCanvas intersectionId="INT-0457" />
         ) : (
           <DualSimulationComparison onClose={() => setViewMode('SINGLE')} />
