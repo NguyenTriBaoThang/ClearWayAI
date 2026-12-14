@@ -105,11 +105,17 @@ class ActorCriticPolicy:
             "b_c3": np.zeros(1, dtype=np.float32),
         }
 
-    def forward_actor(self, obs: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def forward_actor(
+        self, obs: np.ndarray, mask: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Compute action logits and probabilities. Returns (probs, h1, h2)."""
         h1 = np.tanh(obs @ self.params["w_a1"] + self.params["b_a1"])
         h2 = np.tanh(h1 @ self.params["w_a2"] + self.params["b_a2"])
         logits = h2 @ self.params["w_a3"] + self.params["b_a3"]
+        if mask is not None:
+            if mask.shape != logits.shape or mask.dtype != np.bool_ or not mask.any(axis=-1).all():
+                raise ValueError("Each distribution needs a nonempty boolean action mask")
+            logits = np.where(mask, logits, -np.inf)
         probs = softmax(logits)
         return probs, h1, h2
 
@@ -121,10 +127,10 @@ class ActorCriticPolicy:
         return val, h1, h2
 
     def select_action(
-        self, obs: np.ndarray, deterministic: bool = False
+        self, obs: np.ndarray, deterministic: bool = False, *, mask: np.ndarray | None = None
     ) -> tuple[int, float, float]:
         """Sample action given observation. Returns (action, log_prob, value)."""
-        probs, _, _ = self.forward_actor(obs)
+        probs, _, _ = self.forward_actor(obs, mask)
         value, _, _ = self.forward_critic(obs)
 
         if deterministic:
@@ -137,10 +143,10 @@ class ActorCriticPolicy:
         return action, log_prob, float(value)
 
     def evaluate_batch(
-        self, obs_b: np.ndarray, act_b: np.ndarray
+        self, obs_b: np.ndarray, act_b: np.ndarray, *, mask: np.ndarray | None = None
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Evaluate action log probabilities, state values, and entropy on a batch."""
-        probs, _, _ = self.forward_actor(obs_b)
+        probs, _, _ = self.forward_actor(obs_b, mask)
         vals, _, _ = self.forward_critic(obs_b)
 
         # Batch indexing for action probabilities
@@ -173,6 +179,7 @@ class PPOAgent:
         self.values: list[float] = []
         self.log_probs: list[float] = []
         self.dones: list[bool] = []
+        self.masks: list[np.ndarray] = []
 
     def store_transition(
         self,
@@ -182,8 +189,19 @@ class PPOAgent:
         value: float,
         log_prob: float,
         done: bool,
+        mask: np.ndarray | None = None,
     ) -> None:
         """Store a single experience transition."""
+        if mask is None:
+            mask = np.ones(self.config.action_dim, dtype=bool)
+        if (
+            mask.shape != (self.config.action_dim,)
+            or mask.dtype != np.bool_
+            or not 0 <= action < self.config.action_dim
+            or not mask[action]
+        ):
+            raise ValueError("Transition is outside its action mask")
+        self.masks.append(mask.copy())
         self.states.append(state.copy())
         self.actions.append(action)
         self.rewards.append(reward)
@@ -227,6 +245,7 @@ class PPOAgent:
         obs_arr = np.array(self.states, dtype=np.float32)
         act_arr = np.array(self.actions, dtype=np.int32)
         old_log_probs = np.array(self.log_probs, dtype=np.float32)
+        masks = np.stack(self.masks)
 
         total_loss_accum = 0.0
         policy_loss_accum = 0.0
@@ -237,7 +256,7 @@ class PPOAgent:
         indices = np.arange(num_samples)
 
         for _ in range(self.config.epochs_per_update):
-            np.random.shuffle(indices)
+            self.policy._rng.shuffle(indices)
             for start_idx in range(0, num_samples, self.config.batch_size):
                 end_idx = min(start_idx + self.config.batch_size, num_samples)
                 batch_idx = indices[start_idx:end_idx]
@@ -249,7 +268,7 @@ class PPOAgent:
                 b_ret = returns[batch_idx]
 
                 # Evaluate forward pass on batch
-                probs, h1_a, h2_a = self.policy.forward_actor(b_obs)
+                probs, h1_a, h2_a = self.policy.forward_actor(b_obs, masks[batch_idx])
                 vals, h1_c, h2_c = self.policy.forward_critic(b_obs)
 
                 b_sz = b_obs.shape[0]
@@ -305,11 +324,11 @@ class PPOAgent:
 
                 # Softmax derivative: d(lp_a)/d(logits) = 1(k=a) - probs[k]
                 d_logits = -probs * d_lp[:, None]
-                d_logits[np.arange(b_sz), b_act] += (1.0 - probs[np.arange(b_sz), b_act]) * d_lp
+                d_logits[np.arange(b_sz), b_act] += d_lp
 
                 # Entropy gradient: d(H)/d(logits) = -probs * (log(probs) + H)
                 H_k = np.sum(probs * np.log(np.maximum(1e-8, probs)), axis=-1, keepdims=True)
-                d_entropy = probs * (np.log(np.maximum(1e-8, probs)) - H_k)
+                d_entropy = -probs * (np.log(np.maximum(1e-8, probs)) - H_k)
                 d_logits -= self.config.entropy_coef * (d_entropy / b_sz)
 
                 grads["w_a3"] = h2_a.T @ d_logits
@@ -334,7 +353,7 @@ class PPOAgent:
         self.reset_buffer()
 
         num_updates = self.config.epochs_per_update * max(
-            1, (num_samples // self.config.batch_size)
+            1, ((num_samples + self.config.batch_size - 1) // self.config.batch_size)
         )
         return {
             "total_loss": total_loss_accum / num_updates,

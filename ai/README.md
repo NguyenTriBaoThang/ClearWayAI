@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+T104 uses [Gymnasium](rl/sumo_env.py) and the NumPy PPO agent. Install the repository requirements, then run `python -m ai.rl.train_sumo --output .clearway/ppo` to train on the reviewed SUMO branches. Each minibatch uses the original allowed actions. See [results and checkpoint recovery](../docs/v2/task-reports/T104.md).
+
 Run `python -m ai.clearance.traffic_eta` from the repository root to refit the [T93 SUMO probe model](../docs/v2/task-reports/T93.md) on T71 seeds 101–124 and reproduce the held-out evaluation and route comparison.
 
 Run `python -m ai.clearance.calibrate_plan` to rebuild the [T92 calibration](../models/clearance/plan_v2/uncertainty/calibration.json) and [evaluation](../models/clearance/plan_v2/uncertainty/evaluation.json) from frozen SUMO data. [Prediction checks](clearance/uncertainty.py) enforce the model and feature hashes, time grid, supported movement, training ranges and per-plan censoring rule.

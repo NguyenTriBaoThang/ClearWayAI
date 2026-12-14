@@ -225,7 +225,7 @@ def check_prefix(before, after, boundary):
         raise ValueError("Unmatched pre-decision SUMO traces")
 
 
-def request(policy, trace, info):
+def request(policy, trace, info, *, boundary=BOUNDARY):
     # Legacy controllers expose a request flag. Use only that flag at the protected split.
     if policy == "B0":
         return False
@@ -234,7 +234,7 @@ def request(policy, trace, info):
             B1ReactiveController() if policy == "B1" else B3ClearWayController(motorcycle_ratio=0)
         )
         for t, frame in trace.items():
-            if DEPART <= t < BOUNDARY:
+            if DEPART <= t < boundary:
                 active = {
                     k: {
                         "is_emergency": v["type"] == EV,

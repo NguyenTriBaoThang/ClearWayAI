@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**PPO có ràng buộc T104** — [Báo cáo, đường học và hướng dẫn chạy lại](docs/v2/task-reports/T104.md). Ba mô hình được huấn luyện trên CPU từ các nhánh SUMO đã kiểm tra. PPO bằng điểm T94 trên tám ca kiểm thử. Dự án giữ bộ tối ưu hiện tại.
+
 **Quan sát thụ động T103** — [Xem trạng thái khi API đang chạy](http://127.0.0.1:8000/api/v2/shadow/status). Pilot thực địa đang `BLOCKED_EXTERNAL`. [Gói thử nghiệm](docs/v2/shadow-pilot.md) gồm hợp đồng số liệu camera, pha đèn và GPS đã giảm định danh, mẫu xin quyền và hướng dẫn diễn tập ngoại tuyến.
 
 **Bảng camera T102** — Khi web và API đang chạy, mở [Bảng camera](http://127.0.0.1:3000/cameras), chọn bố cục 1, 4 hoặc 9 ô. Chọn clip mẫu rồi bật **Dùng số đo khối sáng T101 cho bản phát lại** để xem lịch sử trên dữ liệu tổng hợp. Các nguồn chưa cấp quyền chỉ có liên kết. [Hướng dẫn và kiểm thử](docs/v2/task-reports/T102.md).

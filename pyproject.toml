@@ -27,6 +27,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+rl = ["gymnasium==1.2.3"]
 clearance = ["xgboost==3.4.1"]
 perception = ["ultralytics>=8.3,<9"]
 dev = [

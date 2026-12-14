@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [T104 masked PPO](docs/v2/task-reports/T104.md) with audited SUMO branches, Gymnasium replay, resumable CPU training and held-out comparisons. Corrected the actor and entropy gradients in the shared NumPy trainer. The joint optimizer remains the reference controller.
+
 - Added [T103 read-only shadow feeds](docs/v2/shadow-pilot.md), expiring grants, signed observation reads, provider health and bounded request audit. Gated legacy controller calls and simulated plan publication in OBSERVE. Field access remains BLOCKED_EXTERNAL.
 
 - Added the [T102 camera wall](docs/v2/task-reports/T102.md) with map and route filters, bounded 1/4/9 layouts, provenance-aware history, validated ROI drafts and camera selection in the 3D viewer.

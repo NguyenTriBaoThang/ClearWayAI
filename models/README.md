@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T104 evaluation](rl/t104/evaluation.json) records the checkpoint hashes, paired costs and applied prefixes. The three JSON checkpoints in `rl/t104` include actor, critic, Adam state, random generator state and update logs. They are limited to the [isolated SUMO experiment](../docs/v2/task-reports/T104.md). No dispatch or field adapter loads them.
+
 [T93 ridge coefficients and test predictions](clearance/plan_v2/eta_regression.json) use metres, km/h, queue count and motorcycle fraction at green onset. The target is seconds until an inbound probe exits one simulated approach. This offline evaluation has no field calibration. [Scope and reproduction](../docs/v2/task-reports/T93.md)
 
 [T92](../docs/v2/task-reports/T92.md) adds plan-specific conformal margins to the T91 discharge formula. The [calibration file](clearance/plan_v2/uncertainty/calibration.json) pins the registry, coefficients and ordered schema. Each coverage level is a marginal target for similar simulations. The service abstains on unsupported inputs.

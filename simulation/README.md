@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+T104 enumerates reviewed decision branches with `python -m simulation.experiments.ppo_rollouts --output .clearway/branches.json`. Use SUMO 1.29.0 and netconvert. The [frozen runs](experiments/ppo_rollouts.json) preserve the safety decisions, including real solver timeouts. [Training, held-out network and limitations](../docs/v2/task-reports/T104.md)
+
 Run `python -m simulation.experiments.evaluate_diversion` with SUMO 1.29.0 and netconvert on PATH. The runner extends a temporary copy of the four-node network and assigns 0–4 of four eligible trips to a parallel route before departure. The same departures, requested destinations and seeds are used for every share. The T94 fixed policy still requires a reviewed gate. [Measurements](experiments/diversion_results.json) include all completed trips and feeder and parallel queues. [T95 limitations](../docs/v2/task-reports/T95.md)
 
 Run `python -m simulation.experiments.evaluate_rolling_gate_drain` with SUMO 1.29.0 and netconvert on PATH to reproduce the [T94 policy comparison](experiments/rolling_gate_drain_results.json). Use `--output` for a separate result file. Each profile and seed uses the same realized demand across three policies and two forecast ranges. Every decision reconstructs the committed prefix, validates both signal programs and checks vehicle and signal history. The run aborts on incomplete realized trips. [Method and limitations](../docs/v2/task-reports/T94.md)
