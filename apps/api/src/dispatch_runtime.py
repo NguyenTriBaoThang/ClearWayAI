@@ -10,7 +10,7 @@ from copy import deepcopy
 from fastapi import HTTPException
 
 from apps.api.src.camera_providers import SourceError
-from apps.api.src.dispatch_access import simulation_control_allowed
+from apps.api.src.dispatch_access import require_simulation, simulation_control_allowed
 from controller.mission.dispatch_mission import (
     DispatchMissionManagerV2,
     DispatchMissionV2,
@@ -252,6 +252,8 @@ def camera_read(camera_id: str):
 
 
 def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> dict:
+    # A GET or WebSocket snapshot also publishes simulated advisories.
+    require_simulation()
     with planner.lock:
         now = time.time()
         started = time.monotonic()

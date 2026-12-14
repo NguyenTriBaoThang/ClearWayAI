@@ -1,0 +1,221 @@
+{
+  "$defs": {
+    "Camera": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "shadow.v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "LIVE",
+            "FIXTURE"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Scope",
+          "type": "string"
+        },
+        "captured_ms": {
+          "exclusiveMaximum": 10000000000000,
+          "minimum": 1000000000000,
+          "title": "Captured Ms",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "camera",
+          "title": "Kind",
+          "type": "string"
+        },
+        "vehicles": {
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Vehicles",
+          "type": "integer"
+        },
+        "occupancy": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Occupancy",
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "provenance",
+        "source_id",
+        "scope",
+        "captured_ms",
+        "kind",
+        "vehicles",
+        "occupancy"
+      ],
+      "title": "Camera",
+      "type": "object"
+    },
+    "GPS": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "shadow.v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "LIVE",
+            "FIXTURE"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Scope",
+          "type": "string"
+        },
+        "captured_ms": {
+          "exclusiveMaximum": 10000000000000,
+          "minimum": 1000000000000,
+          "title": "Captured Ms",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "gps",
+          "title": "Kind",
+          "type": "string"
+        },
+        "edge": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Edge",
+          "type": "string"
+        },
+        "progress_m": {
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Progress M",
+          "type": "number"
+        },
+        "speed_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Speed Mps",
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "provenance",
+        "source_id",
+        "scope",
+        "captured_ms",
+        "kind",
+        "edge",
+        "progress_m",
+        "speed_mps"
+      ],
+      "title": "GPS",
+      "type": "object"
+    },
+    "Phase": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "shadow.v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "LIVE",
+            "FIXTURE"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Scope",
+          "type": "string"
+        },
+        "captured_ms": {
+          "exclusiveMaximum": 10000000000000,
+          "minimum": 1000000000000,
+          "title": "Captured Ms",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "phase",
+          "title": "Kind",
+          "type": "string"
+        },
+        "program": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Program",
+          "type": "string"
+        },
+        "indication": {
+          "enum": [
+            "RED",
+            "AMBER",
+            "GREEN",
+            "ALL_RED"
+          ],
+          "title": "Indication",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "provenance",
+        "source_id",
+        "scope",
+        "captured_ms",
+        "kind",
+        "program",
+        "indication"
+      ],
+      "title": "Phase",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "camera": "#/$defs/Camera",
+      "gps": "#/$defs/GPS",
+      "phase": "#/$defs/Phase"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Camera"
+    },
+    {
+      "$ref": "#/$defs/Phase"
+    },
+    {
+      "$ref": "#/$defs/GPS"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Send a signed demo operator request to the local API."""
+"""Send a signed operator request to the local API."""
 
 import argparse
 import json
@@ -22,11 +22,26 @@ def main():
     parser.add_argument("--idempotency-key", default="")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    key = os.getenv("CLEARWAY_DEMO_OPERATOR_KEY", "")
+    shadow = args.path.startswith("/api/v2/shadow/")
+    if shadow and (
+        args.body
+        or args.idempotency_key
+        or args.path
+        not in {
+            "/api/v2/shadow/audit",
+            "/api/v2/shadow/camera/sample",
+            "/api/v2/shadow/phase/sample",
+            "/api/v2/shadow/gps/sample",
+        }
+    ):
+        parser.error("Shadow supports only audit and sample reads")
+    env = "CLEARWAY_SHADOW_OPERATOR_KEY" if shadow else "CLEARWAY_DEMO_OPERATOR_KEY"
+    key = os.getenv(env, "")
     if len(key.encode()) < 32 or not args.path.startswith("/api/"):
-        parser.error("Set the demo operator key and supply a local /api/ path")
+        parser.error(f"Set {env} and supply a local /api/ path")
     base = f"http://127.0.0.1:{args.port}"
-    with urlopen(base + "/api/v2/dispatch/security/context", timeout=5) as response:
+    context = "/api/v2/shadow/status" if shadow else "/api/v2/dispatch/security/context"
+    with urlopen(base + context, timeout=5) as response:
         boot = json.load(response)["instance_id"]
     body = None
     if args.body:

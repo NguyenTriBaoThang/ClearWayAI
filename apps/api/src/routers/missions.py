@@ -5,9 +5,10 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from apps.api.src.database import MissionRecord, db
+from apps.api.src.dispatch_access import require_simulation
 from apps.api.src.schemas import (
     MissionCreateRequest,
     MissionResponse,
@@ -77,7 +78,12 @@ def _sync_to_db(m: EmergencyMission) -> None:
     db.save_mission(record)
 
 
-@router.post("", response_model=MissionResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=MissionResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_simulation)],
+)
 def create_and_dispatch_mission(req: MissionCreateRequest) -> MissionResponse:
     """Register and dispatch a high-priority emergency transit mission."""
     mission_id = f"mission-{uuid.uuid4().hex[:8]}"
@@ -229,7 +235,11 @@ def get_mission_eta(
     )
 
 
-@router.post("/{mission_id}/telemetry", response_model=MissionResponse)
+@router.post(
+    "/{mission_id}/telemetry",
+    response_model=MissionResponse,
+    dependencies=[Depends(require_simulation)],
+)
 def update_mission_telemetry(
     mission_id: str,
     position_m: float = Query(..., description="Corridor longitudinal position (meters)"),

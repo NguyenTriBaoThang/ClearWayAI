@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "Feed": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "camera",
+            "phase",
+            "gps"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "scope": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Scope",
+          "type": "string"
+        },
+        "authorization_ref": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Authorization Ref",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 512,
+          "pattern": "^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_/-]+$",
+          "title": "Url",
+          "type": "string"
+        },
+        "bearer_token_env": {
+          "pattern": "^CLEARWAY_SHADOW_TOKEN_[A-Z0-9_]{1,64}$",
+          "title": "Bearer Token Env",
+          "type": "string"
+        },
+        "poll_s": {
+          "maximum": 3600,
+          "minimum": 1,
+          "title": "Poll S",
+          "type": "integer"
+        },
+        "fresh_s": {
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Fresh S",
+          "type": "integer"
+        },
+        "expires_ms": {
+          "exclusiveMaximum": 10000000000000,
+          "minimum": 1000000000000,
+          "title": "Expires Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "source_id",
+        "scope",
+        "authorization_ref",
+        "url",
+        "bearer_token_env",
+        "poll_s",
+        "fresh_s",
+        "expires_ms"
+      ],
+      "title": "Feed",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "const": "APPROVED_OBSERVATION_ONLY",
+      "title": "Decision",
+      "type": "string"
+    },
+    "approval_ref": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Approval Ref",
+      "type": "string"
+    },
+    "operator": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Operator",
+      "type": "string"
+    },
+    "reviewer": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Reviewer",
+      "type": "string"
+    },
+    "review_ref": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Review Ref",
+      "type": "string"
+    },
+    "starts_ms": {
+      "exclusiveMaximum": 10000000000000,
+      "minimum": 1000000000000,
+      "title": "Starts Ms",
+      "type": "integer"
+    },
+    "ends_ms": {
+      "exclusiveMaximum": 10000000000000,
+      "minimum": 1000000000000,
+      "title": "Ends Ms",
+      "type": "integer"
+    },
+    "hosts": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Hosts",
+      "type": "object"
+    },
+    "feeds": {
+      "items": {
+        "$ref": "#/$defs/Feed"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Feeds",
+      "type": "array"
+    }
+  },
+  "required": [
+    "decision",
+    "approval_ref",
+    "operator",
+    "reviewer",
+    "review_ref",
+    "starts_ms",
+    "ends_ms",
+    "hosts",
+    "feeds"
+  ],
+  "title": "Approval",
+  "type": "object"
+}

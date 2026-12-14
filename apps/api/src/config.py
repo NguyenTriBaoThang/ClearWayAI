@@ -28,7 +28,7 @@ class Settings(BaseModel):
     ENVIRONMENT: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
     LOG_LEVEL: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "info"))
 
-    # Operational safety modes: SIMULATION | OFFLINE_VIDEO | SHADOW_ADVISORY | AUTHORIZED_PILOT
+    # Operational safety modes: SIMULATION | OBSERVE | REPLAY | OFFLINE_VIDEO | SHADOW_ADVISORY | AUTHORIZED_PILOT
     # STRICT SAFETY RULE: Default is always SIMULATION with SIMULATION_ONLY=True
     SAFETY_MODE: str = Field(default_factory=lambda: os.getenv("SAFETY_MODE", "SIMULATION"))
     SIMULATION_ONLY: bool = Field(

@@ -18,7 +18,9 @@ def utc_now() -> datetime:
 
 
 # Domain Literals
-OperationalMode = Literal["SIMULATION", "OFFLINE_VIDEO", "SHADOW_ADVISORY", "AUTHORIZED_PILOT"]
+OperationalMode = Literal[
+    "SIMULATION", "OBSERVE", "REPLAY", "OFFLINE_VIDEO", "SHADOW_ADVISORY", "AUTHORIZED_PILOT"
+]
 DataProvenance = Literal[
     "DEMO_FIXTURE", "SUMO_SIMULATED", "OFFLINE_VIDEO", "SHADOW_ADVISORY", "LIVE_CONNECTED"
 ]

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from email.message import Message
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Generic, Literal, Protocol, TypeVar
 
 import httpx
 from PIL import Image
@@ -132,9 +132,25 @@ def decode_image(data: bytes, fmt: str) -> Image.Image:
         raise SourceError("INVALID_IMAGE") from exc
 
 
-class RemoteProvider:
+class ReadGrant(Protocol):
+    @property
+    def url(self) -> str: ...
+
+    @property
+    def expires_at(self) -> datetime | None: ...
+
+    @property
+    def bearer_token_env(self) -> str | None: ...
+
+
+Payload = TypeVar("Payload")
+
+
+class PinnedReader(Generic[Payload]):
+    """Bounded HTTPS GET shared by camera frames and shadow telemetry."""
+
     def __init__(
-        self, grant: Grant, policy: CameraPolicy, transport: httpx.BaseTransport | None = None
+        self, grant: ReadGrant, policy: CameraPolicy, transport: httpx.BaseTransport | None = None
     ):
         self.grant = grant
         self.policy = policy
@@ -157,7 +173,7 @@ class RemoteProvider:
             raise ValueError("Camera origin requires a public unicast address")
         self.target = url.copy_with(host=str(address))
 
-    def decode(self, response: httpx.Response, chunks) -> Frame:
+    def decode(self, response: httpx.Response, chunks) -> Payload:
         raise NotImplementedError
 
     def authorization(self) -> dict[str, str]:
@@ -175,7 +191,7 @@ class RemoteProvider:
             raise SourceError("CREDENTIAL_UNAVAILABLE")
         return {"Authorization": f"Bearer {token}"}
 
-    def read(self, etag: str | None) -> Frame:
+    def fetch(self, etag: str | None = None) -> Payload:
         headers = {"Host": self.host, "Accept-Encoding": "identity", **self.authorization()}
         if etag:
             headers["If-None-Match"] = etag
@@ -223,19 +239,31 @@ class RemoteProvider:
                             raise SourceError("TIMEOUT")
                         yield chunk
 
-                frame = self.decode(res, chunks())
+                payload = self.decode(res, chunks())
                 self.authorization()  # A grant can expire during the read.
-                tag = res.headers.get("etag", "")
-                frame.etag = tag if re.fullmatch(r'(?:W/)?"[!-~]{0,200}"', tag) else None
-                return frame
+                return payload
         except httpx.TimeoutException as exc:
             raise SourceError("TIMEOUT") from exc
         except httpx.RequestError as exc:
             raise SourceError("OFFLINE") from exc
 
 
-class AuthorizedSnapshotProvider(RemoteProvider):
+class RemoteProvider(PinnedReader[Frame]):
+    def read(self, etag: str | None) -> Frame:
+        return self.fetch(etag)
+
     def decode(self, response, chunks) -> Frame:
+        frame = self.decode_frame(response, chunks)
+        tag = response.headers.get("etag", "")
+        frame.etag = tag if re.fullmatch(r'(?:W/)?"[!-~]{0,200}"', tag) else None
+        return frame
+
+    def decode_frame(self, response, chunks) -> Frame:
+        raise NotImplementedError
+
+
+class AuthorizedSnapshotProvider(RemoteProvider):
+    def decode_frame(self, response, chunks) -> Frame:
         mime = response.headers.get("content-type", "").partition(";")[0].strip().lower()
         fmt = {"image/png": "PNG", "image/jpeg": "JPEG"}.get(mime)
         if fmt is None:
@@ -250,7 +278,7 @@ class AuthorizedSnapshotProvider(RemoteProvider):
 class AuthorizedVideoProvider(RemoteProvider):
     """Sample the first complete JPEG part of an authorized MJPEG stream, then disconnect."""
 
-    def decode(self, response, chunks) -> Frame:
+    def decode_frame(self, response, chunks) -> Frame:
         content_type = Message()
         content_type["content-type"] = response.headers.get("content-type", "")
         boundary = content_type.get_boundary() or ""

@@ -1,0 +1,33 @@
+[
+  {
+    "version": "shadow.v1",
+    "provenance": "FIXTURE",
+    "source_id": "test-camera",
+    "scope": "region-a",
+    "captured_ms": 1700000000000,
+    "kind": "camera",
+    "vehicles": 7,
+    "occupancy": 0.31
+  },
+  {
+    "version": "shadow.v1",
+    "provenance": "FIXTURE",
+    "source_id": "test-phase",
+    "scope": "movement-a",
+    "captured_ms": 1700000000000,
+    "kind": "phase",
+    "program": "test-program",
+    "indication": "AMBER"
+  },
+  {
+    "version": "shadow.v1",
+    "provenance": "FIXTURE",
+    "source_id": "test-gps",
+    "scope": "session-alias",
+    "captured_ms": 1700000000000,
+    "kind": "gps",
+    "edge": "test-edge",
+    "progress_m": 12.5,
+    "speed_mps": 4.2
+  }
+]

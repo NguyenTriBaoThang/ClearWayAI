@@ -1,9 +1,10 @@
 """FastAPI Application Entrypoint for ClearWayAI."""
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from apps.api.src.config import settings
+from apps.api.src.dispatch_access import require_simulation
 from apps.api.src.dispatch_runtime import dispatch_lifespan
 from apps.api.src.routers import (
     audit_router,
@@ -20,6 +21,7 @@ from apps.api.src.routers.arbitration import router as arbitration_router
 from apps.api.src.routers.cameras import router as camera_router
 from apps.api.src.routers.command_center import router as command_router
 from apps.api.src.routers.dispatch import readiness_router
+from apps.api.src.routers.shadow import router as shadow_router
 from apps.api.src.schemas import HealthResponse, ModuleStatus, SystemStatusResponse, utc_now
 from apps.api.src.websocket import ws_manager
 
@@ -45,7 +47,8 @@ app.add_middleware(
 app.include_router(simulations_router)
 app.include_router(missions_router)
 app.include_router(clearance_router)
-app.include_router(corridor_router)
+# Legacy corridor GETs also recalculate controller state and simulated signs.
+app.include_router(corridor_router, dependencies=[Depends(require_simulation)])
 app.include_router(replay_router)
 app.include_router(audit_router)
 app.include_router(hardware_router)
@@ -55,6 +58,7 @@ app.include_router(arbitration_router)
 app.include_router(readiness_router)
 app.include_router(routing_router)
 app.include_router(camera_router)
+app.include_router(shadow_router)
 
 
 # Mount WebSocket Realtime Streaming Endpoints
@@ -142,5 +146,7 @@ def get_system_status():
         ),
         active_scenario="demo-oak-5th-intersection",
         timestamp=utc_now(),
-        message="ClearWayAI System Initialized. All live telemetry and control disabled pending verification.",
+        message="Observation only. See /api/v2/shadow/status for verified provider health."
+        if settings.SAFETY_MODE == "OBSERVE"
+        else "ClearWayAI System Initialized. All live telemetry and control disabled pending verification.",
     )

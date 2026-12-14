@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Quan sát thụ động T103** — [Xem trạng thái khi API đang chạy](http://127.0.0.1:8000/api/v2/shadow/status). Pilot thực địa đang `BLOCKED_EXTERNAL`. [Gói thử nghiệm](docs/v2/shadow-pilot.md) gồm hợp đồng số liệu camera, pha đèn và GPS đã giảm định danh, mẫu xin quyền và hướng dẫn diễn tập ngoại tuyến.
+
 **Bảng camera T102** — Khi web và API đang chạy, mở [Bảng camera](http://127.0.0.1:3000/cameras), chọn bố cục 1, 4 hoặc 9 ô. Chọn clip mẫu rồi bật **Dùng số đo khối sáng T101 cho bản phát lại** để xem lịch sử trên dữ liệu tổng hợp. Các nguồn chưa cấp quyền chỉ có liên kết. [Hướng dẫn và kiểm thử](docs/v2/task-reports/T102.md).
 
 **Quan sát camera T101** — Mở [Bản sao số 3D](http://127.0.0.1:3000/digital-twin), bật **Quan sát** rồi chọn **Lưới thử · Clip tổng hợp** và nhấn **Phát video**. Tắt **Mô phỏng** để xem riêng quỹ đạo màu tím trên lưới thử. Clip chưa có hiệu chỉnh thực địa. [Kết quả và giới hạn](docs/v2/task-reports/T101.md).

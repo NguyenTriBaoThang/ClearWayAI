@@ -10,7 +10,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /dispatch/security/audit | Signed. Recent in-memory access decisions |
 | GET /dispatch/console | Required mode query, OBSERVE, REPLAY or SIMULATION. Returns graph, vehicles and operator availability |
 | POST /dispatch/console/missions | Signed. Create a simulation with an Idempotency-Key and a feasible route |
-| GET /dispatch/console/missions/{mission_id} | Signed. Resume the latest mission, including after a restart with the same journal |
+| GET /dispatch/console/missions/{mission_id} | Signed SIMULATION. Resume the latest mission, including after a restart with the same journal |
 | POST /dispatch/console/missions/{mission_id}/{action} | Signed. Use the latest revision, route_id and route_version |
 | POST /dispatch/console/arbitration/review | Signed SIMULATION. Propose an atomic schedule for two or three requests |
 | POST /dispatch/console/arbitration/approve | Signed SIMULATION. Consume one proposal and run the reviewed SUMO scenario |
@@ -23,9 +23,9 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | POST /dispatch/missions/{mission_id}/gps | Signed. Submit a simulated fix |
 | POST /dispatch/missions/{mission_id}/forecast | Advisory ETA and clearance windows |
 | POST /dispatch/clearance-window | T92 read-only SUMO interval, uncertainty checks, feature contributions and preparation deadline |
-| GET /dispatch/missions/{mission_id}/plan | Read the current planner view |
+| GET /dispatch/missions/{mission_id}/plan | Simulation capability. Refresh the planner and simulated advisories |
 | POST /dispatch/missions/{mission_id}/plan | Signed. Submit a versioned PlanEvent |
-| GET /corridor/readiness/{mission_id} | Segment evidence, expiry and handover proposal |
+| GET /corridor/readiness/{mission_id} | Simulation capability. Segment evidence, expiry and handover proposal |
 | GET /dispatch/advisories | Required zones query, comma-separated node_a through node_d. Local mock feed |
 | GET /dispatch/advisories/citizen | Read-only simulation with a single required zone and optional private example |
 | POST /routing/route | Directed graph route between coordinates |
@@ -39,6 +39,13 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /cameras/{source_id}/observation | Latest eligible sample. Optional include_preview requires preview permission |
 | POST /cameras/{source_id}/roi-preview | Validate a preview-only ROI draft against the active version and export T67 annotations |
 | POST /cameras/{source_id}/shadow | Simulation capability. One local paired SUMO job at a time |
+| GET /shadow/status | Public pilot status, read-only flag, shadow instance ID and provider health. No provider poll |
+| GET /shadow/{kind}/sample | Shadow operator signature and server OBSERVE. One authorized camera, phase or gps aggregate |
+| GET /shadow/audit | Shadow operator signature. Up to 256 recent sanitized request decisions |
+
+## Shadow pilot
+
+These three reads accept no query or body. Use a separate `CLEARWAY_SHADOW_OPERATOR_KEY` and the instance ID from `/shadow/status` with the signature format below. The [pilot protocol](shadow-pilot.md) describes approval, retention and revocation. Validated samples follow [shadow.v1](../../packages/shared/schemas/ShadowObservation.json). A successful response wraps the sample in `{status, sample}`. A missing grant returns 403, early polling returns 429 and rejected upstream data returns 502. Mock results never set CONNECTED.
 
 ## SUMO clearance forecast
 
@@ -190,6 +197,8 @@ The plan's `watchdog` reports the fault, fallback, GPS, evidence and per-camera 
 For the emulator only, use a signed POST to `/api/v1/hardware/command` with `{"command":"EMERGENCY_STOP"}`. The emulator defaults to red on every lamp with the strobe off. It ignores normal output changes until a signed `RESET_FAULTS`. The latch survives API restart with the same journal. [Fault matrix and limitations](task-reports/T98.md)
 
 ## Realtime subscription
+
+Subscription requires simulation capability because each snapshot refreshes a simulated plan.
 
 Connect to /ws/v2/dispatch/{mission_id}. Send signed fields in the first JSON message within five seconds, using method WS and an empty body digest. Each connection starts with version 1, sequence 1, event snapshot and a complete data object. A mission or plan packet follows about once a second. A gap, disconnect or four seconds without updates marks the display stale. The browser retries after two seconds and checks a new snapshot. Close codes 4403 and 4404 indicate denied access and missing mission.
 

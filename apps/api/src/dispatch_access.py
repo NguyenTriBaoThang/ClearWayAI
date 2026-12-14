@@ -19,7 +19,15 @@ log = logging.getLogger("clearway.dispatch.access")
 
 
 def simulation_control_allowed() -> bool:
-    return settings.SAFETY_MODE == "SIMULATION" and settings.SIMULATION_ONLY
+    return (
+        settings.SAFETY_MODE == "SIMULATION"
+        and settings.SIMULATION_ONLY
+        and not settings.V2_REAL_ACTUATOR_ENABLED
+    )
+
+
+def shadow_read_allowed() -> bool:
+    return settings.SAFETY_MODE == "OBSERVE" and not settings.V2_REAL_ACTUATOR_ENABLED
 
 
 def require_simulation():
@@ -39,7 +47,8 @@ class OperatorAccess:
     window = 30
     limit = 120
 
-    def __init__(self):
+    def __init__(self, key_env="CLEARWAY_DEMO_OPERATOR_KEY"):
+        self.key_env = key_env
         self.boot = secrets.token_hex(16)
         self.lock = Lock()
         self.used: dict[str, float] = {}
@@ -52,9 +61,9 @@ class OperatorAccess:
         self.verify_fields(request.method, request.url.path, request.headers, body)
 
     def verify_fields(self, method: str, path: str, headers, body: bytes):
-        key = os.getenv("CLEARWAY_DEMO_OPERATOR_KEY", "")
+        key = os.getenv(self.key_env, "")
         if len(key.encode()) < 32:
-            raise HTTPException(503, "Demo operator credential is not configured")
+            raise HTTPException(503, "Operator credential is not configured")
         h = headers
         stamp = h.get("x-dispatch-time", "")
         nonce = h.get("x-dispatch-nonce", "")
