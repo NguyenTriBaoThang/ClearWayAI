@@ -10,6 +10,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from apps.api.src import dispatch_access
 from apps.api.src.config import settings
+from apps.api.src.dispatch_runtime import dispatch_manager_v2, hcmc_graph, reservation_manager
 from apps.api.src.main import app
 from apps.api.src.routers.command_center import BASE
 
@@ -106,6 +107,66 @@ def test_reroute_and_cancel(operator_client):
         act(client, new, "cancel", 422)
         stop = act(client, new, "cancel", reason="End exercise")
         assert stop["mission"]["status"] == "CANCELLED" and stop["lock_until"] is None
+
+
+def test_traffic_review_rechecks_and_swaps_once(operator_client):
+    with operator_client() as client:
+        state = create(client)
+        mid = state["mission"]["mission_id"]
+        old = reservation_manager.get_reservation(mid)
+        slow = {"e_ntmk_1": {"observed_at": state["as_of"], "simulated_kmh": 5}}
+
+        def check(state, traffic):
+            return act(client, state, "check", node_id="n_benthanh", traffic=traffic)
+
+        one = check(state, slow)
+        act(client, one, "approve", 409)
+        reset = check(one, {})
+        assert reset["route_review"]["ticks"] == 0
+        two = check(check(reset, slow), slow)
+        assert two["route_review"]["pending"] and old.soft_locked
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setitem(old.review, "as_of", time.time() - 16)
+            act(client, two, "approve", 409)
+            assert old.soft_locked
+        act(client, one, "approve", 409)
+        approved = act(client, two, "approve")
+        assert approved["plan"]["route_edges"] == two["route_review"]["proposed"]["edge_ids"]
+        assert approved["mission"]["route_version"] == approved["plan"]["route_version"] == 2
+        assert not old.soft_locked and reservation_manager.get_reservation(mid).soft_locked
+        act(client, two, "approve", 409)
+        act(client, approved, "cancel", reason="End exercise")
+
+
+def test_closed_route_and_lost_gps_do_not_publish_unreviewed_paths(operator_client, monkeypatch):
+    with operator_client() as client:
+        state = create(client)
+        mid = state["mission"]["mission_id"]
+        old = reservation_manager.get_reservation(mid)
+        closed = {"closed": True, "observed_at": state["as_of"]}
+        blocked = act(
+            client,
+            state,
+            "check",
+            node_id="n_benthanh",
+            traffic=dict.fromkeys(hcmc_graph.adjacency["n_benthanh"], closed),
+        )
+        assert blocked["plan"]["status"] == "NO_FEASIBLE_ROUTE"
+        act(client, blocked, "approve", 409)
+        act(client, blocked, "depart", 409)
+        check = act(client, blocked, "check", node_id="n_benthanh", traffic={"e_ntmk_1": closed})
+        assert check["route_review"]["pending"] and check["plan"]["status"] == "ROUTE_BLOCKED"
+        act(client, check, "depart", 409)
+        with monkeypatch.context() as context:
+            context.setattr(hcmc_graph.edges["e_thd_1"], "closed", True)
+            act(client, check, "approve", 409)
+        dispatch_manager_v2.get_mission(mid).current_gps = None
+        act(client, check, "approve", 409)
+        assert old.soft_locked and reservation_manager.get_reservation(mid) is old
+        fresh = act(client, check, "check", node_id="n_benthanh")
+        approved = act(client, fresh, "approve")
+        assert "e_ntmk_1" not in approved["plan"]["route_edges"]
+        act(client, approved, "cancel", reason="End exercise")
 
 
 def test_readonly_and_validation(operator_client, monkeypatch):

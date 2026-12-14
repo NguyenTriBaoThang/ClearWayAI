@@ -55,6 +55,7 @@ from controller.routing.gis_router import (
     RouteUnavailableError,
     haversine_meters,
 )
+from controller.routing.traffic_route import EdgeTraffic, review_route
 
 router = APIRouter(tags=["Dispatch command center"])
 BASE = "/api/v2/dispatch/console"
@@ -101,6 +102,7 @@ class Command(SimulationRequest):
     route_version: int = Field(ge=1)
     route_id: str
     node_id: str | None = None
+    traffic: dict[str, EdgeTraffic] | None = Field(default=None, max_length=100)
     reason: str = Field(default="", max_length=180)
 
 
@@ -131,6 +133,7 @@ def _snapshot(m: DispatchMissionV2):
         "mission": mission,
         "revision": len(m.audit_trail),
         "plan": plan,
+        "route_review": lock.review if lock else None,
         "lock_until": lock.created_at + lock.ttl_sec if lock else None,
         "as_of": plan["as_of"],
         "mode": m.mode,
@@ -171,41 +174,67 @@ def dispatch(req: Create, key: str = Header(alias="Idempotency-Key", min_length=
 
 def _reroute(m: DispatchMissionV2, target, cmd: Command, approve: bool):
     mid = m.mission_id
-    if not reservations.get_reservation(mid):
-        raise HTTPException(409, "No route lock")
+    lock = reservations.get_reservation(mid)
+    if not lock or lock.route_id != cmd.route_id or lock.route_version != cmd.route_version:
+        raise HTTPException(409, "No matching route lock")
+    now = time.time()
+    end = graph.nearest_node(target.lat, target.lon).node_id
+    released = []
     if approve:
-        last = m.audit_trail[-1]
+        previous = lock.review
         fix = m.current_gps
         if (
-            last.event_type != "AWAITING_OPERATOR_CONFIRMATION"
+            m.audit_trail[-1].event_type != "AWAITING_OPERATOR_CONFIRMATION"
+            or not previous
+            or not previous["pending"]
             or not fix
-            or time.time() - fix.timestamp >= 15
+            or not 0 <= now - fix.timestamp < 15
+            or not 0 <= now - previous["as_of"] < 15
+            or cmd.node_id
+            or cmd.traffic is not None
         ):
             raise HTTPException(409, "Recheck the simulated position before approval")
-        lat, lon = fix.lat, fix.lon
+        start = graph.nearest_node(fix.lat, fix.lon).node_id
+        review = review_route(
+            graph, lock, start, end, lock.traffic, now, reservations.hysteresis_ticks
+        )
+        if (
+            start != previous["start"]
+            or not review["pending"]
+            or review["reason"] != previous["reason"]
+            or review["proposed"] != previous["proposed"]
+            or review["current"] != previous["current"]
+        ):
+            raise HTTPException(409, "Route conditions changed. Check the position again")
+        released = lock.active_edges
+        replacement = reservations.replace_reviewed(lock, review["proposed"]["edge_ids"], now)
+        m.route_version = replacement.route_version
+        action = "REROUTED_AND_RELEASED"
     else:
         node = graph.nodes.get(cmd.node_id or "")
-        if not node:
-            raise HTTPException(422, "Select a demo position")
-        lat, lon = node.lat, node.lon
-        _route(node, target, cmd.route_version + 1)
-        manager.update_gps(mid, lat, lon)
-    result = reservations.evaluate_reroute(
-        mid, lat, lon, target.lat, target.lon, operator_confirmed=approve
-    )
-    if result["rerouted"]:
-        m.route_version = result["route"]["route_version"]
+        if not node or node.node_id == end:
+            raise HTTPException(422, "Select a demo position before the destination")
+        traffic = lock.traffic if cmd.traffic is None else cmd.traffic
+        review = review_route(
+            graph, lock, node.node_id, end, traffic, now, reservations.hysteresis_ticks
+        )
+        manager.update_gps(mid, node.lat, node.lon)
+        lock.review, lock.traffic = review, traffic
+        action = "AWAITING_OPERATOR_CONFIRMATION" if review["pending"] else "HOLD_SOFT_RESERVATION"
     m.updated_at = time.time()
     m.audit_trail.append(
         MissionAuditEvent(
             timestamp=m.updated_at,
             actor=OPERATOR,
-            event_type=result["action"],
+            event_type=action,
             from_status=m.status.value,
             to_status=m.status.value,
             leg=m.current_leg.value,
-            reason=f"{result['action']} · route v{m.route_version}",
-            metadata={"released_edges": result["released_edges"]},
+            reason=f"{action} · {review['reason']} · route v{m.route_version}",
+            metadata={
+                "released_edges": released,
+                "proposed_edges": (review["proposed"] or {}).get("edge_ids"),
+            },
         )
     )
 
@@ -226,6 +255,15 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
     if m.is_expired:
         raise HTTPException(409, "Mission expired")
     target = m.scene if m.current_leg == MissionLeg.DISPATCH_TO_SCENE else m.hospital
+    if action != "check" and cmd.traffic is not None:
+        raise HTTPException(422, "Traffic snapshots are accepted only on position checks")
+    review = snapshot["route_review"]
+    if (
+        action in {"depart", "arrive"}
+        and review
+        and review["reason"] in {"NO_FEASIBLE_ROUTE", "ROUTE_BLOCKED", "OFF_ROUTE"}
+    ):
+        raise HTTPException(409, "Resolve the route issue before continuing")
     if action == "cancel":
         if not cmd.reason.strip():
             raise HTTPException(422, "A cancellation reason is required")

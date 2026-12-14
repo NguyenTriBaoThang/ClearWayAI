@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+In **Dispatch → SIMULATION**, create the default mission, expand **Review reroute**, select **Heavy traffic** and check twice within 15 seconds. Review both ETA ranges before approval. [T93 browser evidence](../../docs/v2/task-reports/T93.md)
+
 **Dispatch → OBSERVE → Clearance forecast** compares ETA assumptions and 80%, 90% or 95% coverage targets on the T92 SUMO replay. Select **Why this interval?** for the discharge terms. Changing the scenario clears previous values while the next response loads. [Browser evidence](../../docs/v2/task-reports/T92.md)
 
 [T90](../../docs/v2/task-reports/T90.md) adds the reason for a load decision, confidence, distance to the next threshold and ROI overlays. Stale frames hide the previous preview and readings. A detector count of zero can still mean missed vehicles.

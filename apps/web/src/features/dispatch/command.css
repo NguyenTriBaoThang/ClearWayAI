@@ -164,6 +164,39 @@
 .dc details[open] > * {
   margin: 5px 0;
 }
+.dc .dc-reroute[open] {
+  background: #09162a;
+  border: 1px solid #284263;
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.dc .dc-reroute[open] > * + * {
+  margin-top: 12px;
+}
+.dc-review {
+  display: grid;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.dc-review .current,
+.dc-review .proposed {
+  padding: 8px 10px;
+  border-left: 3px solid #8399ba;
+  background: #10223c;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.dc-review strong {
+  color: #e1eafb;
+  font-size: 13px;
+}
+.dc-review .proposed {
+  border-color: #62e8b3;
+}
+.dc-review .proposed strong {
+  color: #62e8b3;
+}
 .dc-modes {
   gap: 4px;
   background: #091226;

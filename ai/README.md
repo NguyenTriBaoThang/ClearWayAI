@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m ai.clearance.traffic_eta` from the repository root to refit the [T93 SUMO probe model](../docs/v2/task-reports/T93.md) on T71 seeds 101–124 and reproduce the held-out evaluation and route comparison.
+
 Run `python -m ai.clearance.calibrate_plan` to rebuild the [T92 calibration](../models/clearance/plan_v2/uncertainty/calibration.json) and [evaluation](../models/clearance/plan_v2/uncertainty/evaluation.json) from frozen SUMO data. [Prediction checks](clearance/uncertainty.py) enforce the model and feature hashes, time grid, supported movement, training ranges and per-plan censoring rule.
 
 With the `clearance` extra installed, `python -m ai.clearance.plan_models` fits a discharge formula, XGBoost and the existing NumPy GRU from the frozen T91 scenarios. The [offline registry](../models/clearance/plan_v2/registry.json) is separate from T71. See the [feature contract and evaluation](../models/clearance/plan_v2/MODEL_CARD.md).

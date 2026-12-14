@@ -317,6 +317,17 @@ class DispatchPlanner:
             state.valid_until = min(state.valid_until, now)
             if event:
                 raise DispatchConflictError(stopped) from exc
+        if (
+            not stopped
+            and reservation
+            and reservation.review
+            and reservation.review["reason"] in {"ROUTE_BLOCKED", "NO_FEASIBLE_ROUTE", "OFF_ROUTE"}
+        ):
+            stopped = reservation.review["reason"]
+            self._release(mid)
+            state.valid_until = min(state.valid_until, now)
+            if event:
+                raise DispatchConflictError(stopped)
         accepted = state.event
         if not control_enabled:
             stopped = stopped or "OBSERVATION_ONLY"

@@ -145,6 +145,11 @@ function Simulation({ config }: { config: Catalog }) {
   const [resumeId, restore] = useState('');
   const [cancel, confirmCancel] = useState(false);
   const [fix, setFix] = useState(config.nodes[0].id);
+  const [condition, setCondition] = useState('normal');
+  const [checkedRevision, setCheckedRevision] = useState<number | null>(null);
+  const link = data?.plan.link_recovery.remaining_edges[0];
+  const review = data?.route_review;
+  const blocked = review && ['NO_FEASIBLE_ROUTE', 'ROUTE_BLOCKED', 'OFF_ROUTE'].includes(review.reason);
   const pending = useRef({ payload: '', token: '' });
   const accept = useCallback((value: Snapshot) => setData((current) => newest(current, value)), []);
   const m = data?.mission;
@@ -152,7 +157,7 @@ function Simulation({ config }: { config: Catalog }) {
   const stale = stream.status !== 'Live';
   const terminal = m?.status === 'CLOSED' || m?.status === 'CANCELLED';
   const pendingApproval =
-    m?.audit_trail[m.audit_trail.length - 1]?.event_type === 'AWAITING_OPERATOR_CONFIRMATION';
+    review?.pending && m?.audit_trail[m.audit_trail.length - 1]?.event_type === 'AWAITING_OPERATOR_CONFIRMATION';
   const leg = m?.status === 'PLANNED' || m?.status === 'PASSING';
   const current = m
     ? [m.origin, m.scene, ...(m.hospital ? [m.hospital] : [])].map(pair)
@@ -183,11 +188,17 @@ function Simulation({ config }: { config: Catalog }) {
         suffix = '/' + resumeId.trim();
       } else if (data) {
         suffix = '/' + data.mission.mission_id + '/' + action;
+        const traffic = link && condition !== 'normal' ? {
+          [link]: {
+            observed_at: data.as_of,
+            ...(condition === 'closed' ? { closed: true } : { simulated_kmh: 5, storage_free: 0.1 }),
+          },
+        } : {};
         body = {
           revision: data.revision,
           route_version: data.plan.route_version,
           route_id: data.plan.route_id,
-          ...(action === 'check' ? { node_id: fix } : {}),
+          ...(action === 'check' ? { node_id: fix, traffic } : {}),
           ...(action === 'cancel' ? { reason } : {}),
         };
       } else return;
@@ -195,6 +206,8 @@ function Simulation({ config }: { config: Catalog }) {
       if (secret.current) secret.current.value = '';
       authorize(signing);
       accept(result);
+      setCheckedRevision(action === 'check' ? result.revision : null);
+      if (action !== 'check') setCondition('normal');
       confirmCancel(false);
       explain('');
       setFix(
@@ -214,7 +227,7 @@ function Simulation({ config }: { config: Catalog }) {
         busy ||
         stale ||
         data?.plan.status === 'MISSION_EXPIRED' ||
-        (leg && action !== 'approve' && data?.plan.status !== 'TRACKING')
+        (leg && action !== 'approve' && (Boolean(blocked) || data?.plan.status !== 'TRACKING'))
       }
       onClick={() => void run(action)}
     >
@@ -346,7 +359,7 @@ function Simulation({ config }: { config: Catalog }) {
                 </p>
               )}
               {leg && (
-                <details open={pendingApproval}>
+                <details className="dc-reroute" open={Boolean(review)}>
                   <summary>Review reroute</summary>
                   <label>
                     Simulated GPS fix
@@ -358,16 +371,41 @@ function Simulation({ config }: { config: Catalog }) {
                       ))}
                     </select>
                   </label>
-                  <p>
-                    Check two successive off-route fixes to request approval. The destination stays locked.
-                  </p>
+                  <label>
+                    Simulated traffic {link && '· ' + link}
+                    <select value={condition} disabled={!link} onChange={(e) => {
+                      setCondition(e.target.value);
+                      setCheckedRevision(null);
+                    }}>
+                      <option value="normal">Free flow</option>
+                      <option value="slow">Heavy traffic · 5 km/h</option>
+                      <option value="closed">Road closed</option>
+                    </select>
+                  </label>
+                  <p>Check twice within 15 seconds for a detour. Closures trigger immediate review.</p>
                   <button disabled={busy || stale} onClick={() => void run('check')}>
                     Check position
                   </button>
+                  {review && (
+                    <div aria-live="polite" className="dc-review">
+                      <p>Last check · {review.reason.replace(/_/g, ' ').toLowerCase()}</p>
+                      {(['current', 'proposed'] as const).map((key) => {
+                        const route = review[key];
+                        if (!route || (key === 'proposed' && review.reason === 'KEEP_ROUTE')) return null;
+                        return <p key={key} className={key}>
+                          <strong>{key === 'current' ? 'Current' : 'Proposed'} ETA · {Math.round(route.eta_s)} s</strong>
+                          {' '}({Math.floor(route.lower_s)}–{Math.ceil(route.upper_s)} s)
+                          <br />{route.edge_ids.join(' → ')}
+                        </p>;
+                      })}
+                      {!review.proposed && <p className="dc-warn">No accessible route. Review the simulated conditions.</p>}
+                    </div>
+                  )}
                   {pendingApproval && (
                     <>
-                      <p>Pending approval for {m.current_gps && pair(m.current_gps)}</p>
-                      {primary('approve', 'Approve reroute')}
+                      {review.start !== fix || checkedRevision !== data.revision || data.as_of - review.as_of >= 15 ?
+                        <p className="dc-warn">Check position again before approval.</p> :
+                        primary('approve', 'Approve reroute')}
                     </>
                   )}
                 </details>

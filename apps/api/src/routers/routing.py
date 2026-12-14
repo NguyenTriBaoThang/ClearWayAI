@@ -23,6 +23,7 @@ from controller.routing.gis_router import (
     RouteUnavailableError,
     haversine_meters,
 )
+from controller.routing.traffic_route import EdgeTraffic, compare
 
 router = APIRouter(prefix="/api/v2/routing", tags=["Routing V2"])
 
@@ -46,6 +47,35 @@ class MapMatchRequestV2(BaseModel):
     lon: float
     active_route_edges: list[str] | None = None
     off_route_threshold_m: float = Field(default=50.0, gt=0.0)
+    heading_deg: float | None = Field(default=None, ge=0, lt=360)
+
+
+class ComparisonRequest(BaseModel):
+    start: str
+    destination: str
+    as_of: float = Field(ge=0, allow_inf_nan=False)
+    traffic: dict[str, EdgeTraffic] = Field(default_factory=dict, max_length=100)
+    vehicle_width_m: float = Field(default=2.1, gt=0, allow_inf_nan=False)
+    vehicle_height_m: float = Field(default=2.8, gt=0, allow_inf_nan=False)
+
+
+@router.post("/compare")
+def compare_routes(req: ComparisonRequest) -> dict:
+    """Deterministic scenario replay, with no reservation or graph mutation."""
+    try:
+        return compare(
+            hcmc_graph,
+            req.start,
+            req.destination,
+            req.traffic,
+            req.as_of,
+            req.vehicle_width_m,
+            req.vehicle_height_m,
+        )
+    except DispatchValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except RouteUnavailableError as exc:
+        raise HTTPException(404, str(exc)) from exc
 
 
 class RerouteRequestV2(BaseModel):
@@ -55,6 +85,7 @@ class RerouteRequestV2(BaseModel):
     dest_lat: float
     dest_lon: float
     operator_confirmed: bool = False
+    heading_deg: float | None = Field(default=None, ge=0, lt=360)
     vehicle_width_m: float = Field(default=2.1, gt=0.0)
     vehicle_height_m: float = Field(default=2.8, gt=0.0)
 
@@ -117,8 +148,11 @@ def map_match_gps_point(req: MapMatchRequestV2) -> dict[str, Any]:
             lon=req.lon,
             active_route_edges=req.active_route_edges,
             off_route_threshold_m=req.off_route_threshold_m,
+            heading_deg=req.heading_deg,
         )
         return res.to_dict()
+    except RouteUnavailableError as exc:
+        raise HTTPException(404, str(exc)) from exc
     except DispatchValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
@@ -148,6 +182,9 @@ def evaluate_hysteresis_reroute(req: RerouteRequestV2) -> dict[str, Any]:
                     target.lat, target.lon
                 ) != hcmc_graph.nearest_node(req.dest_lat, req.dest_lon):
                     raise HTTPException(409, "Reroute destination does not match the dispatch leg")
+            lock = reservation_manager.get_reservation(req.mission_id)
+            if lock and (lock.review or lock.traffic):
+                raise HTTPException(409, "Review this traffic scenario in the dispatch console")
             result = reservation_manager.evaluate_reroute(
                 mission_id=req.mission_id,
                 current_lat=req.current_lat,
@@ -158,6 +195,7 @@ def evaluate_hysteresis_reroute(req: RerouteRequestV2) -> dict[str, Any]:
                 vehicle_width_m=req.vehicle_width_m,
                 vehicle_height_m=req.vehicle_height_m,
                 initial_version=mission.route_version if mission else 1,
+                heading_deg=req.heading_deg,
             )
             if mission:
                 refresh_plan(mission)

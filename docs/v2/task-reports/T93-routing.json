@@ -1,0 +1,76 @@
+{
+  "mode": "SIMULATION",
+  "source": "hcmc-osm-extract-2026.12",
+  "clock": "simulation seconds",
+  "input": {
+    "start": "n_benthanh",
+    "destination": "n_ltk_scene",
+    "as_of": 60.0,
+    "traffic": {
+      "e_ntmk_1": {
+        "observed_at": 59.0,
+        "simulated_kmh": 5.0,
+        "storage_free": 0.1
+      }
+    }
+  },
+  "routes": {
+    "shortest": {
+      "edge_ids": [
+        "e_ntmk_1",
+        "e_3t2_1",
+        "e_3t2_2",
+        "e_ltk_1"
+      ],
+      "distance_m": 4721.9095,
+      "free_flow_s": 417.15525,
+      "eta_s": 1213.234471,
+      "lower_s": 834.068442,
+      "upper_s": 1592.400501,
+      "cost_s": 1237.534471
+    },
+    "free_flow": {
+      "edge_ids": [
+        "e_ntmk_1",
+        "e_3t2_1",
+        "e_3t2_2",
+        "e_ltk_1"
+      ],
+      "distance_m": 4721.9095,
+      "free_flow_s": 417.15525,
+      "eta_s": 1213.234471,
+      "lower_s": 834.068442,
+      "upper_s": 1592.400501,
+      "cost_s": 1237.534471
+    },
+    "traffic_aware": {
+      "edge_ids": [
+        "e_thd_1",
+        "e_hv_1",
+        "e_hv_2",
+        "e_ltk_2_rev"
+      ],
+      "distance_m": 5706.810651,
+      "free_flow_s": 542.122025,
+      "eta_s": 548.122025,
+      "lower_s": 277.061012,
+      "upper_s": 819.183037,
+      "cost_s": 548.122025
+    },
+    "alternative": {
+      "edge_ids": [
+        "e_thd_1",
+        "e_hv_1",
+        "e_conn_caothang_hv_rev",
+        "e_3t2_2",
+        "e_ltk_1"
+      ],
+      "distance_m": 7419.970792,
+      "free_flow_s": 692.588799,
+      "eta_s": 704.588799,
+      "lower_s": 358.294399,
+      "upper_s": 1050.883198,
+      "cost_s": 704.588799
+    }
+  }
+}

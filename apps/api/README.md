@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Use [POST /api/v2/routing/compare](../../docs/v2/api.md) to replay a simulation with per-link travel times, storage and access constraints. Only signed console checks and approvals can apply these traffic scenarios to a mission.
+
 Use [POST /api/v2/dispatch/clearance-window](../../docs/v2/api.md) to inspect the T92 simulation forecast, the decomposition of the discharge estimate, the conformal margin, and the signed preparation deadline. No mission state changes.
 
 The [T90 observation response](../../docs/v2/api.md) exposes freshness lifetime and sensitivity to occupancy changes. Only calibrated tracked video can provide speed, queue or flow. Replay and snapshots leave those fields null.

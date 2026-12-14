@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[T93 ridge coefficients and test predictions](clearance/plan_v2/eta_regression.json) use metres, km/h, queue count and motorcycle fraction at green onset. The target is seconds until an inbound probe exits one simulated approach. This offline evaluation has no field calibration. [Scope and reproduction](../docs/v2/task-reports/T93.md)
+
 [T92](../docs/v2/task-reports/T92.md) adds plan-specific conformal margins to the T91 discharge formula. The [calibration file](clearance/plan_v2/uncertainty/calibration.json) pins the registry, coefficients and ordered schema. Each coverage level is a marginal target for similar simulations. The service abstains on unsupported inputs.
 
 [T91 plan models](clearance/plan_v2/MODEL_CARD.md) use simulated time from a gate and drain decision to the storage and queue thresholds. Use the dedicated [registry](clearance/plan_v2/registry.json) for offline experiments. These checkpoints are incompatible with the T71 dispatch target.

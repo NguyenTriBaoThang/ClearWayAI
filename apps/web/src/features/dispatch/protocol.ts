@@ -35,7 +35,16 @@ export type Mission = {
   current_gps: (Point & { source: string; timestamp: number }) | null;
   audit_trail: { event_type: string; timestamp: number; to_status: string; actor: string; reason: string }[];
 };
+type RouteEstimate = { edge_ids: string[]; eta_s: number; lower_s: number; upper_s: number };
 export type Snapshot = {
+  route_review?: {
+    as_of: number;
+    start: string;
+    pending: boolean;
+    reason: string;
+    current: RouteEstimate | null;
+    proposed: RouteEstimate | null;
+  } | null;
   mission: Mission;
   revision: number;
   mode: 'SIMULATION';

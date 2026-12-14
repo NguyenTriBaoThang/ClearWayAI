@@ -26,6 +26,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /corridor/readiness/{mission_id} | Segment evidence, expiry and handover proposal |
 | GET /dispatch/advisories | Required zones query, comma-separated node_a through node_d. Local mock feed |
 | POST /routing/route | Directed graph route between coordinates |
+| POST /routing/compare | Reproduce distance, free-flow, traffic-aware and alternative routes on a simulated directed graph |
 | POST /routing/corridor | Corridor geometry, storage and scene buffer |
 | POST /routing/match | Match a GPS point to the graph |
 | POST /routing/reroute | Signed. Review a route change |
@@ -52,6 +53,14 @@ Choose an evaluation seed from 92031 through 92050, a gate hold of 0 or 24 secon
 For seed 92031 above, the 90% interval is 14.23–18.01 s. The signed `trigger_in_s` is 3.99 s, so `deadline_s` is 11.99 on the simulation clock. The phase delay is already included. `latest_estimate_s` shows sensitivity to the opposite interval endpoints. Only the earlier deadline is used. `clearance.explanation` includes the phase, startup and service contributions and the conformal radius. `confidence.level` is a marginal coverage target across comparable runs. It cannot certify an individual outcome.
 
 Stale, missing or out-of-range observations, a historically censored plan or incompatible model artifacts return UNKNOWN with a reason and null deadline. Malformed requests return 422 and a missing or unverifiable replay returns 503. [T92 results](task-reports/T92.md)
+
+## Traffic scenarios
+
+Send the `input` object in the [local replay](task-reports/T93-routing.json) to `POST /api/v2/routing/compare`. Supply junction IDs `start`, `destination`, a clock in seconds `as_of` and a directed edge map `traffic`. Vehicle width and height default to 2.1 and 2.8 metres. Unknown IDs return 422. No feasible route returns 404. A missing alternative returns null. The endpoint is read only.
+
+An edge sample requires `observed_at` on the same clock. Accept `aggregate_s` with `aggregate_usable=true` and `aggregate_samples >= 3` up to 30 seconds old, then try `simulated_kmh`, then bounded free flow. A speed below 1 km/h without a usable aggregate blocks the edge. Optional `uncertainty_s` sets a symmetric margin for measured or simulated travel. Remaining storage `storage_free` ranges from 0 to 1. Zero blocks the edge. Explicit `closed` and final-link `scene_access=false` remain exclusions until the snapshot changes. Final-link `access_delay_s` adds time. Storage penalties affect cost only. The forecast accepts `edges[edge_id].traffic` instead of a camera or travel time and returns `travel_components`. On match and legacy reroute requests, optional `heading_deg` is clockwise from north in [0,360).
+
+For a signed simulation mission, send `node_id` and an optional complete `traffic` snapshot with `check`. Use Unix seconds here. Omitting traffic keeps the prior snapshot and an empty map clears it. Read `route_review` from the response. Two matching checks less than 15 s apart request approval for an off-route fix or at least 10% lower cost. A blocked or expired route can request immediate review. Send `approve` with the latest revision and route identifiers, without new traffic or position. Changed conditions or a stale fix require a new check. [T93 evidence](task-reports/T93.md)
 
 ## Signed console example
 

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[Traffic routing](routing/traffic_route.py) separates travel time from storage cost, rejects blocked directed links and includes turn and final access delays. The signed console holds the planner lock across exact proposal revalidation, replacement and lease refresh. [T93 scenario and limits](../docs/v2/task-reports/T93.md)
+
 The [deadline calculation](scheduler/uncertainty.py) subtracts the upper clearance bound, transition and buffer from the earliest ETA. The T91 target starts at the decision and already includes the phase delay, so the T92 replay uses zero additional transition. Missing bounds suppress the deadline. The [T92 advisory](../docs/v2/task-reports/T92.md) cannot reserve a signal.
 
 The [mission reference](../docs/v2/api.md) distinguishes PARTIAL travel in a demo from a verified approach. See [the gateway and deployment limits](../docs/v2/safety.md) for receiving space, the A turn grant, the B service increment and recovery.

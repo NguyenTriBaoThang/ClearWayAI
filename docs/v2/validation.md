@@ -31,6 +31,10 @@ The [T90 comparison](../../models/T90-model-card.md) separates reviewed replay f
 
 The [weight manifest](../../models/weights_manifest.json) describes model provenance. T68 exercised COCO-pretrained YOLO11s on CPU and controlled tracking sequences. T69 missed all three labeled synthetic vehicles and abstained on all three states. The manually reviewed FREE labels do not demonstrate detector accuracy. Installing a runtime alone cannot establish checkpoint identity or licensing. When the model is absent, preserve unavailable metrics.
 
+## Inbound ETA
+
+The [T93 replay](task-reports/T93.md) fits ridge regression on T71 SUMO seeds 101–124 and measures seconds from green onset until a probe leaves one inbound edge. On seeds 125–140, MAE was 0.274 s and RMSE was 0.331 s. The free-flow baseline had MAE 4.080 s. These errors apply only to this simulated approach. The dynamic route uses separate engineering margins. No field evaluation is available.
+
 ## Model card · dispatch clearance
 
 [T92](task-reports/T92.md) calibrated the T91 discharge formula separately for each gate and drain combination on a new set of seeds. Of 80 evaluation episodes, 54 received an interval and 26 were declined. At a 90% target the interval covered 53 of the 54 issued forecasts with a mean width of 3.80 seconds. [Coverage and error by load and motorcycle share](../../models/clearance/plan_v2/uncertainty/evaluation.json). These observations share one simulated movement. The coverage figure does not apply to field traffic, ETA or the joint probability of meeting a deadline.

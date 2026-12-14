@@ -27,6 +27,7 @@ from controller.routing.gis_router import (
     _point_to_segment_distance_m,
     haversine_meters,
 )
+from controller.routing.traffic_route import EdgeTraffic, edge_eta, turn_seconds
 from controller.scheduler.uncertainty import deadline_window
 
 
@@ -41,9 +42,12 @@ class EdgeInputs(Record):
     history: list[TrafficSample] = Field(default_factory=list, max_length=5)
     camera_id: str | None = None
     travel_time: TravelTime | None = None
+    traffic: EdgeTraffic | None = None
 
     @model_validator(mode="after")
     def consistent(self):
+        if self.traffic and (self.travel_time or self.camera_id):
+            raise ValueError("Choose one source of edge travel times")
         if self.camera_id and self.history:
             raise ValueError("Choose SUMO observations or one catalog camera")
         if any(
@@ -188,9 +192,14 @@ def forecast(
     distance_to_junction = 0.0
     network_ids, signals = sumo_topology()
     mapped = [mapped_sumo_edge(graph.edges[eid], network_ids) for eid in path]
+    snapshot = reservation.traffic if reservation and reservation.route_id == route_id else {}
+    dynamic = bool(snapshot) or any(e.traffic for e in req.edges.values())
     for i, eid in enumerate(path):
         edge = graph.edges[eid]
         evidence = req.edges.get(eid, EdgeInputs())
+        reading = evidence.traffic or snapshot.get(eid)
+        components = edge_eta(edge, reading, now)
+        locked = edge_eta(edge, snapshot[eid], now) if eid in snapshot else components
         next_edge = mapped[i + 1] if i + 1 < len(path) else None
         movement = (mapped[i] or "", next_edge or "")
         row: dict = {
@@ -199,6 +208,7 @@ def forecast(
             "sumo_signal_id": signals.get(movement),
             "junction_id": edge.to_node,
             "plan_id": evidence.plan_id,
+            "travel_components": components,
             "eta_entry_s": None,
             "eta_s": None,
             "eta_lower_s": None,
@@ -222,6 +232,20 @@ def forecast(
         duration = edge.length_m / (edge.free_flow_speed_kmh / 3.6)
         spread = 0.35 * duration
         basis = "GRAPH_FREE_FLOW"
+        if dynamic:
+            if any(
+                c["eta_s"] is None
+                or c["storage_free"] == 0
+                or (i == len(path) - 1 and not c["scene_access"])
+                for c in (components, locked)
+            ):
+                reason = "ROUTE_BLOCKED"
+            else:
+                duration, spread, basis = (
+                    components["eta_s"],
+                    components["uncertainty_s"],
+                    components["basis"],
+                )
         travel = evidence.travel_time
         if travel and 0 <= now - travel.observed_at <= 30:
             duration, spread, basis = travel.seconds, travel.uncertainty_s, "EDGE_TRAVEL_TIME"
@@ -273,14 +297,20 @@ def forecast(
             result["status"] = row["status"] = reason
             row["eta_entry_s"] = elapsed
             continue
-        if i == current and gps.source == "SIMULATED_GPS":
+        if i == current and gps.source == "SIMULATED_GPS" and (not dynamic or gps.speed_kmh > 0):
             # Blend current EV speed with the expected speed for this edge.
             duration, spread = blend_gps_speed(edge.length_m, duration, spread, gps.speed_kmh)
             basis += "+GPS_SPEED"
         row["eta_entry_s"] = elapsed
-        elapsed += duration * fraction
-        lower += max(0, duration - spread) * fraction
-        upper += (duration + spread) * fraction
+        delay = 0.0
+        if dynamic:
+            delay = turn_seconds(graph.edges[path[i - 1]] if i > current else None, edge)
+            if i == len(path) - 1:
+                delay += components["access_delay_s"]
+        row["movement_delay_s"] = delay
+        elapsed += duration * fraction + delay
+        lower += max(0, duration - spread) * fraction + delay
+        upper += (duration + spread) * fraction + delay
         position_error = (
             (offset + req.gps_uncertainty_m) * duration / edge.length_m if i == current else 0
         )

@@ -11,6 +11,8 @@
 
 Vào **Dispatch → OBSERVE → Clearance forecast** để đổi kịch bản, khoảng ETA, kế hoạch đèn và độ phủ mục tiêu. Chọn **Why this interval?** để xem từng thành phần. [T92](docs/v2/task-reports/T92.md) dùng dữ liệu SUMO độc lập với nhiệm vụ và camera.
 
+Để thử [T93](docs/v2/task-reports/T93.md), vào **Dispatch → SIMULATION**, tạo nhiệm vụ mặc định rồi mở **Review reroute**. Chọn **Heavy traffic**, nhấn **Check position** hai lần trong 15 giây và so sánh khoảng ETA trước khi chọn **Approve reroute**. Nếu chọn **Road closed**, hệ thống đề xuất ngay khi tìm được đường khác.
+
 > Tất cả kết quả bên dưới đến từ mô phỏng hoặc bản ghi có nhãn nguồn. Camera thực địa TP.HCM đang chờ cấp quyền. Hệ thống không điều khiển đèn giao thông công cộng.
 
 ## Chạy demo 5 phút

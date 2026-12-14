@@ -15,8 +15,12 @@ import heapq
 import math
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from controller.routing.traffic_route import EdgeTraffic
 
 from controller.mission.dispatch_mission import (
     DispatchValidationError,
@@ -191,6 +195,7 @@ class MapMatchPointResult:
     offset_m: float
     on_route: bool
     heading_aligned: bool
+    heading_checked: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -492,10 +497,11 @@ class HCMCRoadGraph:
         end_node: str,
         vehicle_width_m: float = 2.1,
         vehicle_height_m: float = 2.8,
-        penalized_edges: set[str] | None = None,
+        *,
+        cost_fn: Callable[[str | None, RoadEdge], float] | None = None,
+        excluded: frozenset[str] = frozenset(),
     ) -> tuple[list[RoadEdge], float] | None:
         """Shortest-time path respecting one-way, closures, turn prohibitions, and vehicle dimensions."""
-        penalized = penalized_edges or set()
         # State: (cost_sec, current_node, prev_edge_id, edge_path)
         pq: list[tuple[float, str, str | None, list[str]]] = [(0.0, start_node, None, [])]
         best: dict[tuple[str, str | None], float] = {(start_node, None): 0.0}
@@ -508,9 +514,9 @@ class HCMCRoadGraph:
             if cost > best.get((node_id, prev_edge), float("inf")):
                 continue
 
-            for eid in self.adjacency.get(node_id, []):
+            for eid in sorted(self.adjacency.get(node_id, [])):
                 edge = self.edges[eid]
-                if edge.closed:
+                if edge.closed or eid in excluded:
                     continue
                 if vehicle_width_m > edge.max_width_m or vehicle_height_m > edge.max_height_m:
                     continue
@@ -518,9 +524,9 @@ class HCMCRoadGraph:
                     continue
 
                 speed_mps = max(1.0, edge.free_flow_speed_kmh / 3.6)
-                edge_cost = edge.length_m / speed_mps
-                if eid in penalized:
-                    edge_cost *= 2.5
+                edge_cost = cost_fn(prev_edge, edge) if cost_fn else edge.length_m / speed_mps
+                if not math.isfinite(edge_cost):
+                    continue
 
                 new_cost = cost + edge_cost
                 state = (edge.to_node, eid)
@@ -529,6 +535,27 @@ class HCMCRoadGraph:
                     heapq.heappush(pq, (new_cost, edge.to_node, eid, [*path, eid]))
 
         return None
+
+    def alternative(
+        self,
+        start: str,
+        end: str,
+        width: float,
+        height: float,
+        primary: list[str],
+        *,
+        cost_fn: Callable[[str | None, RoadEdge], float] | None = None,
+        excluded: frozenset[str] = frozenset(),
+    ) -> tuple[list[RoadEdge], float] | None:
+        """A distinct simple path must omit at least one primary directed edge."""
+        choices = []
+        for eid in primary:
+            result = self._dijkstra(
+                start, end, width, height, cost_fn=cost_fn, excluded=excluded.union([eid])
+            )
+            if result:
+                choices.append(result)
+        return min(choices, key=lambda r: (r[1], [e.edge_id for e in r[0]]), default=None)
 
     def compute_route(
         self,
@@ -597,27 +624,23 @@ class HCMCRoadGraph:
         edges_path, total_eta = primary
         total_dist = sum(e.length_m for e in edges_path)
 
-        # Compute up to 1 alternative by penalizing primary edges
         alternatives: list[dict[str, Any]] = []
-        alt = self._dijkstra(
+        alt = self.alternative(
             start.node_id,
             end.node_id,
-            vehicle_width_m=vehicle_width_m,
-            vehicle_height_m=vehicle_height_m,
-            penalized_edges={e.edge_id for e in edges_path},
+            vehicle_width_m,
+            vehicle_height_m,
+            [e.edge_id for e in edges_path],
         )
-        if alt is not None:
-            alt_edges, _ = alt
-            if [e.edge_id for e in alt_edges] != [e.edge_id for e in edges_path]:
-                alt_dist = sum(e.length_m for e in alt_edges)
-                alt_eta = sum(e.length_m / max(1.0, e.free_flow_speed_kmh / 3.6) for e in alt_edges)
-                alternatives.append(
-                    {
-                        "edge_ids": [e.edge_id for e in alt_edges],
-                        "distance_m": round(alt_dist, 1),
-                        "free_flow_eta_sec": round(alt_eta, 1),
-                    }
-                )
+        if alt:
+            alt_edges, alt_eta = alt
+            alternatives.append(
+                {
+                    "edge_ids": [e.edge_id for e in alt_edges],
+                    "distance_m": round(sum(e.length_m for e in alt_edges), 1),
+                    "free_flow_eta_sec": round(alt_eta, 1),
+                }
+            )
 
         steps: list[RouteStepV2] = []
         all_coords: list[list[float]] = []
@@ -684,12 +707,13 @@ class HCMCRoadGraph:
         lon: float,
         active_route_edges: list[str] | None = None,
         off_route_threshold_m: float = 50.0,
+        heading_deg: float | None = None,
     ) -> MapMatchPointResult:
         """Snap a raw GPS point to the closest directed edge and check route adherence."""
         validate_wgs84_coordinate(lat, lon)
-        best_dist = float("inf")
-        best_edge: RoadEdge | None = None
-        best_lat, best_lon = lat, lon
+        if heading_deg is not None and not 0 <= heading_deg < 360:
+            raise DispatchValidationError("Heading must be in [0, 360)")
+        candidates = []
 
         for edge in self.edges.values():
             if edge.closed:
@@ -698,13 +722,24 @@ class HCMCRoadGraph:
                 alon, alat = edge.geometry[i]
                 blon, blat = edge.geometry[i + 1]
                 d, slat, slon = _point_to_segment_distance_m(lat, lon, alat, alon, blat, blon)
-                if d < best_dist:
-                    best_dist = d
-                    best_edge = edge
-                    best_lat, best_lon = slat, slon
-
-        assert best_edge is not None
-        on_route = best_dist <= off_route_threshold_m
+                bearing = math.degrees(
+                    math.atan2((blon - alon) * math.cos(math.radians(lat)), blat - alat)
+                )
+                delta = (
+                    0.0 if heading_deg is None else abs((heading_deg - bearing + 180) % 360 - 180)
+                )
+                candidates.append((d, delta, edge.edge_id, slat, slon))
+        if not candidates:
+            raise RouteUnavailableError("No open directed edge")
+        # At a shared junction or on coincident carriageways, use direction and route as tie breakers.
+        closest = min(c[0] for c in candidates)
+        active = set(active_route_edges or [])
+        best_dist, angle, eid, best_lat, best_lon = min(
+            (c for c in candidates if c[0] <= closest + 0.5),
+            key=lambda c: (c[1] > 75, c[1], c[2] not in active, c[0], c[2]),
+        )
+        best_edge = self.edges[eid]
+        on_route = best_dist <= off_route_threshold_m and angle <= 75
         if active_route_edges is not None:
             on_route = on_route and (best_edge.edge_id in active_route_edges)
 
@@ -717,7 +752,8 @@ class HCMCRoadGraph:
             matched_street_name=best_edge.name,
             offset_m=round(best_dist, 2),
             on_route=on_route,
-            heading_aligned=True,
+            heading_aligned=angle <= 75,
+            heading_checked=heading_deg is not None,
         )
 
 
@@ -734,6 +770,8 @@ class SoftRouteReservation:
     consecutive_off_route_ticks: int = 0
     soft_locked: bool = True
     passed_edges: set[str] = field(default_factory=set)
+    traffic: dict[str, EdgeTraffic] = field(default_factory=dict)
+    review: dict[str, Any] | None = None
 
     @property
     def active_edges(self) -> list[str]:
@@ -759,14 +797,39 @@ class RouteReservationManager:
             created_at=time.time(),
             ttl_sec=ttl_sec,
         )
-        self._reservations[mission_id] = res
+        self._swap(res)
         return res
+
+    def _swap(self, new: SoftRouteReservation) -> None:
+        """Publish the complete replacement under the dispatch planner lock."""
+        previous = self._reservations.get(new.mission_id)
+        self._reservations[new.mission_id] = new
+        if previous:
+            previous.soft_locked = False
+
+    def replace_reviewed(
+        self, old: SoftRouteReservation, edge_ids: list[str], now: float
+    ) -> SoftRouteReservation:
+        if self.get_reservation(old.mission_id) is not old or not old.soft_locked:
+            raise DispatchValidationError("Route reservation changed")
+        new = SoftRouteReservation(
+            old.mission_id,
+            f"rt-{uuid.uuid4().hex[:8]}",
+            old.route_version + 1,
+            list(edge_ids),
+            now,
+            traffic=old.traffic.copy(),
+        )
+        self._swap(new)
+        return new
 
     def get_reservation(self, mission_id: str) -> SoftRouteReservation | None:
         return self._reservations.get(mission_id)
 
     def release_reservation(self, mission_id: str) -> None:
-        self._reservations.pop(mission_id, None)
+        old = self._reservations.pop(mission_id, None)
+        if old:
+            old.soft_locked = False
 
     def evaluate_reroute(
         self,
@@ -779,6 +842,7 @@ class RouteReservationManager:
         vehicle_width_m: float = 2.1,
         vehicle_height_m: float = 2.8,
         initial_version: int = 1,
+        heading_deg: float | None = None,
     ) -> dict[str, Any]:
         """Evaluate whether a reroute is needed using hysteresis and operator confirmation."""
         res = self._reservations.get(mission_id)
@@ -805,7 +869,7 @@ class RouteReservationManager:
             self.graph.edges[eid].closed for eid in res.active_edges if eid in self.graph.edges
         )
         match = self.graph.map_match_gps(
-            current_lat, current_lon, active_route_edges=res.active_edges
+            current_lat, current_lon, active_route_edges=res.active_edges, heading_deg=heading_deg
         )
 
         if not match.on_route or route_infeasible:
