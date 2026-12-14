@@ -19,6 +19,7 @@ export type Graph = {
   stops: { scene: XY; hospital: XY };
 };
 export type CameraClip = {
+  clip_sha256: string;
   source_id: string;
   mode: string;
   edge: string;

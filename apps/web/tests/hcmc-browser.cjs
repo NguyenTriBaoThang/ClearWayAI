@@ -8,7 +8,8 @@ async function check() {
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const registration = process.argv.includes('--registration');
-    if (!registration) await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
+    const observation = process.argv.includes('--observation');
+    if (!registration && !observation) await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
     const errors = [];
     page.on('pageerror', (e) => {
       errors.push(e.message);
@@ -36,6 +37,11 @@ async function check() {
     await page.goto('http://localhost:5173/digital-twin');
     await page.locator('.hcm-world canvas').waitFor();
     await page.waitForSelector('.hcm-world canvas[data-detailed]');
+    if (observation) {
+      await require('./observation.cjs')(page);
+      assert.deepEqual(errors, []);
+      return;
+    }
     const shot = async (name) => {
       if (process.env.TWIN_SHOTS)
         await page.screenshot({ path: join(process.env.TWIN_SHOTS, name + '.png') });

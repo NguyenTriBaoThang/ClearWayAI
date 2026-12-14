@@ -10,6 +10,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from uuid import uuid4
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -176,6 +177,8 @@ class CameraPerception:
         self.reset()
 
     def reset(self):
+        self.session_id = uuid4().hex
+        self.source: tuple[str, str, str] | None = None
         self.tracker = ByteTracker()
         self.last_time: float | None = None
         self.version = 0
@@ -221,11 +224,13 @@ class CameraPerception:
             return obs
         continuous = (
             self.version == profile.roi_version
+            and self.source == (obs.source_id, obs.source_type, obs.mode)
             and self.last_time is not None
             and 0 < stamp - self.last_time <= 0.200001
         )
         if not continuous:
             self.reset()
+        self.source = (obs.source_id, obs.source_type, obs.mode)
         self.version, self.last_time = profile.roi_version, stamp
         tracks = self.tracker.update(vehicles, self.tracker.frame_count + 1, stamp)
         self.tracker.removed_stracks.clear()

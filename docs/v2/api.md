@@ -65,6 +65,14 @@ An edge sample requires `observed_at` on the same clock. Accept `aggregate_s` wi
 
 For a signed simulation mission, send `node_id` and an optional complete `traffic` snapshot with `check`. Use Unix seconds here. Omitting traffic keeps the prior snapshot and an empty map clears it. Read `route_review` from the response. Two matching checks less than 15 s apart request approval for an off-route fix or at least 10% lower cost. A blocked or expired route can request immediate review. Send `approve` with the latest revision and route identifiers, without new traffic or position. Changed conditions or a stale fix require a new check. [T93 evidence](task-reports/T93.md)
 
+## Camera ground layer
+
+`GET /api/v2/cameras/{source_id}/observation` includes `ground_layer`. Keep the source ID, mode and ROI version from the same response. Sample again only after `sample_after_ms` when present, otherwise follow `retry_after_s`. The server enforces grant intervals and cache lifetime. Subtract transport time from `fresh_for_s` before drawing a field sample.
+
+For `TRACKING`, the plane is `CAMERA_LOCAL_M`. The boundary, masks, stop line and ordered track points are in metres in the survey's own axes. Each ID is scoped to a source and continuous session. The array `times_s` matches the points. Its final timestamp equals `clock_s` in UTC epoch seconds for video or media seconds for replay. No wall clock ties a replay to SUMO. `check_rmse_m` measures held-out calibration error. `radius_m` estimates sensitivity to pixel quantization plus worst checkpoint error. Detection confidence comes separately from `traffic_observation.mean_confidence`.
+
+`WAITING` requires consecutive frames. `BLOCKED_DATA` indicates missing registration or timestamps. `AGGREGATE_ONLY` covers snapshots and restricted display rights. Use only eligible ROI aggregates in these states. Clear all readings on `STALE`, `OCCLUDED` or `UNAVAILABLE`. The observation layer cannot modify dispatch or signal plans. [Tests and limits](task-reports/T101.md)
+
 ## Citizen advisories
 
 Use `GET /api/v2/dispatch/advisories/citizen?zone=node_b` with one of `node_a`, `node_b`, `node_c` or `node_d`. The no-store snapshot contains the publisher instance, revision, UTC epoch time, source, mode and visible events. The server applies the existing movement, capacity, competing access and expiry checks before projecting the feed. The event field `mission_id` is a publisher-scoped alias derived with a process-local key. The original mission ID, coordinates, scene, hospital, vehicle, patient and operator records are excluded. Only segment IDs and an optional checked link describe the road location.

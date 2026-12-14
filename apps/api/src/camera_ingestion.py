@@ -14,6 +14,7 @@ from PIL import Image, ImageFilter
 
 from ai.calibration.camera_roi import ROIProfile, coverage, load_profile
 from ai.detection.camera_perception import CameraPerception, TrafficObservation, visibility_flags
+from ai.localization.observation_layer import ground_layer
 from ai.state.camera_congestion import CameraCongestion
 from apps.api.src.camera_providers import Frame, Provider, RemoteProvider, SourceError
 
@@ -190,6 +191,19 @@ class CameraStream:
                     age = max(age, time.monotonic() - self.changed_at)
                 meta["fresh_for_s"] = max(0, self.stale_after - age)
             meta["congestion"] = asdict(estimate)
+            # Preserve subsecond sampling permissions for video. The public
+            # retry_after_s is rounded up and would break continuous tracks.
+            if meta["status"] in {"OK", "DUPLICATE"}:
+                meta["sample_after_ms"] = math.ceil(
+                    1000 * max(0, self.next_read - time.monotonic())
+                )
+            meta["ground_layer"] = ground_layer(
+                traffic,
+                self.frame_profile,
+                self.perception.session_id,
+                allow_tracks=self.info.allow_preview,
+                stale=meta["freshness"] == "STALE",
+            )
             meta["traffic_observation"] = traffic.model_dump()
             for metric in ("flow_vph", "speed_kmh", "queue_length_m"):
                 value = getattr(estimate, metric)

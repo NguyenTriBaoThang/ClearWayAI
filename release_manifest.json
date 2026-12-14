@@ -9,12 +9,12 @@
   "deliverables_count": 124,
   "files": {
     "README.md": {
-      "size_bytes": 12938,
-      "sha256": "3469d908f3d3a0e5be0a1109584a4b441c628555f327ddfa21359fbcfb5a24f6"
+      "size_bytes": 13321,
+      "sha256": "9644480c04a96e02f20546c53215e848acd94fc69ccae65db4fe3d11e73763e2"
     },
     "CHANGELOG.md": {
-      "size_bytes": 5222,
-      "sha256": "dce2c728900ec4a35903d1b19cb3872eba983e73f8e7dc647cde34299479896e"
+      "size_bytes": 5434,
+      "sha256": "301d138ff5e432dadee70a7c4069e85a47e68f40a08e7f2d7007af86e155f32e"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -29,12 +29,12 @@
       "sha256": "38f74fc557f6c32767557f260576884a84335023a6b0777daba44aca504f6d2e"
     },
     "apps/api/README.md": {
-      "size_bytes": 16477,
-      "sha256": "180816e3cc3da2509043e3eecd8050662f6e40a086cbf73ce17f39621eb310b2"
+      "size_bytes": 16720,
+      "sha256": "1804a8741a754da8e308b82b2bd8f0dfcec9ea3887adb5e1dd8e134ba98ca9ca"
     },
     "apps/web/README.md": {
-      "size_bytes": 13585,
-      "sha256": "d8b7594e94930a4dc8ce8ef73fb724659b7326f0c972abd567f739b13d5c3081"
+      "size_bytes": 14246,
+      "sha256": "73db48dc40d11ea40e22e32cf415045ec9e168239c88dbaca8877aa118ff913d"
     },
     "controller/README.md": {
       "size_bytes": 36019,
@@ -49,8 +49,8 @@
       "sha256": "fd844d2586f06a8a6cee4bd717bdceda549d5738f0acc163fdb272a63f8b910d"
     },
     "ai/README.md": {
-      "size_bytes": 13153,
-      "sha256": "2b1ef0bfbe505f143730caadd549319b8e5353174af007eb3f649b763cd47ae2"
+      "size_bytes": 13701,
+      "sha256": "93e569c0f06030cb5d3e7e031b9eef4558b95067935bde6a8f5c29ca5a6441b0"
     },
     "models/README.md": {
       "size_bytes": 5206,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 7819,
-      "sha256": "d63ab2e9e59e3016c6f30699eabd82ee8358cce027cfc2a1c9482ec48827e0d8"
+      "size_bytes": 8069,
+      "sha256": "98e29fbd1901fdc0f4165c464c5d958409c2f6372f63b5d3e5bb5dd7d0a4e6fb"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -277,8 +277,8 @@
       "sha256": "3af845ef38becc1633e5c7b61818c28e15315807c3a0306abdeac8795f79b7e6"
     },
     "docs/v2/api.md": {
-      "size_bytes": 19942,
-      "sha256": "4999b490053046b249680ff4ffbeadbfb8b53eca5e77793526ad5737a15c5b44"
+      "size_bytes": 21292,
+      "sha256": "e92e4fc47108b73833e192059a07e8f9491b2905376200a09e7d503a1a7a930d"
     },
     "docs/v2/validation.md": {
       "size_bytes": 6814,
@@ -505,5 +505,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-14T07:20:01.374202+00:00"
+  "generated_at_utc": "2026-12-14T07:54:27.012037+00:00"
 }

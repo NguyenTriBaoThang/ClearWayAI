@@ -4,8 +4,37 @@ import { readFileSync } from 'node:fs';
 import { local, yaw, sampleFrame, colors, statusColor, registration, signalAt, lodFor } from '../src/features/digital-twin/hcmcModel.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createHash } from 'node:crypto';
+import { decode } from '../src/features/digital-twin/observation/model.ts';
 
 const twin = JSON.parse(readFileSync(new URL('../public/twin/hcmc.json', import.meta.url), 'utf8'));
+
+test('camera data must be fresh and scoped to its capture clock, ROI, type and source', () => {
+  const camera = { id:'a', source_type:'VIDEO', allow_preview:true };
+  const packet = {
+    source_id:'a', mode:'AUTHORIZED_READ_ONLY', source_type:'VIDEO', status:'OK', freshness:'FRESH',
+    captured_at:new Date(1000).toISOString(), fresh_for_s:0.25,
+    coverage:{status:'METRIC',roi_version:1,calibration_version:1,geometry:twin.camera.roi},
+    traffic_observation:{source_id:'a',roi_version:1,quality:'USABLE',quality_flags:[],counts:{car:0}},
+    ground_layer:{status:'TRACKING',plane:'CAMERA_LOCAL_M',clock_s:1,boundary:twin.camera.roi.road_surface,
+      tracks:[{id:'a/session/1',points:[[0,0],[1,1]],times_s:[0.9,1],radius_m:0.2}]},
+  };
+  assert.equal(decode(camera,packet,249).ground.tracks.length,1);
+  assert.equal(decode(camera,packet,250).status,'STALE');
+  assert.equal(decode(camera,packet,250).count,undefined);
+  for (const patch of [{source_id:'b'},{source_type:'SNAPSHOT'},{captured_at:null},
+    {captured_at:new Date(2000).toISOString()},{mode:'DEMO_FIXTURE'},
+    {coverage:{...packet.coverage,roi_version:2}}]) {
+    assert.equal(decode(camera,{...packet,...patch},0).ground,undefined);
+  }
+  assert.equal(decode({...camera,allow_preview:false},packet,0).ground,undefined);
+  packet.coverage.status = 'PROXY_ONLY';
+  const aggregate = decode(camera,packet,100);
+  assert.equal(aggregate.status,'BLOCKED_DATA');
+  assert.equal(aggregate.count,0);
+  assert.equal(aggregate.ground,undefined);
+  packet.traffic_observation.counts = null;
+  assert.equal(decode(camera,packet,100).count,null);
+});
 
 test('UTM 48N ↔ SUMO ↔ Three.js ↔ WGS84 agrees with independent OSM node coordinates', () => {
   const crs = registration(twin.graph);

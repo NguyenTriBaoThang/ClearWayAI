@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Quan sát camera T101** — Mở [Bản sao số 3D](http://127.0.0.1:3000/digital-twin), bật **Quan sát** rồi chọn **Lưới thử · Clip tổng hợp** và nhấn **Phát video**. Tắt **Mô phỏng** để xem riêng quỹ đạo màu tím trên lưới thử. Clip chưa có hiệu chỉnh thực địa. [Kết quả và giới hạn](docs/v2/task-reports/T101.md).
+
 **Bản sao số TP.HCM T100** — Mở [Điện Biên Phủ 3D](http://127.0.0.1:3000/digital-twin), chọn **Trương Định** để xem đèn từng hướng theo thời gian SUMO hoặc **Theo xe ưu tiên** để xem cận cảnh. Chiều cao nhà và cảnh quan chỉ mang tính minh họa. [Ảnh, nguồn dữ liệu và kết quả đo](docs/v2/task-reports/T100.md).
 
 **Thử cảnh báo khu vực T99** — Khi web và API đang chạy, mở [Cảnh báo theo khu vực](http://127.0.0.1:3000/advisories) rồi chọn **Thử nhận cảnh báo**. Bản tin tại VMS-B có hiệu lực 30 giây. Hãy thử **Cập nhật cảnh báo**, **Hủy cảnh báo** hoặc **Ngắt kết nối** rồi **Kết nối lại**. Đây là mô phỏng trong tab, không phát thông báo ra ngoài. [Ảnh và kiểm thử](docs/v2/task-reports/T99.md).

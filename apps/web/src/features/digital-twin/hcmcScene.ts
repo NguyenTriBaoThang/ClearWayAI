@@ -4,7 +4,7 @@ import { makeFleet, makeMap } from './hcmcMeshes';
 import { local, registration, sampleFrame, yaw } from './hcmcModel';
 import type { Footprints, Twin, XY } from './hcmcModel';
 
-export type Playback = { time: number; speed: number; playing: boolean; view: string };
+export type Playback = { time: number; speed: number; playing: boolean; view: string; hidden?: boolean };
 export type Metrics = { time: number; cars: number; speed: number | undefined; fps: number; calls: number };
 
 export function mountTwin(
@@ -81,6 +81,12 @@ export function mountTwin(
     frame = requestAnimationFrame(tick);
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
+    if (playback.hidden) {
+      start = now;
+      count = 0;
+      dirty = true;
+      return;
+    }
     if (playback.playing) {
       playback.time += dt * playback.speed;
       if (playback.time >= trace.frames.length * trace.step) playback.time = 0;

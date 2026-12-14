@@ -6,26 +6,42 @@ import { Camera, Hospital, MapPin, Pause, Play, Video } from 'lucide-react';
 import { colors, registration, signalAt } from './hcmcModel';
 import type { CameraClip, Footprints, Twin, XY } from './hcmcModel';
 import { mountTwin } from './hcmcScene';
+import { CameraLayer } from './observation/CameraLayer';
 import type { Metrics, Playback } from './hcmcScene';
 import './hcmc.css';
 
-function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: number; selected: number }) {
+function ReplayCamera({ clip, review, selected, target, source, change }: {
+  clip: CameraClip; review: number; selected: number; target: HTMLElement | null;
+  source: string; change: (source: string) => void;
+}) {
   const tr = useTranslation();
   const [frame, setFrame] = useState(review);
   const [running, play] = useState(false);
+  const [session, newSession] = useState(0);
   useEffect(() => {
     setFrame(review);
     play(false);
-  }, [selected, review]);
+    newSession(n => n+1);
+  }, [selected, review, source]);
   useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => setFrame((f) => (f + 1) % clip.frames.length), 1000 / clip.fps);
+    const start = performance.now() - frame / clip.fps * 1000;
+    let previous = frame;
+    const timer = window.setInterval(() => {
+      const tick = Math.floor((performance.now() - start) * clip.fps / 1000);
+      if (Math.floor(tick / clip.frames.length) !== Math.floor(previous / clip.frames.length))
+        newSession(n => n+1);
+      previous = tick;
+      setFrame(tick % clip.frames.length);
+    }, 500 / clip.fps);
     return () => clearInterval(timer);
   }, [clip, running]);
   const label = clip.samples.find((s) => s.frame === frame);
   const points = (list: XY[]) => list.map(([x, y]) => `${x + 0.5},${y + 0.5}`).join(' ');
   return (
-    <section className="hcm-camera" aria-label={tr('Camera ROI')}>
+    <>
+    {target && <CameraLayer clip={clip} frame={frame} session={session} target={target} source={source} change={change}/>}
+    {!source.startsWith('api') && <section className="hcm-camera" aria-label={tr('Camera ROI')}>
       <div className="hcm-label">
         <Video size={15} /> {tr('Camera · Synthetic replay')}
       </div>
@@ -51,6 +67,7 @@ function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: nu
           onClick={() => {
             play(false);
             setFrame(review);
+            newSession(n => n+1);
           }}
         >
           {tr('Seed frame')}
@@ -65,7 +82,8 @@ function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: nu
       <p>
         {tr('The camera marker links the demo ROI to the simulated approach. The clip has its own clock and shows no field traffic.')}
       </p>
-    </section>
+    </section>}
+    </>
   );
 }
 
@@ -76,12 +94,19 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
   const [view, setView] = useState('overview');
   const [playing, setPlaying] = useState(true);
   const [selection, select] = useState(0);
+  const [observation, observe] = useState(false);
+  const [source, setSource] = useState('review');
+  const [simulation, simulate] = useState(true);
   const [metrics, setMetrics] = useState<Metrics>({ time: 85, cars: 0, speed: undefined, fps: 0, calls: 0 });
   const [error, setError] = useState(false);
   const nodes = twin.graph.nodes;
   function focus(target: string) {
     const s = state.current;
-    if (target === 'camera') select((v) => v + 1);
+    if (target === 'camera') {
+      select((v) => v + 1);
+      observe(true);
+      setSource('review');
+    }
     if (
       target === 'chase' &&
       !twin.trace.frames[Math.floor(s.time / twin.trace.step)]?.some((row) => row[0] === twin.trace.ev)
@@ -108,9 +133,23 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
     </button>
   );
   return (
-    <div className="hcm-twin">
+    <div className="hcm-twin" data-simulation={simulation} data-observation={observation}>
       <div className="hcm-viewport">
         <div className="hcm-tools">
+          <button aria-pressed={simulation} onClick={() => {
+            if (simulation) observe(true);
+            state.current.hidden = simulation;
+            simulate(!simulation);
+          }}>{tr('Simulation')}</button>
+          <button className="obs-toggle" aria-pressed={observation} onClick={() => {
+            if (observation) {
+              setSource('review');
+              simulate(true);
+              state.current.hidden = false;
+            }
+            observe(!observation);
+          }}>{tr('Observation')}</button>
+          {simulation && <>
           {button('overview', 'Overview')}
           {button('chase', 'Chase EV')}
           {button('orbit', 'Orbit')}
@@ -127,6 +166,7 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
             ))}
           </select>
           <small>{tr('Drag to orbit · Scroll to zoom')}</small>
+          </>}
         </div>
         <div className="hcm-world" ref={host}>
           {error && <p role="alert">{tr('WebGL unavailable. Enable hardware acceleration and reload.')}</p>}
@@ -160,7 +200,7 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
               </div>
             </div>
           ))}
-          <div className="hcm-pin camera" data-pin="camera">
+          <div className="hcm-pin camera" data-pin="camera" style={{ display: source.startsWith('api') ? 'none' : undefined }}>
             <button onClick={() => focus('camera')}>
               <Camera size={13} /> {tr('ROI 01')}
             </button>
@@ -231,8 +271,9 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
         </div>
       </div>
       <aside>
-        <ReplayCamera clip={twin.camera} review={twin.reviewFrame} selected={selection} />
-        <section>
+        <ReplayCamera clip={twin.camera} review={twin.reviewFrame} selected={selection}
+          target={observation ? host.current : null} source={source} change={setSource}/>
+        {simulation && <section>
           <div className="hcm-label">SUMO · {twin.program}</div>
           <h3>{tr(selected?.name ?? (view === 'camera' ? 'ROI 01 · ' + twin.anchor : 'Điện Biên Phủ'))}</h3>
           {selected && (
@@ -262,7 +303,7 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
               {tr('Map and 3D asset credits')}
             </a>
           </small>
-        </section>
+        </section>}
       </aside>
     </div>
   );
