@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "lucide-react": "^1.16.0",
+    "proj4": "2.20.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.23.0",
@@ -27,4 +28,3 @@
     "vite": "^5.2.11"
   }
 }
-

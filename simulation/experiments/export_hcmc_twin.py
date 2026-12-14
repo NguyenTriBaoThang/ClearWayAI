@@ -40,6 +40,41 @@ def position(lane, meters):
     return line[-1]
 
 
+def signal_approaches(net, node):
+    """Expose one replay head per approach only if all its movements agree."""
+    logic = net.find(f"tlLogic[@id='{node}']")
+    if logic.get("type") != "static" or float(logic.get("offset")) != 0:
+        raise ValueError("Expected the fixed, zero-offset T80 cycle")
+    links = {}
+    for link in net.findall(f"connection[@tl='{node}']"):
+        edge = link.attrib["from"]
+        if edge.startswith(":"):  # Pedestrian connections aren't vehicle heads.
+            continue
+        if net.find(f"edge[@id='{edge}']").get("to") != node:
+            raise ValueError("Controlled lane ends at a different junction")
+        links.setdefault(edge, {}).setdefault(int(link.attrib["fromLane"]), []).append(
+            int(link.attrib["linkIndex"])
+        )
+    approaches = []
+    for edge, lanes in links.items():
+        indices = sorted(i for group in lanes.values() for i in group)
+        phases = []
+        for phase in logic.findall("phase"):
+            states = {phase.attrib["state"][i] for i in indices}
+            if len(states) != 1 or not states <= set("Gyr"):
+                raise ValueError("Cannot represent divergent movements with one head")
+            phases.append([float(phase.attrib["duration"]), states.pop()])
+        approaches.append(
+            {
+                "edge": edge,
+                "lanes": [f"{edge}_{i}" for i in sorted(lanes)],
+                "links": indices,
+                "phases": phases,
+            }
+        )
+    return approaches
+
+
 def geometry(net, spec):
     route = check_geometry(net, spec)
     lanes = {lane.attrib["id"]: lane for lane in net.findall("edge/lane")}
@@ -88,6 +123,7 @@ def geometry(net, spec):
                 "exit": position(exit_lane, float(exit_lane.get("length")) * 0.25),
                 "feeder": side["feeder"],
                 "downstream": side["exit"],
+                "approaches": signal_approaches(net, node),
             }
         )
     location = net.find("location")

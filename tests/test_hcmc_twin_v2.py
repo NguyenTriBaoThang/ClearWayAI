@@ -14,6 +14,7 @@ from simulation.experiments.export_hcmc_twin import (
     geometry,
     observation,
     position,
+    signal_approaches,
     trajectory,
 )
 from simulation.experiments.shadow_corridor import run_pair
@@ -82,5 +83,54 @@ def test_compacted_replay_matches_actual_vehicle_frames(tmp_path):
     spec = json.loads((SOURCE / "manifest.json").read_bytes())
     report = run_pair("FREE", export_v2=tmp_path)
     assert report["runs"]["v2"] == twin["run"]
-    assert geometry(ET.parse(tmp_path / "corridor.net.xml").getroot(), spec) == twin["graph"]
+    network = ET.parse(tmp_path / "corridor.net.xml").getroot()
+    assert geometry(network, spec) == twin["graph"]
     assert trajectory(tmp_path / "trace.xml", spec["demand"]["step_s"]) == twin["trace"]
+    lanes = {lane.get("id"): lane for lane in network.findall("edge/lane")}
+    widths = {
+        lane["id"]: lane["width"] for lane in twin["graph"]["lanes"] if lane["kind"] == "road"
+    }
+    checked = set()
+    start = twin["run"]["scene_s"]
+    stop = spec["mission"]["scene"]
+    for tick in ET.parse(tmp_path / "trace.xml").findall("timestep"):
+        for vehicle in tick.findall("vehicle"):
+            lane = vehicle.attrib["lane"]
+            if lane.startswith(":"):  # SUMO internal junction curves
+                continue
+            center = position(lanes[lane], float(vehicle.get("pos")))
+            front = [float(vehicle.get(k)) for k in ("x", "y")]
+            if (
+                vehicle.get("id") == "ev"
+                and start <= float(tick.get("time")) < start + stop["dwell_s"]
+            ):
+                # The first parked FCD frame retains a residual speed of 0.04 m/s.
+                assert lane == stop["lane"]
+                assert math.dist(front, twin["graph"]["stops"]["scene"]) == pytest.approx(
+                    5.8, abs=0.02
+                )
+                continue
+            assert math.dist(front, center) <= widths[lane] / 2 + 0.02
+            checked.add(vehicle.get("type"))
+    assert checked == set(twin["trace"]["fleet"])
+    for node in twin["graph"]["nodes"]:
+        tls = network.find(f"tlLogic[@id='{node['id']}']")
+        assert tls.get("programID") == twin["program"]
+        for approach in node["approaches"]:
+            edge = network.find(f"edge[@id='{approach['edge']}']")
+            assert edge.get("to") == node["id"]
+            for index in approach["links"]:
+                assert approach["phases"] == [
+                    [float(p.get("duration")), p.get("state")[index]] for p in tls.findall("phase")
+                ]
+
+
+def test_do_not_display_one_permissive_head_for_different_movements():
+    net = ET.fromstring("""<net>
+      <tlLogic id="n" type="static" offset="0"><phase duration="10" state="Gr"/></tlLogic>
+      <edge id="a" to="n"/>
+      <connection tl="n" from="a" fromLane="1" linkIndex="0"/>
+      <connection tl="n" from="a" fromLane="2" linkIndex="1"/>
+    </net>""")
+    with pytest.raises(ValueError, match="divergent"):
+        signal_approaches(net, "n")

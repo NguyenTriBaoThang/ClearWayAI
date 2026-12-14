@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { makeFleet, makeMap } from './hcmcMeshes';
-import { local, sampleFrame, yaw } from './hcmcModel';
+import { local, registration, sampleFrame, yaw } from './hcmcModel';
 import type { Footprints, Twin, XY } from './hcmcModel';
 
 export type Playback = { time: number; speed: number; playing: boolean; view: string };
@@ -11,12 +11,13 @@ export function mountTwin(
   host: HTMLDivElement,
   twin: Twin,
   buildings: Footprints,
+  fleet: THREE.Group,
   playback: Playback,
   update: (m: Metrics) => void,
   orbit: () => void,
 ) {
   const { graph, trace } = twin;
-  const origin: XY = [375, 425];
+  const { origin } = registration(graph);
   const vector = (point: XY, h = 0) => {
     const [x, z] = local(point, origin);
     return new THREE.Vector3(x, h, z);
@@ -40,7 +41,7 @@ export function mountTwin(
   grid.position.y = -0.12;
   world.add(grid);
   const updateReadiness = makeMap(world, twin, buildings, origin);
-  const drawFleet = makeFleet(world, trace, origin);
+  const drawFleet = makeFleet(world, trace, origin, fleet);
   const anchor = graph.route.find((e) => e.id === twin.anchor)!;
   const pinLocations: Record<string, THREE.Vector3> = {
     scene: vector(graph.stops.scene),
@@ -89,7 +90,6 @@ export function mountTwin(
     shownTime = time;
     updateReadiness(time);
     const rows = sampleFrame(trace, time);
-    drawFleet(rows);
     const ev = rows.find((r) => r[0] === trace.ev);
     if (ev) pinLocations.ev = vector([ev[1], ev[2]], 3);
     else delete pinLocations.ev;
@@ -111,6 +111,8 @@ export function mountTwin(
     }
     preset = view;
     controls.update();
+    const detailed = drawFleet(rows, camera.position);
+    renderer.domElement.dataset.detailed = String(detailed);
     renderer.render(world, camera);
     dirty = false;
     const w = host.clientWidth,
@@ -122,7 +124,7 @@ export function mountTwin(
       if (
         !point ||
         (feeder && view !== key.slice(4)) ||
-        (view === 'chase' && camera.position.distanceTo(point) > 145)
+        (view === 'chase' && (el.classList.contains('node') || camera.position.distanceTo(point) > 145))
       ) {
         el.hidden = true;
         continue;
@@ -130,7 +132,10 @@ export function mountTwin(
       projected.copy(point).project(camera);
       const x = ((projected.x + 1) * w) / 2,
         y = ((1 - projected.y) * h) / 2;
-      el.hidden = Math.abs(projected.z) > 1 || x < 0 || x > w || y < 0 || y > h;
+      const below = el.matches('.gate,.destination,.camera');
+      const margin = key === 'ev' ? 34 : 58;
+      el.hidden = Math.abs(projected.z) > 1 || x < margin || x > w - margin ||
+        y < (below ? 4 : 65) || y > h - (below ? 66 : 4);
       if (!el.hidden) el.style.transform = `translate(${x}px,${y}px)`;
     }
     if (!playback.playing) {

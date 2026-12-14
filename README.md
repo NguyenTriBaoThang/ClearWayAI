@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Bản sao số TP.HCM T100** — Mở [Điện Biên Phủ 3D](http://127.0.0.1:3000/digital-twin), chọn **Trương Định** để xem đèn từng hướng theo thời gian SUMO hoặc **Theo xe ưu tiên** để xem cận cảnh. Chiều cao nhà và cảnh quan chỉ mang tính minh họa. [Ảnh, nguồn dữ liệu và kết quả đo](docs/v2/task-reports/T100.md).
+
 **Thử cảnh báo khu vực T99** — Khi web và API đang chạy, mở [Cảnh báo theo khu vực](http://127.0.0.1:3000/advisories) rồi chọn **Thử nhận cảnh báo**. Bản tin tại VMS-B có hiệu lực 30 giây. Hãy thử **Cập nhật cảnh báo**, **Hủy cảnh báo** hoặc **Ngắt kết nối** rồi **Kết nối lại**. Đây là mô phỏng trong tab, không phát thông báo ra ngoài. [Ảnh và kiểm thử](docs/v2/task-reports/T99.md).
 
 **Ngôn ngữ giao diện** — ClearWay AI mặc định dùng tiếng Việt. Chọn **EN** trên thanh đầu trang để xem giao diện tiếng Anh theo các hướng dẫn bên dưới. Chọn **VI** để quay lại tiếng Việt. Bạn cũng có thể đổi trong **Cài đặt và chẩn đoán** hoặc ngay khi xem demo ngoại tuyến. Trình duyệt ghi nhớ lựa chọn khi cho phép lưu dữ liệu.

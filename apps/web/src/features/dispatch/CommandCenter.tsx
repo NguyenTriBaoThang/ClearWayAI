@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Radio, Send, ShieldCheck } from 'lucide-react';
 import { SourceInspector } from '../dashboard/CameraSources';
-import { HcmcTwin } from '../digital-twin/HcmcTwin';
+import { HcmcTwin } from '../digital-twin/LazyHcmcTwin';
 import { requestJSON } from '../../services/api';
 import { DispatchMap, pair } from './DispatchMap';
 import { Indicators, MissionBoard } from './MissionBoard';

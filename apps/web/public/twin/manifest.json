@@ -1,0 +1,41 @@
+{
+  "source": "hcmc_dien_bien_phu_v1",
+  "recorded": "2026-12-13T02:03:18.488170+00:00",
+  "mode": "ISOLATED_SUMO",
+  "projection": "+proj=utm +zone=48 +ellps=WGS84 +datum=WGS84 +units=m +no_defs",
+  "map": {
+    "source": "https://api.openstreetmap.org/api/0.6/map?bbox=106.6834,10.7700,106.6947,10.7840",
+    "retrieved": "2026-12-13T01:45:52Z",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "terms": "https://www.openstreetmap.org/copyright",
+    "original_sha256": "29f6c9676ae01df1b30fe76702ed51e581ef848c2f303dea75a782f2688731c2"
+  },
+  "approximation": "Uniform 8 m extrusion, trees and signal hardware are illustrative. Lanes, crossings and sidewalks follow SUMO.",
+  "assets": {
+    "fleet.glb": {
+      "sha256": "7badb0e4e30cfc2d4348aae408ee6c31fdc7c2a7ab518a8ebd77a742997c846f",
+      "source": "ClearWay AI · VehicleAssetFactory",
+      "license": "MIT",
+      "models": [
+        "car",
+        "motorcycle",
+        "bus",
+        "ambulance"
+      ],
+      "forward": "+Z",
+      "pivot": "front bumper",
+      "unit": "m"
+    },
+    "footprints.json": {
+      "sha256": "b315488f6d63f9d4e80952e03451f2f4332596ea4a34c6fe0d6b7c399bfcb323",
+      "count": 292
+    },
+    "hcmc.json": {
+      "sha256": "edbc839ee5dd3fcf09f73c558aa282ca13a39960804e2dadcfb87e1141d4ca2c",
+      "network": "83b8df9c3894427371ef34ba95e9fa0bcca39c4d913e1d5b525a11db71531350",
+      "trace": "8ca08abd8d2add0501febbfa1376746819d8666115acd13b02a4b5ba1c9c5823",
+      "camera": "ClearWayAI contributors"
+    }
+  }
+}

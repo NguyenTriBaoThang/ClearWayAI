@@ -45,6 +45,21 @@
 .hcm-camera .hcm-tools { padding:0; }
 .hcm-stat { display:flex; justify-content:space-between; font-size:12px; color:#b6cce4; }
 .hcm-stat b { color:#eef5ff; }
+.hcm-stat ~ small a { color:#58d9ef; }
+@media(min-width:1051px) and (max-height:800px) {
+  .hcm-twin section { gap:6px; padding:10px 12px; }
+  .hcm-camera .hcm-feed { width:100%; max-width:240px; margin:auto; }
+}
+.hcm-signals { position:absolute; z-index:3; top:12px; right:12px; background:#081629ed; border:1px solid #304968; border-radius:8px; padding:10px 12px; font-size:12px; color:#eff5ff; pointer-events:none; }
+.hcm-signals small { display:block; margin:3px 0 8px; font-variant-numeric:tabular-nums; }
+.hcm-signals div { display:flex; gap:14px; justify-content:space-between; color:#bbcfe7; }
+.hcm-signals [data-light=G] { color:#45e39a; }
+.hcm-signals [data-light=y] { color:#ffb547; }
+.hcm-signals [data-light=r] { color:#ff7888; }
+@media(max-width:720px) {
+  .hcm-signals { top:46px; right:6px; padding:5px; font-size:10px; }
+  .hcm-signals small { display:none; }
+}
 @media(max-width:1050px) {
   .hcm-twin { grid-template-columns:minmax(0,1fr); height:auto; }
   .hcm-viewport { min-height:570px; }

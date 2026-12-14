@@ -1,0 +1,48 @@
+{
+  "recorded": "2026-12-14T07:16:47.643Z",
+  "mode": "ISOLATED_SUMO",
+  "source": "hcmc_dien_bien_phu_v1",
+  "browser": "158.0.8127.108",
+  "framesPerView": 120,
+  "samples": [
+    {
+      "view": "overview",
+      "width": 1920,
+      "height": 1080,
+      "canvas": [
+        1522,
+        819
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 60.31666247800955,
+      "p95ms": 17.299999982118607,
+      "display": "60 FPS · 11 lệnh vẽ"
+    },
+    {
+      "view": "junction",
+      "width": 1280,
+      "height": 720,
+      "canvas": [
+        882,
+        459
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 60.099163620331765,
+      "p95ms": 17.400000005960464,
+      "display": "60 FPS · 11 lệnh vẽ"
+    },
+    {
+      "view": "chase",
+      "width": 1920,
+      "height": 1080,
+      "canvas": [
+        1522,
+        819
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "fps": 60.46863189720332,
+      "p95ms": 17.19999998807907,
+      "display": "60 FPS · 12 lệnh vẽ"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { VehicleClass } from '@clearway/shared';
+import type { VehicleClass } from '@clearway/shared';
 
 export interface VehicleMeshBundle {
   group: THREE.Group;

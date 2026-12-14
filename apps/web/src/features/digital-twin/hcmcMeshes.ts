@@ -1,27 +1,7 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { colors, local, statusColor, yaw } from './hcmcModel';
+import { bake } from './bakeGeometry';
+import { colors, local, statusColor, yaw, signalAt, lodFor } from './hcmcModel';
 import type { Footprints, Row, Trace, Twin, XY } from './hcmcModel';
-import { VehicleAssetFactory } from './VehicleAssetFactory';
-
-// Bake static meshes once. The same pass consolidates each vehicle prototype for instancing.
-function bake(parts: THREE.Group) {
-  parts.updateMatrixWorld();
-  const geometries: THREE.BufferGeometry[] = [];
-  parts.traverse((mesh) => {
-    if (!(mesh instanceof THREE.Mesh)) return;
-    const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-    g.applyMatrix4(mesh.matrixWorld);
-    g.deleteAttribute('uv');
-    const rgb = new Float32Array(g.getAttribute('position').count * 3);
-    for (let i = 0; i < rgb.length; i += 3) mesh.material.color.toArray(rgb, i);
-    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    geometries.push(g);
-  });
-  const merged = mergeGeometries(geometries);
-  geometries.forEach((g) => g.dispose());
-  return merged;
-}
 
 export function makeMap(scene: THREE.Scene, twin: Twin, footprints: Footprints, origin: XY) {
   const { graph } = twin;
@@ -64,6 +44,7 @@ export function makeMap(scene: THREE.Scene, twin: Twin, footprints: Footprints, 
       if (length > 0.01) place([(x + x2) / 2, (z + z2) / 2], Math.atan2(x2 - x, z2 - z), length);
     }
   }
+  const canopy = new THREE.IcosahedronGeometry(1, 0);
   for (const lane of graph.lanes) {
     segments(lane.shape, (p, a, len) => {
       if (lane.kind === 'crossing') {
@@ -71,11 +52,20 @@ export function makeMap(scene: THREE.Scene, twin: Twin, footprints: Footprints, 
           box([p[0] + d * Math.sin(a), p[1] + d * Math.cos(a)], '#bdccdc', lane.width, 0.04, 0.4, 0.16, a);
       } else if (lane.kind === 'walk') {
         box(p, '#627892', lane.width, 0.12, len + 0.1, 0.06, a);
+        // Decorative planting along the sidewalk, kept clear of junctions.
+        for (let d = 10 - len / 2; d < len / 2 - 7; d += 17) {
+          const x = p[0] + d * Math.sin(a), z = p[1] + d * Math.cos(a);
+          box([x, z], '#6a5646', 0.26, 3, 0.26, 1.6);
+          const crown = add(canopy, '#247166');
+          crown.position.set(x, 4, z);
+          crown.scale.set(1.8, 2.4, 1.8);
+          crown.rotation.y = d;
+        }
       } else {
         box(p, asphalt, lane.width + 0.08, 0.06, len + 0.15, 0.03, a);
         for (let d = -len / 2 + 1; d < len / 2 - 1; d += 5) {
-          const dx = 1.55 * Math.cos(a) + d * Math.sin(a),
-            dz = -1.55 * Math.sin(a) + d * Math.cos(a);
+          const dx = lane.width / 2 * Math.cos(a) + d * Math.sin(a),
+            dz = -lane.width / 2 * Math.sin(a) + d * Math.cos(a);
           box([p[0] + dx, p[1] + dz], '#91a7bf', 0.12, 0.025, 2, 0.085, a);
         }
       }
@@ -117,11 +107,51 @@ export function makeMap(scene: THREE.Scene, twin: Twin, footprints: Footprints, 
   }
   ring(graph.stops.scene, 12, '#cf9eff');
   ring(graph.stops.hospital, 12, '#f4f8ff');
+  const lanes = new Map(graph.lanes.map(lane => [lane.id, lane]));
+  const heads = graph.nodes.flatMap(node => node.approaches.map(approach => {
+    // SUMO orders lanes from the driver's right. The stop line follows each
+    // lane's own end tangent, including skewed feeders.
+    const stops = approach.lanes.map(id => {
+      const lane = lanes.get(id)!;
+      const end = lane.shape.length - 1;
+      const [x, z] = local(lane.shape[end], origin);
+      const [px, pz] = local(lane.shape[end - 1], origin);
+      const a = Math.atan2(x - px, z - pz);
+      box([x - 0.4 * Math.sin(a), z - 0.4 * Math.cos(a)], '#f4faff', lane.width, 0.04, 0.5, 0.32, a);
+      return { x, z, a, width: lane.width };
+    });
+    const { x, z, a, width } = stops[0];
+    const across = (distance: number): XY => [x + Math.cos(a) * distance, z - Math.sin(a) * distance];
+    const curb = -width / 2 - 0.42;
+    const middle = (stops.length - 1) * width / 2;
+    box(across(curb), '#adbed2', 0.21, 6.5, 0.21, 3.25, a);
+    box(across((middle + curb) / 2), '#adbed2', middle - curb, 0.16, 0.16, 6.4, a);
+    const [hx, hz] = across(middle);
+    box([hx, hz], '#10192d', 0.84, 1.9, 0.52, 5.65, a);
+    return { approach, hx, hz, a };
+  }));
+  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.225, 10, 8),
+    new THREE.MeshBasicMaterial(), heads.length * 3);
+  const pose = new THREE.Matrix4();
+  heads.forEach(({ hx, hz, a }, i) => {
+    for (let k = 0; k < 3; k++) {
+      bulbs.setMatrixAt(i * 3 + k, pose.makeTranslation(
+        hx - Math.sin(a) * 0.3, 6.22 - k * 0.56, hz - Math.cos(a) * 0.3));
+    }
+  });
+  scene.add(bulbs);
+  const lit = [new THREE.Color('#ff3048'), new THREE.Color('#ffc530'), new THREE.Color('#27fc91')];
+  const dark = new THREE.Color('#283549');
   const city = new THREE.Mesh(bake(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
   scene.add(city);
   parts.children.forEach((obj) => (obj as THREE.Mesh).geometry.dispose());
   materials.forEach((material) => material.dispose());
   return (seconds: number) => {
+    heads.forEach(({ approach }, i) => {
+      const active = signalAt(approach, seconds);
+      lit.forEach((color, k) => bulbs.setColorAt(i * 3 + k, active === 'ryG'[k] ? color : dark));
+    });
+    if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
     for (const { marker, history } of readiness) {
       const latest = history.reduce<(typeof history)[number] | undefined>(
         (prev, row) => (row.observed <= seconds && (!prev || row.observed > prev.observed) ? row : prev),
@@ -132,49 +162,48 @@ export function makeMap(scene: THREE.Scene, twin: Twin, footprints: Footprints, 
   };
 }
 
-export function makeFleet(scene: THREE.Scene, trace: Trace, origin: XY) {
-  const factory = new VehicleAssetFactory();
-  const models = {
-    car: factory.createPassengerCar('car', 0x9fd6ff),
-    motorcycle: factory.createMotorcycle('bike', 0xffd981),
-    bus: factory.createBus('bus', 0x8b9ffe),
-    ambulance: factory.createEmergencyAmbulance('ev'),
-  };
-  const meshes = new Map<string, THREE.InstancedMesh>();
-  for (const [type, bundle] of Object.entries(models)) {
-    const geometry = bake(bundle.group);
+export function makeFleet(scene: THREE.Scene, trace: Trace, origin: XY, fleet: THREE.Group) {
+  const meshes = new Map<string, { detail: THREE.InstancedMesh; simple: THREE.InstancedMesh }>();
+  for (const type of new Set(trace.fleet)) {
+    const model = fleet.getObjectByName(type);
+    if (!(model instanceof THREE.Mesh)) throw Error('Missing vehicle prototype ' + type);
+    const geometry = model.geometry as THREE.BufferGeometry;
     geometry.computeBoundingBox();
-    const bounds = geometry.boundingBox!;
-    // SUMO reports the front bumper. Scale along +Z to the demand file's length.
-    const length = { car: 4.6, motorcycle: 1.9, bus: 11, ambulance: 6.5 }[type]!;
-    geometry.translate(0, -bounds.min.y, -bounds.max.z);
-    geometry.scale(1, 1, length / (bounds.max.z - bounds.min.z));
-    const mesh = new THREE.InstancedMesh(
-      geometry,
-      new THREE.MeshLambertMaterial({ vertexColors: true }),
-      trace.fleet.filter((t) => t === type).length,
-    );
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.frustumCulled = false;
-    scene.add(mesh);
-    meshes.set(type, mesh);
-  }
-  factory.dispose();
-  const transform = new THREE.Object3D();
-  return (rows: Row[]) => {
-    meshes.forEach((m) => {
-      m.count = 0;
+    const { min, max } = geometry.boundingBox!;
+    const size = max.clone().sub(min);
+    const block = new THREE.BoxGeometry(size.x, size.y, size.z);
+    block.translate(0, size.y / 2, -size.z / 2);
+    const color = { car: '#9fd6ff', motorcycle: '#ffd981', bus: '#8b9ffe', ambulance: '#ffffff' }[type];
+    const instance = (shape: THREE.BufferGeometry, material: THREE.Material) => {
+      const mesh = new THREE.InstancedMesh(shape, material, trace.fleet.filter(t => t === type).length);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+      return mesh;
+    };
+    meshes.set(type, {
+      detail: instance(geometry, new THREE.MeshLambertMaterial({ vertexColors: true })),
+      simple: instance(block, new THREE.MeshLambertMaterial({ color })),
     });
+    model.material.dispose();
+  }
+  const transform = new THREE.Object3D();
+  return (rows: Row[], camera: THREE.Vector3) => {
+    meshes.forEach(({ detail, simple }) => { detail.count = simple.count = 0; });
+    let detailed = 0;
     for (const [id, x, y, angle] of rows) {
-      const mesh = meshes.get(trace.fleet[id])!;
       const [east, south] = local([x, y], origin);
       transform.position.set(east, 0.34, south);
       transform.rotation.y = yaw(angle);
       transform.updateMatrix();
+      const level = lodFor(transform.position.distanceToSquared(camera));
+      if (level === 'detail') detailed++;
+      const mesh = meshes.get(trace.fleet[id])![level];
       mesh.setMatrixAt(mesh.count++, transform.matrix);
     }
-    meshes.forEach((m) => {
-      m.instanceMatrix.needsUpdate = true;
+    meshes.forEach(({ detail, simple }) => {
+      detail.instanceMatrix.needsUpdate = simple.instanceMatrix.needsUpdate = true;
     });
+    return detailed;
   };
 }

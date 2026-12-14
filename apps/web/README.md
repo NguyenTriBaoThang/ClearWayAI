@@ -52,6 +52,8 @@ The [Three.js view](src/features/digital-twin/HcmcTwin.tsx) loads [pinned SUMO a
 
 Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). [Rebuild instructions](../../simulation/README.md#browser-replay-export-t81) · [Results](../../docs/v2/task-reports/T81.md)
 
+The [T100 replay](../../docs/v2/task-reports/T100.md) loads the scene module and [vehicle prototypes](public/twin/fleet.glb) when opened. Detailed models appear within 160 m of the camera. The junction panel reports longitude and latitude in WGS84 and the simulated light for each approach. A green traffic light alone never confirms corridor readiness. See the [asset manifest](public/twin/manifest.json) for licenses and hashes. Run `node apps/web/tests/hcmc-browser.cjs --registration` with Playwright and Chrome after a production build to recapture the Vietnamese views and measure frame intervals.
+
 ---
 
 ## 1. Directory Structure

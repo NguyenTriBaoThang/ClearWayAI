@@ -9,12 +9,12 @@
   "deliverables_count": 124,
   "files": {
     "README.md": {
-      "size_bytes": 12558,
-      "sha256": "0f9d2db001d6d3244d10e3b67727d6c1b9811caec5958e0c2e6b8f6f5db37aca"
+      "size_bytes": 12938,
+      "sha256": "3469d908f3d3a0e5be0a1109584a4b441c628555f327ddfa21359fbcfb5a24f6"
     },
     "CHANGELOG.md": {
-      "size_bytes": 4994,
-      "sha256": "f6aaf230bad3c0fb0ac36bf88fbf0c3abcc393f4b49971a12324850b51a4d2da"
+      "size_bytes": 5222,
+      "sha256": "dce2c728900ec4a35903d1b19cb3872eba983e73f8e7dc647cde34299479896e"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -33,16 +33,16 @@
       "sha256": "180816e3cc3da2509043e3eecd8050662f6e40a086cbf73ce17f39621eb310b2"
     },
     "apps/web/README.md": {
-      "size_bytes": 12980,
-      "sha256": "1dc85886b6d7915609e8620540d44469a9b6e1929fe6904c39d44a79e9cb5411"
+      "size_bytes": 13585,
+      "sha256": "d8b7594e94930a4dc8ce8ef73fb724659b7326f0c972abd567f739b13d5c3081"
     },
     "controller/README.md": {
       "size_bytes": 36019,
       "sha256": "56161a18bce0026e96b74a7bd89db571331918040d7dbdfe0be4e6807a365d2f"
     },
     "simulation/README.md": {
-      "size_bytes": 13412,
-      "sha256": "94e40fe593a6d56d902a05938ed2be5ae69335b9a76e99736f0143663dfdb421"
+      "size_bytes": 13966,
+      "sha256": "e065f1e833b43422db9dff16d63f704b857c603826b7a80b7967c1e63d25994c"
     },
     "data/README.md": {
       "size_bytes": 6551,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 7585,
-      "sha256": "a1f34751bc9c2d6cd563322d02c2f554d3ca97ec15ebf9c4e2434840b0c079ee"
+      "size_bytes": 7819,
+      "sha256": "d63ab2e9e59e3016c6f30699eabd82ee8358cce027cfc2a1c9482ec48827e0d8"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -505,5 +505,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-14T06:51:30.345724+00:00"
+  "generated_at_utc": "2026-12-14T07:20:01.374202+00:00"
 }

@@ -1,7 +1,9 @@
 import { useTranslation } from '@/i18n/Language';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { Group } from 'three';
 import { Camera, Hospital, MapPin, Pause, Play, Video } from 'lucide-react';
-import { colors } from './hcmcModel';
+import { colors, registration, signalAt } from './hcmcModel';
 import type { CameraClip, Footprints, Twin, XY } from './hcmcModel';
 import { mountTwin } from './hcmcScene';
 import type { Metrics, Playback } from './hcmcScene';
@@ -67,7 +69,7 @@ function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: nu
   );
 }
 
-function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) {
+function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footprints; fleet: Group }) {
   const tr = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const state = useRef<Playback>({ time: 85, playing: true, speed: 1, view: 'overview' });
@@ -91,13 +93,14 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
   }
   useEffect(() => {
     try {
-      return mountTwin(host.current!, twin, footprints, state.current, setMetrics, () => focus('orbit'));
+      return mountTwin(host.current!, twin, footprints, fleet, state.current, setMetrics, () => focus('orbit'));
     } catch (e) {
       console.error(e);
       setError(true);
     }
-  }, [twin, footprints]);
+  }, [twin, footprints, fleet]);
   const selected = nodes.find((n) => n.id === view);
+  const crs = useMemo(() => registration(twin.graph), [twin]);
   const end = (twin.trace.frames.length - 1) * twin.trace.step;
   const button = (key: string, text: string) => (
     <button key={key} aria-pressed={view === key} onClick={() => focus(key)}>
@@ -130,6 +133,18 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
           <div className="hcm-tag">
             {tr('SUMO · V2 replay')} <span>{metrics.cars} {tr('vehicles')}</span>
           </div>
+          {selected && <div className="hcm-signals">
+            <strong>{tr(selected.name)}</strong>
+            <small>WGS84 · {crs.toWgs84(selected.center).map(n => n.toFixed(6)).join(', ')}</small>
+            {selected.approaches.map(approach => {
+              const light = signalAt(approach, metrics.time);
+              return <div key={approach.edge} data-edge={approach.edge}>
+                <span>{approach.edge.startsWith(twin.anchor.split('#')[0] + '#')
+                  ? 'Điện Biên Phủ' : tr('Feeder') + ' ' + approach.edge}</span>
+                <b data-light={light}>{tr(light === 'G' ? 'Green' : light === 'y' ? 'Yellow' : light === 'r' ? 'Red' : 'Unknown')}</b>
+              </div>;
+            })}
+          </div>}
           {nodes.map((node, i) => (
             <div key={node.id}>
               <div className="hcm-pin node" data-pin={node.id}>
@@ -239,7 +254,13 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
           <small>
             {tr('Seed')} {twin.run.seed} · {twin.recorded.slice(0, 19)} UTC
             <br />
-            {footprints.buildings.length} {tr('OSM footprints · Illustrative heights')}
+            {footprints.buildings.length} {tr('OSM building footprints')}
+            <br />
+            {tr('8 m extrusion · Illustrative trees and signal poles')}
+            <br />
+            <a href={import.meta.env.BASE_URL + 'twin/manifest.json'} target="_blank" rel="noreferrer">
+              {tr('Map and 3D asset credits')}
+            </a>
           </small>
         </section>
       </aside>
@@ -249,28 +270,34 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
 
 export function HcmcTwin() {
   const tr = useTranslation();
-  const [data, setData] = useState<[Twin, Footprints]>();
+  const [data, setData] = useState<[Twin, Footprints, Group]>();
   const [error, setError] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    async function get(name: string) {
-      const response = await fetch(import.meta.env.BASE_URL + 'twin/' + name + '.json', {
-        signal: controller.signal,
+    async function get(file: string) {
+      const response = await fetch(import.meta.env.BASE_URL + 'twin/' + file, {
+        signal: controller.signal, cache: 'no-cache',
       });
       if (!response.ok) throw Error('Missing twin data');
-      return response.json();
+      return response;
     }
-    Promise.all([get('hcmc'), get('footprints')])
-      .then(([twin, footprints]) => {
+    Promise.all([
+      get('hcmc.json').then(res => res.json()),
+      get('footprints.json').then(res => res.json()),
+      get('fleet.glb').then(res => res.arrayBuffer()).then(bytes => new GLTFLoader().parseAsync(bytes, '')),
+    ])
+      .then(([twin, footprints, fleet]) => {
         const { graph } = twin;
         if (
           graph.projection !== footprints.projection ||
           String(graph.offset) !== String(footprints.offset) ||
+          graph.nodes.some((node: Twin['graph']['nodes'][number]) => !node.approaches?.length) ||
+          twin.trace.fleet.some((kind: string) => !fleet.scene.getObjectByName(kind)) ||
           twin.mode !== 'ISOLATED_SUMO' ||
           twin.camera.mode !== 'DEMO_FIXTURE'
         )
           throw Error('Unexpected provenance');
-        if (!controller.signal.aborted) setData([twin, footprints]);
+        if (!controller.signal.aborted) setData([twin, footprints, fleet.scene]);
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -279,5 +306,5 @@ export function HcmcTwin() {
   }, []);
   if (error)
     return <p role="alert">{tr('The pinned SUMO replay or map is unavailable. Check the twin data files.')}</p>;
-  return data ? <Viewport twin={data[0]} footprints={data[1]} /> : <p>{tr('Loading SUMO replay…')}</p>;
+  return data ? <Viewport twin={data[0]} footprints={data[1]} fleet={data[2]} /> : <p>{tr('Loading SUMO replay…')}</p>;
 }

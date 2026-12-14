@@ -1,4 +1,12 @@
+import proj4 from 'proj4';
+
 export type XY = [number, number];
+export type Approach = {
+  edge: string;
+  lanes: string[];
+  links: number[];
+  phases: [number, 'G' | 'y' | 'r'][];
+};
 export type Row = [number, number, number, number, number]; // fleet index, x, y, heading, m/s
 export type Trace = { frames: Row[][]; fleet: string[]; ev: number; step: number };
 export type Graph = {
@@ -6,7 +14,7 @@ export type Graph = {
   projection: string;
   lanes: { id: string; kind: string; width: number; shape: XY[] }[];
   junctions: XY[][];
-  nodes: { id: string; name: string; center: XY; gate: XY; exit: XY; feeder: string; downstream: string }[];
+  nodes: { id: string; name: string; center: XY; gate: XY; exit: XY; feeder: string; downstream: string; approaches: Approach[] }[];
   route: { id: string; shape: XY[] }[];
   stops: { scene: XY; hospital: XY };
 };
@@ -65,8 +73,38 @@ export function statusColor(sample: Evidence | undefined, seconds: number) {
 export function local([x, y]: XY, origin: XY): XY {
   return [x - origin[0], origin[1] - y];
 }
+export function registration(graph: Graph) {
+  const [x, y] = graph.route[0].shape[0];
+  const last = graph.route[graph.route.length - 1].shape;
+  const [x2, y2] = last[last.length - 1];
+  const origin: XY = [(x + x2) / 2, (y + y2) / 2];
+  const [dx, dy] = graph.offset;
+  const projection = proj4('EPSG:4326', graph.projection);
+  return {
+    origin,
+    worldToSumo: ([east, south]: XY): XY => [origin[0] + east, origin[1] - south],
+    toWgs84: ([sx, sy]: XY): XY => projection.inverse([sx - dx, sy - dy]),
+    fromWgs84: (lonLat: XY): XY => {
+      const [e, n] = projection.forward(lonLat);
+      return [e + dx, n + dy];
+    },
+  };
+}
+
+export function signalAt(approach: Approach, seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return undefined;
+  let t = seconds % approach.phases.reduce((sum, [duration]) => sum + duration, 0);
+  for (const [duration, state] of approach.phases) {
+    if (t < duration) return state;
+    t -= duration;
+  }
+}
+
+export function lodFor(distanceSquared: number) {
+  return distanceSquared <= 160 ** 2 ? 'detail' : 'simple';
+}
 export function yaw(angle: number) {
-  // VehicleAssetFactory noses face local +Z. SUMO measures clockwise from north.
+  // GLB noses face local +Z. SUMO measures clockwise from north.
   return ((180 - angle) * Math.PI) / 180;
 }
 export function sampleFrame(trace: Trace, seconds: number): Row[] {

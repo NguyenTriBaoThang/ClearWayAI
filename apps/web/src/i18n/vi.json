@@ -1,4 +1,10 @@
 {
+  "Preparing / gating": "Đang chuẩn bị / giữ luồng",
+  "Verified ready (simulation)": "Đã xác nhận sẵn sàng (mô phỏng)",
+  "OSM building footprints": "mặt bằng công trình OSM",
+  "Feeder": "Đường nhánh",
+  "8 m extrusion · Illustrative trees and signal poles": "Chiều cao minh họa 8 m · Cây và cột đèn mô phỏng",
+  "Map and 3D asset credits": "Nguồn bản đồ và mô hình 3D",
   "1,842 simulated": "1.842 xe mô phỏng",
   "42 simulated": "42 trạm mô phỏng",
   "Area advisories": "Cảnh báo theo khu vực",

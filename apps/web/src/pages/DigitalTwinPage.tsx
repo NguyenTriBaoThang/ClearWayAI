@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Layers, Zap } from 'lucide-react';
 import { DigitalTwinCanvas } from '../features/digital-twin/DigitalTwinCanvas';
 import { DualSimulationComparison } from '../features/digital-twin/DualSimulationComparison';
-import { HcmcTwin } from '../features/digital-twin/HcmcTwin';
+import { HcmcTwin } from '../features/digital-twin/LazyHcmcTwin';
 
 export const DigitalTwinPage: React.FC = () => {
   const tr = useTranslation();
