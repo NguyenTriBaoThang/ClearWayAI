@@ -7,6 +7,7 @@ from apps.api.src.dispatch_access import simulation_control_allowed
 from controller.mission.dispatch_mission import DispatchMissionManagerV2, DispatchMissionV2
 from controller.routing.gis_router import HCMCRoadGraph, RouteReservationManager
 from controller.scheduler.dispatch_planner import DispatchPlanner, PlanEvent
+from controller.vms.feeder import blocked_edges
 from controller.vms.vms_manager import vms_manager
 
 hcmc_graph = HCMCRoadGraph()
@@ -32,19 +33,27 @@ def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> 
         now = time.time()
         if mission.inactive_leg_reason(now):
             reservation_manager.release_reservation(mission.mission_id)
+        reservation = reservation_manager.get_reservation(mission.mission_id)
         plan = planner.refresh(
             mission,
-            reservation_manager.get_reservation(mission.mission_id),
+            reservation,
             now,
             event,
             camera_read,
             control_enabled=simulation_control_allowed(),
         )
         accepted = planner.plans[mission.mission_id].event
+        blocked = blocked_edges(hcmc_graph, reservation, plan["route_id"], now)
         vms_manager.network.publish(
             plan,
             hcmc_graph,
-            accepted.advisory_alternatives if accepted else {},
+            {
+                k: v
+                for k, v in accepted.advisory_alternatives.items()
+                if k not in accepted.feeder_studies and v.edge_id not in blocked
+            }
+            if accepted
+            else {},
             mission.expires_at,
             vms_manager.gantries,
         )

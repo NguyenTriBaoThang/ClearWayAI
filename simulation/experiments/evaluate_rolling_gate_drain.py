@@ -48,7 +48,7 @@ def trip_delays(work, expected=None, *, complete=False):
     return losses
 
 
-def impact(trace, states, lengths, now, past_loss, loss, arrival, rejoin):
+def impact(trace, states, lengths, now, past_loss, loss, arrival, rejoin, *, expected_side=15):
     """Charge new time loss. Preserve the wait accumulated before this boundary for fairness."""
     waits: dict[str, float] = {}
     spill = 0.0
@@ -76,7 +76,7 @@ def impact(trace, states, lengths, now, past_loss, loss, arrival, rejoin):
                 )
         spill += blocked * STEP
         changes += sum(log[t] != log[t - STEP] for log in states)
-    if len(waits) != 15 or last_side >= max(trace) + STEP:
+    if len(waits) != expected_side or last_side >= max(trace) + STEP:
         raise UnsafeProgram("INCOMPLETE_SIDE_RECOVERY")
     if not past_loss.keys() <= loss.keys():
         raise UnsafeProgram("LOST_TRIP")

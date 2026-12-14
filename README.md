@@ -49,6 +49,7 @@ Mở [trang chủ](http://127.0.0.1:3000/), [kiểm tra API](http://127.0.0.1:80
 | Chạy và xem lại phiên giao thông | [Simulation](http://127.0.0.1:3000/simulation) | Dữ liệu nằm trong tiến trình API |
 | So sánh hai lượt chạy mới | [Experiments](http://127.0.0.1:3000/experiments) | Cần `sumo` và `netconvert`. [Cách tái lập](simulation/README.md) |
 | Xem lại quyết định chặn dòng vào và xả xe | [Experiments → Gate and drain replay](http://127.0.0.1:3000/experiments) | Chọn tình trạng lối ra, khoảng dự báo và seed để so sánh ba chính sách. [Báo cáo T94](docs/v2/task-reports/T94.md) |
+| So sánh tác động chuyển hướng | [Experiments → Feeder and diversion replay](http://127.0.0.1:3000/experiments) | Chọn seed và tỷ lệ 0–100% để xem độ trễ toàn mạng và hàng chờ đường nhánh. [Báo cáo T95](docs/v2/task-reports/T95.md) |
 
 Để chạy SIMULATION, dừng API, nhập khóa riêng tối thiểu 32 byte trong cùng cửa sổ PowerShell rồi khởi động lại. Nhập cùng khóa vào ô **Demo operator key**. Không lưu khóa trong Git hay biến `VITE_*`.
 

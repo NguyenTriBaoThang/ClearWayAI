@@ -58,12 +58,15 @@ function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
         if (f.properties.layer !== 'edge' || f.geometry.type !== 'LineString') return null;
         const id = f.properties.edge_id;
         const affected = events.some(e => e.from_edge === id || e.to_edge === id);
-        const alternative = events.some(e => e.alternative_link?.edge_id === id);
-        if (!affected && !alternative) return null;
-        return <polyline key={id} data-advisory-edge={id} fill="none" stroke={affected ? '#ff9359' : '#90e8b3'}
+        if (!id) return null;
+        const alternative = events.some(e => e.alternative_link?.edge_id === id || e.alternative_link?.edge_ids?.includes(id));
+        const feeder = events.find(e => e.feeder_review?.feeder === id)?.feeder_review;
+        if (!affected && !alternative && !feeder) return null;
+        const tone = affected ? '#ff9359' : feeder ? (feeder.risk === 'LOW' ? '#f4cd54' : '#ff737d') : '#90e8b3';
+        return <polyline key={id} data-advisory-edge={id} fill="none" stroke={tone}
           strokeWidth="5" strokeDasharray={affected ? undefined : '6 3'}
           points={f.geometry.coordinates.map(pt => project(pt).join(',')).join(' ')}>
-          <title>{f.properties.name} · {affected ? 'Priority advisory' : 'Suggested alternative'}</title>
+          <title>{f.properties.name} · {affected ? 'Priority advisory' : feeder?.reason ?? 'Suggested alternative'}</title>
         </polyline>;
       })}
       {data.features.map((f, i) => {
@@ -128,6 +131,15 @@ export function CorridorGraphMap() {
     <div aria-live="polite">{events.length ? events.map(e =>
       <p key={e.mission_id + e.from_edge}>{e.message} <small>{e.from_edge} → {e.to_edge} · {e.mission_id} · v{e.route_version}</small>
         {e.alternative_link && <> Cân nhắc đường {e.alternative_link.name}.</>}
+        {e.feeder_review && <span style={{ display: 'block' }}>
+          <strong style={{ color: e.feeder_review.risk === 'LOW' ? '#f4cd54' : '#ff737d' }}>
+            Feeder · {e.feeder_review.risk}
+          </strong> · Queue ≤ {e.feeder_review.queue_upper ?? 'unknown'} · Spare {e.feeder_review.receiving ?? 'unknown'}
+          {' '}· Wait bound {e.feeder_review.wait_upper_s == null ? 'unknown' : e.feeder_review.wait_upper_s + ' s'}
+          <br /><strong style={{ color: e.alternative_link ? '#90e8b3' : '#ff9298' }}>
+            Bypass · {e.feeder_review.reason.replace(/_/g, ' ').toLowerCase()}
+          </strong> · Spare {e.feeder_review.parallel_receiving ?? 'unknown'}
+        </span>}
       </p>) : <p>{connected ? 'No current advisory in this zone.' : 'Advisory feed unavailable.'}</p>}</div>
     <DownstreamStorage />
     <CorridorReadiness />

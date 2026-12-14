@@ -8,6 +8,16 @@ const event = { zone: 'node_a', mission_id: 'disp-a', route_version: 1, sequence
 const packet = { mode: 'SIMULATOR_MOCK', source: 'DISPATCH_VMS', instance: 'one',
   as_of: 100, revision: 1, events: [event] };
 
+test('branch observations expire independently of the main notice', () => {
+  const receiver = new AdvisoryReceiver(['node_a']);
+  receiver.accept({ ...packet, events: [{ ...event, feeder_review: {
+    feeder: 'in', risk: 'FULL', expires_at: 102,
+  }, alternative_link: null }] }, 0);
+  assert.equal(receiver.read(0).nextMs, 2000);
+  assert.equal(receiver.read(1999).events[0].feeder_review.risk, 'FULL');
+  assert.equal(receiver.read(2000).events[0].feeder_review, null);
+});
+
 test('local clock expires a link and board even with no next packet', () => {
   const receiver = new AdvisoryReceiver(['node_a']);
   receiver.accept(packet, 2000);

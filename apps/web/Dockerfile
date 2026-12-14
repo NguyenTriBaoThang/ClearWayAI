@@ -12,6 +12,7 @@ COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web
 COPY simulation/experiments/inflow_gate_results.json ./simulation/experiments/
 COPY simulation/experiments/rolling_gate_drain_results.json ./simulation/experiments/
+COPY simulation/experiments/diversion_results.json ./simulation/experiments/
 
 RUN npm --prefix packages/shared run build || true
 RUN npm --prefix apps/web run build

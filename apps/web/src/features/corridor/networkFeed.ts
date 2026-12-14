@@ -1,9 +1,15 @@
 export const zones = ['node_a', 'node_b', 'node_c', 'node_d'] as const;
 export type Zone = typeof zones[number];
 
-type Link = { edge_id: string; name: string; expires_at: number };
+type Link = { edge_id: string; edge_ids?: string[]; name: string; expires_at: number };
+type FeederReview = {
+  feeder: string; parallel: string[]; reason: string; risk: string; expires_at: number;
+  queue_upper: number | null; receiving: number | null; parallel_receiving: number | null;
+  wait_upper_s: number | null;
+};
 type Turn = { from_sumo_edge: string; to_sumo_edge: string; expires_at: number };
 export type Advisory = {
+  feeder_review?: FeederReview | null;
   mission_id: string; route_version: number; zone: Zone; sequence: number;
   from_edge: string; to_edge: string; severity: 'NOTICE' | 'WARNING'; message: string;
   valid_from: number; expires_at: number; alternative_link: Link | null; gated_turn: Turn | null;
@@ -47,9 +53,10 @@ export class AdvisoryReceiver {
     const events = this.connected && packet ? packet.events
       .filter(e => this.area.includes(e.zone) && e.valid_from <= now && now < e.expires_at)
       .map(e => ({ ...e, alternative_link: e.alternative_link && now < e.alternative_link.expires_at ? e.alternative_link : null,
+        ...(e.feeder_review && now >= e.feeder_review.expires_at ? { feeder_review: null } : {}),
         gated_turn: e.gated_turn && now < e.gated_turn.expires_at ? e.gated_turn : null })) : [];
     const next = Math.min(...events.flatMap(e => [e.expires_at, e.alternative_link?.expires_at ?? Infinity,
-      e.gated_turn?.expires_at ?? Infinity]));
+      e.gated_turn?.expires_at ?? Infinity, e.feeder_review?.expires_at ?? Infinity]));
     return { events, connected: this.connected, nextMs: (next - now) * 1000 };
   }
 }

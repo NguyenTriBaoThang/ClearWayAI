@@ -108,7 +108,20 @@ def write_demand(work, tree, scenario, *, clear_exit=False):
     ET.ElementTree(demand).write(work / "routes.xml")
 
 
-def simulate(work, sumo, tree, seed, profile, gate_s, extra_s, scenario, until, timeout=None):
+def simulate(
+    work,
+    sumo,
+    tree,
+    seed,
+    profile,
+    gate_s,
+    extra_s,
+    scenario,
+    until,
+    timeout=None,
+    *,
+    demand_writer=write_demand,
+):
     try:
         # Both fixture cycles exceed 100 s. Never repeat a one-off intervention on a long replay.
         cycles = max(2, 1 + int(until // 100))
@@ -121,7 +134,7 @@ def simulate(work, sumo, tree, seed, profile, gate_s, extra_s, scenario, until, 
     except ValueError as exc:
         raise UnsafeProgram(str(exc)) from exc
     tree.write(work / "case.net.xml")
-    write_demand(work, tree, scenario, clear_exit=profile == "clear_exit")
+    demand_writer(work, tree, scenario, clear_exit=profile == "clear_exit")
     try:
         subprocess.run(
             [
@@ -326,18 +339,18 @@ def episode(work, sumo, tree, seed, policy, profile):
 
 
 @contextmanager
-def isolated_network(netconvert):
+def isolated_network(netconvert, network=NETWORK):
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         subprocess.run(
             [
                 netconvert,
                 "-n",
-                str(NETWORK.with_suffix(".nod.xml")),
+                str(network.with_suffix(".nod.xml")),
                 "-e",
-                str(NETWORK.with_suffix(".edg.xml")),
+                str(network.with_suffix(".edg.xml")),
                 "-x",
-                str(NETWORK.with_suffix(".con.xml")),
+                str(network.with_suffix(".con.xml")),
                 "-o",
                 str(work / "net.xml"),
             ],

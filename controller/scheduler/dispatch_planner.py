@@ -31,6 +31,7 @@ from controller.scheduler.corridor_readiness import (
 )
 from controller.scheduler.inflow_gating import GateObservation, InflowGate
 from controller.scheduler.link_storage import ExitWindow, route_storage
+from controller.vms.feeder import FeederStudy, blocked_edges, review
 from controller.vms.network_advisory import AlternativeObservation
 
 
@@ -41,6 +42,7 @@ class SideQueue(Record):
 
 
 class PlanEvent(ForecastRequest):
+    feeder_studies: dict[str, FeederStudy] = Field(default_factory=dict, max_length=100)
     readiness: dict[str, SegmentObservation] = Field(default_factory=dict, max_length=100)
     advisory_alternatives: dict[str, AlternativeObservation] = Field(
         default_factory=dict, max_length=100
@@ -355,6 +357,7 @@ class DispatchPlanner:
                     set(event.edges)
                     | set(event.side_queues)
                     | set(event.advisory_alternatives)
+                    | set(event.feeder_studies)
                     | set(event.readiness)
                 )
                 - set(state.path)
@@ -418,6 +421,25 @@ class DispatchPlanner:
                     row.update(state="MONITORING", reason="STREAM_LOST", reservation=None)
         gps = mission.current_gps
         gate_gps = gps and gps.source == "SIMULATED_GPS" and 0 <= now - gps.timestamp < 15
+        if (
+            current
+            and current.source == "SUMO"
+            and current.feeder_studies
+            and not stream_lost
+            and gate_gps
+        ):
+            blocked = blocked_edges(self.graph, reservation, state.route_id, now)
+            for eid, study in current.feeder_studies.items():
+                if eid not in state.passed:
+                    rows[eid]["feeder_review"] = review(
+                        self.graph.edges,
+                        self.graph.prohibited_turns,
+                        state.path,
+                        eid,
+                        study,
+                        now,
+                        blocked=blocked,
+                    )
         gate_row: dict = next(
             (
                 row
@@ -427,6 +449,8 @@ class DispatchPlanner:
             {},
         )
         turn = gate_row.get("downstream") or {}
+        branch = gate_row.get("feeder_review")
+        branch_block = branch["reason"] if branch and not branch["gate_safe"] else None
         gate = self.inflow_gate.evaluate(
             mid,
             state.route_id,
@@ -436,11 +460,13 @@ class DispatchPlanner:
             rows.get(turn["to_edge"], {}).get("downstream") if turn else None,
             current.side_queues.get(gate_row["edge_id"]) if current and gate_row else None,
             active=not stopped
+            and not branch_block
             and not stream_lost
             and gate_gps
             and mission.mode in {"SIMULATION", "DEMO_FIXTURE"},
             source=current.source if current else None,
             stopped=stopped
+            or branch_block
             or ("STREAM_LOST" if stream_lost else "GPS_LOST" if not gate_gps else None),
         )
         priorities = {"SCENE_ZONE": 0, "FEEDER_DOWNSTREAM": 1, "ROUTE": 2}

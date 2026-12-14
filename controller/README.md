@@ -2,6 +2,10 @@
 
 ## V2 scope
 
+### Feeder monitoring and diversion (T95)
+
+[Feeder review](vms/feeder.py) indexes directed forks that can reach the next priority link. The gate check budgets for zero diversion, including the six-second hold, observation age and service time. The parallel path must accommodate all eligible arrivals with at least one place left on every link. Missing evidence, a prohibited turn or an exit that could block priority access suppresses the suggestion. [The publisher](vms/network_advisory.py) also checks shared links across simultaneous notices. [Inputs and expiry](../docs/v2/api.md)
+
 ### Rolling gate and drain review (T94)
 
 [The rolling controller](scheduler/rolling_gate_drain.py) evaluates two crossing-platoon arrival forecasts for each combination of a 0 or 6 s feeder hold and 0, 6 or 12 s of additional downstream service. A hold needs a current T74 grant. At a boundary, at most 6 s of extra discharge can take effect. A longer proposal needs a safe shorter program and a new decision at the next boundary.

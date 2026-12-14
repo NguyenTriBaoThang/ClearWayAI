@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m simulation.experiments.evaluate_diversion` with SUMO 1.29.0 and netconvert on PATH. The runner extends a temporary copy of the four-node network and assigns 0–4 of four eligible trips to a parallel route before departure. The same departures, requested destinations and seeds are used for every share. The T94 fixed policy still requires a reviewed gate. [Measurements](experiments/diversion_results.json) include all completed trips and feeder and parallel queues. [T95 limitations](../docs/v2/task-reports/T95.md)
+
 Run `python -m simulation.experiments.evaluate_rolling_gate_drain` with SUMO 1.29.0 and netconvert on PATH to reproduce the [T94 policy comparison](experiments/rolling_gate_drain_results.json). Use `--output` for a separate result file. Each profile and seed uses the same realized demand across three policies and two forecast ranges. Every decision reconstructs the committed prefix, validates both signal programs and checks vehicle and signal history. The run aborts on incomplete realized trips. [Method and limitations](../docs/v2/task-reports/T94.md)
 
 With SUMO 1.29.0 and netconvert on PATH, `python -m ai.clearance.calibrate_plan --generate` regenerates [T92 paired scenarios](experiments/uncertainty_episodes.json), calibrates and scores the frozen T91 discharge model. The single simulated movement is link 408246393#5. Keep seeds 92001–92030 for calibration and 92031–92050 for evaluation.

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The signed dispatch plan accepts optional [feeder studies](../../docs/v2/api.md). Read `feeder_review` on the corresponding plan edge and poll `/api/v2/dispatch/advisories?zones=node_b` for locally published notices. No public VMS connection is involved.
+
 Use [POST /api/v2/routing/compare](../../docs/v2/api.md) to replay a simulation with per-link travel times, storage and access constraints. Only signed console checks and approvals can apply these traffic scenarios to a mission.
 
 Use [POST /api/v2/dispatch/clearance-window](../../docs/v2/api.md) to inspect the T92 simulation forecast, the decomposition of the discharge estimate, the conformal margin, and the signed preparation deadline. No mission state changes.

@@ -62,6 +62,34 @@ An edge sample requires `observed_at` on the same clock. Accept `aggregate_s` wi
 
 For a signed simulation mission, send `node_id` and an optional complete `traffic` snapshot with `check`. Use Unix seconds here. Omitting traffic keeps the prior snapshot and an empty map clears it. Read `route_review` from the response. Two matching checks less than 15 s apart request approval for an off-route fix or at least 10% lower cost. A blocked or expired route can request immediate review. Send `approve` with the latest revision and route identifiers, without new traffic or position. Changed conditions or a stale fix require a new check. [T93 evidence](task-reports/T93.md)
 
+## Feeder diversion checks
+
+Include `feeder_studies` in a signed `POST /api/v2/dispatch/missions/{mission_id}/plan` event with `source` set to `SUMO`. Each key is an incoming priority route edge. Keep the current route ID and version, increment the event sequence and include the normal ETA and junction observations. This example uses the Bến Thành to Lý Thường Kiệt demo leg. Replace sample times with the current simulated Unix clock.
+
+```json
+{
+  "feeder_studies": {
+    "e_3t2_1": {
+      "approach": "e_hv_1",
+      "feeder": "e_conn_caothang_hv_rev",
+      "destination": "n_choray",
+      "parallel": ["e_hv_2"],
+      "diversion_upper": 4,
+      "oldest_wait_s": 5,
+      "service_vps_lower": 0.5,
+      "loads": {
+        "e_conn_caothang_hv_rev": {"observed_at": 100, "queued": 3, "stock": 5, "arrivals_upper": 4, "storage": 20, "exit_open": true, "emergency_access_clear": true},
+        "e_hv_2": {"observed_at": 100, "queued": 3, "stock": 5, "arrivals_upper": 4, "storage": 20, "exit_open": true, "emergency_access_clear": true}
+      }
+    }
+  }
+}
+```
+
+Counts are vehicles. Stock includes the queue. The feeder arrival bound includes eligible vehicles, while parallel arrivals exclude the proposed diversion. Use a conservative service rate in vehicles per second. Supply a sample less than 10 s old for the feeder and every directed bypass edge. The plan row returns `feeder_review` with upper queue and wait estimates, free places, risk, reason and five compliance scenarios. A missing estimate stays null.
+
+An active SUMO advisory window or reservation is required for publication. On the same incoming link a study takes precedence over the T76 single-link hint, even if the study fails. In the zone feed, only a current `alternative_link` authorizes displaying a suggested path. Use its `edge_ids` array for a reviewed bypass. Candidate IDs in `feeder_review` are diagnostic. Cancellation and route replacement withdraw old events. Check both notice and link expiry. [Replay and tests](task-reports/T95.md)
+
 ## Signed console example
 
 Use [the setup instructions](operations.md) and a second terminal with the same key set securely. The helper obtains the server instance and signs the request. These coordinates are public demo graph points.

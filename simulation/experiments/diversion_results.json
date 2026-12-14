@@ -1,0 +1,1424 @@
+{
+  "mode": "ISOLATED_SUMO",
+  "source": "SUMO",
+  "sumo_version": "Eclipse SUMO sumo 1.29.0",
+  "from_sim_s": 0,
+  "until_sim_s": 720,
+  "step_s": 0.5,
+  "advisory": {
+    "feeder": "edge_sa_to_a",
+    "approach": "fork_entry",
+    "parallel": [
+      "parallel_east",
+      "parallel_exit"
+    ],
+    "expires_at": 10.0,
+    "gate_safe": true,
+    "queue_upper": 7,
+    "receiving": 17,
+    "wait_upper_s": 20.0,
+    "risk": "LOW",
+    "parallel_receiving": 25,
+    "scenarios": [
+      {
+        "compliance_pct": 0,
+        "diverted": 0,
+        "queue_upper": 7,
+        "parallel_remaining": 25
+      },
+      {
+        "compliance_pct": 25,
+        "diverted": 1,
+        "queue_upper": 6,
+        "parallel_remaining": 24
+      },
+      {
+        "compliance_pct": 50,
+        "diverted": 2,
+        "queue_upper": 5,
+        "parallel_remaining": 23
+      },
+      {
+        "compliance_pct": 75,
+        "diverted": 3,
+        "queue_upper": 4,
+        "parallel_remaining": 22
+      },
+      {
+        "compliance_pct": 100,
+        "diverted": 4,
+        "queue_upper": 3,
+        "parallel_remaining": 21
+      }
+    ],
+    "reason": "AVAILABLE",
+    "allowed": true
+  },
+  "runs": [
+    {
+      "seed": 95,
+      "compliance_pct": 0,
+      "diverted": 0,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4592.28,
+      "ev_delay_s": 31.86,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 98.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 24.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 18.5,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2636.72,
+                "side_p95_wait_s": 24.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 3075.6
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2636.72,
+                "side_p95_wait_s": 24.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 3075.6
+              }
+            },
+            "worst_score": 3075.6
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 95,
+      "compliance_pct": 25,
+      "diverted": 1,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4373.9,
+      "ev_delay_s": 31.86,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 96.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 24.5,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 18.5,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2515.63,
+                "side_p95_wait_s": 24.5,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2956.51
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2515.63,
+                "side_p95_wait_s": 24.5,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2956.51
+              }
+            },
+            "worst_score": 2956.51
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 95,
+      "compliance_pct": 50,
+      "diverted": 2,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4154.5,
+      "ev_delay_s": 31.86,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 98.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2395.69,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2838.57
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2395.69,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2838.57
+              }
+            },
+            "worst_score": 2838.57
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 95,
+      "compliance_pct": 75,
+      "diverted": 3,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3947.04,
+      "ev_delay_s": 31.86,
+      "feeder_queue": {
+        "peak": 4,
+        "vehicle_s": 81.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 3
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2295.4,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2738.28
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2295.4,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2738.28
+              }
+            },
+            "worst_score": 2738.28
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 95,
+      "compliance_pct": 100,
+      "diverted": 4,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3747.06,
+      "ev_delay_s": 31.86,
+      "feeder_queue": {
+        "peak": 3,
+        "vehicle_s": 65.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 2
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2207.4,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2650.28
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.86,
+                "civilian_delay_vehicle_s": 2207.4,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2650.28
+              }
+            },
+            "worst_score": 2650.28
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 96,
+      "compliance_pct": 0,
+      "diverted": 0,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4554.26,
+      "ev_delay_s": 31.79,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 103.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.5,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2567.61,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 3009.93
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2567.61,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 3009.93
+              }
+            },
+            "worst_score": 3009.93
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 96,
+      "compliance_pct": 25,
+      "diverted": 1,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4333.5,
+      "ev_delay_s": 31.79,
+      "feeder_queue": {
+        "peak": 4,
+        "vehicle_s": 77.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 23.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 17.5,
+            "side_queue": 3
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2467.11,
+                "side_p95_wait_s": 23.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2901.43
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2467.11,
+                "side_p95_wait_s": 23.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2901.43
+              }
+            },
+            "worst_score": 2901.43
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 96,
+      "compliance_pct": 50,
+      "diverted": 2,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4128.03,
+      "ev_delay_s": 31.79,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 103.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2332.19,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2774.51
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2332.19,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2774.51
+              }
+            },
+            "worst_score": 2774.51
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 96,
+      "compliance_pct": 75,
+      "diverted": 3,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3915.04,
+      "ev_delay_s": 31.79,
+      "feeder_queue": {
+        "peak": 4,
+        "vehicle_s": 83.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 3
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2234.39,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2676.71
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2234.39,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2676.71
+              }
+            },
+            "worst_score": 2676.71
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 96,
+      "compliance_pct": 100,
+      "diverted": 4,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3710.14,
+      "ev_delay_s": 31.79,
+      "feeder_queue": {
+        "peak": 3,
+        "vehicle_s": 65.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 2
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2143.67,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2585.99
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.79,
+                "civilian_delay_vehicle_s": 2143.67,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2585.99
+              }
+            },
+            "worst_score": 2585.99
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 97,
+      "compliance_pct": 0,
+      "diverted": 0,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4656.99,
+      "ev_delay_s": 31.84,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 101.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 26.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 20.5,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2524.32,
+                "side_p95_wait_s": 26.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2971.04
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2524.32,
+                "side_p95_wait_s": 26.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2971.04
+              }
+            },
+            "worst_score": 2971.04
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 97,
+      "compliance_pct": 25,
+      "diverted": 1,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4251.0,
+      "ev_delay_s": 31.84,
+      "feeder_queue": {
+        "peak": 4,
+        "vehicle_s": 74.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 23.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 17.5,
+            "side_queue": 3
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2401.95,
+                "side_p95_wait_s": 23.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2836.67
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2401.95,
+                "side_p95_wait_s": 23.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2836.67
+              }
+            },
+            "worst_score": 2836.67
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 97,
+      "compliance_pct": 50,
+      "diverted": 2,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 4042.91,
+      "ev_delay_s": 31.84,
+      "feeder_queue": {
+        "peak": 5,
+        "vehicle_s": 100.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 4
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2259.24,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2701.96
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2259.24,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2701.96
+              }
+            },
+            "worst_score": 2701.96
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 97,
+      "compliance_pct": 75,
+      "diverted": 3,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3831.61,
+      "ev_delay_s": 31.84,
+      "feeder_queue": {
+        "peak": 4,
+        "vehicle_s": 80.5
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 24.5,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 18.5,
+            "side_queue": 3
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2162.48,
+                "side_p95_wait_s": 24.5,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2603.2
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2162.48,
+                "side_p95_wait_s": 24.5,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2603.2
+              }
+            },
+            "worst_score": 2603.2
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    },
+    {
+      "seed": 97,
+      "compliance_pct": 100,
+      "diverted": 4,
+      "finished": 40,
+      "demand_sha256": "9f783def2ec612bc7b0085cc9620807fdbe68b510f6fcb966431ed4a23d2ca31",
+      "gate_s": 6,
+      "network_delay_vehicle_s": 3626.1,
+      "ev_delay_s": 31.84,
+      "feeder_queue": {
+        "peak": 3,
+        "vehicle_s": 65.0
+      },
+      "parallel_queue": {
+        "peak": 0,
+        "vehicle_s": 0.0
+      },
+      "side_p95_wait_s": 25.0,
+      "spillback_lane_s": 0.0,
+      "decision": {
+        "source": "SUMO",
+        "mode": "ISOLATED_SUMO",
+        "at_sim_s": 43,
+        "policy": "fixed_gating",
+        "observation": {
+          "now": 43,
+          "observed_at": 42.5,
+          "gate_decision": {
+            "action": "DEFER_TURN",
+            "reason": "DRAIN_WITH_RECEIVING_SPACE",
+            "duration_s": 6.0,
+            "start_sim_s": 43,
+            "oldest_side_wait_s": 19.0,
+            "side_queue": 2
+          },
+          "drain_at_boundary": true,
+          "receiving_free_m": 278.89,
+          "admission_upper_m": 160.26,
+          "side_oldest_s": 0.0,
+          "side_queue_upper": 8,
+          "side_storage": 30,
+          "pedestrian_clear": true,
+          "priority_clear": true,
+          "nominal_reviewed": true,
+          "remaining_nominal_green_s": 10
+        },
+        "used_drain_s": 0,
+        "budget_s": 15.0,
+        "horizon_s": 120,
+        "reason": "BASELINE",
+        "candidates": [
+          {
+            "plan": {
+              "extend_drain_s": 0,
+              "defer_turn_s": 6
+            },
+            "rejected": null,
+            "forecast": {
+              "early_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2063.7,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2506.42
+              },
+              "late_platoon": {
+                "ev_delay_s": 31.84,
+                "civilian_delay_vehicle_s": 2063.7,
+                "side_p95_wait_s": 25.0,
+                "spillback_lane_s": 0.0,
+                "transitions": 30,
+                "recovery_s": 14.0,
+                "score": 2506.42
+              }
+            },
+            "worst_score": 2506.42
+          }
+        ],
+        "selected": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "committed": {
+          "extend_drain_s": 0,
+          "defer_turn_s": 6
+        },
+        "fallback": null
+      }
+    }
+  ]
+}
