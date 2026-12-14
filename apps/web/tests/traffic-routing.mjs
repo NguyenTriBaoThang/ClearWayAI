@@ -95,7 +95,8 @@ try {
   await browser?.close();
   server?.httpServer.close();
   await stopApi();
-  await rm(scratch, { recursive: true, force: true });
+  // Windows can hold the journal briefly after the API process exits.
+  await rm(scratch, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
 }
 
 async function checkRecovery(page) {

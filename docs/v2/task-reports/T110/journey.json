@@ -1,0 +1,9 @@
+{
+  "multiEV": true,
+  "reroute": true,
+  "scene": true,
+  "hospital": true,
+  "recovery": true,
+  "cancelled": true,
+  "errors": []
+}

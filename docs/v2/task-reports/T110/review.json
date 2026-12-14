@@ -1,0 +1,50 @@
+{
+  "candidate": {
+    "base_commit": "9d924247d5f938594864db0f53ef5e7234aac8b1",
+    "tag_candidate": "v0.2.0-rc.1",
+    "tag_created": false,
+    "revision": "T109 runtime + local T110 evidence and release checks"
+  },
+  "installation": "PASS",
+  "documentation": "PASS",
+  "dependency_review": "FAIL",
+  "operator_acceptance": "BLOCKED_EXTERNAL",
+  "visual_acceptance": "FAIL",
+  "external": [
+    {
+      "area": "HCMC_CAMERA",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Đầu mối quản trị dữ liệu",
+      "next": "Xin quyền theo nguồn, mục đích, thời hạn và điều kiện thu hồi. Kiểm thử adapter ở chế độ chỉ đọc.",
+      "evidence": "T88"
+    },
+    {
+      "area": "LOCAL_DETECTION",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Nhóm thị giác máy tính",
+      "next": "Duyệt ảnh và nhãn được phép, tách tập theo nguồn, huấn luyện và đánh giá độc lập. Giữ UNKNOWN khi thiếu bằng chứng.",
+      "evidence": "T89"
+    },
+    {
+      "area": "FIELD_PILOT",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Điều phối viên thí điểm và đơn vị vận hành",
+      "next": "Phê duyệt pilot thụ động, đối chiếu GPS, pha đèn và camera đã giảm định danh, ghi độ phủ và sai số.",
+      "evidence": "T103"
+    },
+    {
+      "area": "PHYSICAL_ESP32",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Nhóm phần cứng",
+      "next": "Kiểm tra sa bàn LED cách ly, ánh xạ pha, mất heartbeat và biên bản nghiệm thu tại chỗ.",
+      "evidence": "T107"
+    },
+    {
+      "area": "OPERATOR_SIGNOFF",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Người nghiệm thu độc lập",
+      "next": "Phát gói ZIP trên máy đích, ký phiếu T107 và ghi mã băm gói đã xem.",
+      "evidence": "T107"
+    }
+  ]
+}

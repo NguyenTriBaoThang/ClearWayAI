@@ -1,0 +1,971 @@
+{
+  "recorded_utc": "2026-12-14T16:56:33.042536+00:00",
+  "candidate": {
+    "base_commit": "9d924247d5f938594864db0f53ef5e7234aac8b1",
+    "tag_candidate": "v0.2.0-rc.1",
+    "tag_created": false,
+    "revision": "T109 runtime + local T110 evidence and release checks"
+  },
+  "scope": "LOCAL_SIMULATION_AND_REPLAY",
+  "source": "DEMO_FIXTURE / ISOLATED_SUMO",
+  "offline_checks": {
+    "installation": "PASS",
+    "documentation": "PASS",
+    "dependency_review": "FAIL",
+    "operator_acceptance": "BLOCKED_EXTERNAL",
+    "visual_acceptance": "FAIL",
+    "smoke": "PASS",
+    "browser": "PASS",
+    "rendering": "FAIL",
+    "player": "PASS",
+    "web": "PASS",
+    "benchmark": "PASS",
+    "regression": "PASS"
+  },
+  "external": [
+    {
+      "area": "HCMC_CAMERA",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Đầu mối quản trị dữ liệu",
+      "next": "Xin quyền theo nguồn, mục đích, thời hạn và điều kiện thu hồi. Kiểm thử adapter ở chế độ chỉ đọc.",
+      "evidence": "T88"
+    },
+    {
+      "area": "LOCAL_DETECTION",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Nhóm thị giác máy tính",
+      "next": "Duyệt ảnh và nhãn được phép, tách tập theo nguồn, huấn luyện và đánh giá độc lập. Giữ UNKNOWN khi thiếu bằng chứng.",
+      "evidence": "T89"
+    },
+    {
+      "area": "FIELD_PILOT",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Điều phối viên thí điểm và đơn vị vận hành",
+      "next": "Phê duyệt pilot thụ động, đối chiếu GPS, pha đèn và camera đã giảm định danh, ghi độ phủ và sai số.",
+      "evidence": "T103"
+    },
+    {
+      "area": "PHYSICAL_ESP32",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Nhóm phần cứng",
+      "next": "Kiểm tra sa bàn LED cách ly, ánh xạ pha, mất heartbeat và biên bản nghiệm thu tại chỗ.",
+      "evidence": "T107"
+    },
+    {
+      "area": "OPERATOR_SIGNOFF",
+      "status": "BLOCKED_EXTERNAL",
+      "owner": "Người nghiệm thu độc lập",
+      "next": "Phát gói ZIP trên máy đích, ký phiếu T107 và ghi mã băm gói đã xem.",
+      "evidence": "T107"
+    }
+  ],
+  "offline_zip_sha256": "afd1c8f61c937e77c04f38b1f1c2ab10b603fb6065b1059718d45f34729e12c6",
+  "benchmark_sha256": {
+    "paired.csv": "0367384e3ce57fb2563bcd2dc88512cdc0b1edd78286751f6dc35b5f865bb4e3",
+    "summary.csv": "7d5bea00d264880614868d12a614eefb75a264e83bdac807d422cd82758c9e26"
+  },
+  "junit_sha256": "d6c40f0be95578bec4066a5a6143d65371242b86c6b509918c50d512ec570365",
+  "tests": {
+    "tests/test_3d_simulation_comparison.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_adaptive_signal_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ai_decision_audit.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_all_readmes_integrity.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_analytics_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_annotation_guide_and_splits.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_api_smoke.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_baselines_and_benchmarks.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_benchmark_v2.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_bytetrack_tracking.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_calibration_and_traffic_state.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_congestion_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_ingestion_v2.py": {
+      "passed": 32,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_observation_layer_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_perception_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_roi_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_source_audit.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_camera_to_3d_localization.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ci_cd_and_dev_env.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_city_environment.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_model_registry.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_sequence_models.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_tabular_models.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_clearance_time_and_dataset.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_command_center_v2.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_compat_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_congestion_comparison.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_2d_map_and_timeline.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_coordinator.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_graph_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_corridor_overlay.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dashboard_layout.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_data_governance_and_video.py": {
+      "passed": 15,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_demo_scenarios_and_pitch.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_digital_twin_canvas.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_forecast_v2.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_mission_v2.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_planner_v2.py": {
+      "passed": 38,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_dispatch_safety_v2.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_documentation_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_emergency_mission_and_eta.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_emergency_vehicle_simulation.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_end_to_end_pipeline.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_esp32_hardware_bridge.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_feeder_diversion_v2.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_final_acceptance_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_final_benchmark_v2.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_gis_routing_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_corridor_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_pilot_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_hcmc_twin_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_inflow_gating_v2.py": {
+      "passed": 27,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_integrated_demo_v2.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_iot_sensors_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_joint_drain_gate_v2.py": {
+      "passed": 18,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_link_storage_v2.py": {
+      "passed": 15,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_local_stack_v2.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_mission_arbitration_v2.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_multi_intersection_3d_world.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_network_advisory_v2.py": {
+      "passed": 14,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operational_controls.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operations_dashboard_integration.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_operator_demo_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_phase_timing_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_plan_clearance_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ppo_reinforcement_learning.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_ppo_sumo_v2.py": {
+      "passed": 13,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_preclearance_algorithm.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_progress_v2.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_recovery_controller.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_release_packaging_and_deployment.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_research_plan_v2.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_road_geometry.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_rolling_gate_drain_v2.py": {
+      "passed": 38,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_scientific_experiments_and_ablation.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_security_privacy_and_failsafe.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_shadow_corridor_v2.py": {
+      "passed": 12,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_shadow_pilot_v2.py": {
+      "passed": 28,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_signal_safety_gateway.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_sumo_network.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_sumo_to_3d_sync.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_system_qa_v2.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_system_spec_and_schemas.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_technical_documentation_sync.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traci_adapter_and_replay.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_demand.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_routing_v2.py": {
+      "passed": 9,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_signals.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_traffic_yolo_v2.py": {
+      "passed": 25,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_uncertainty_v2.py": {
+      "passed": 11,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2_foundation.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2_release_docs.py": {
+      "passed": 4,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_v2x_hardware_panel.py": {
+      "passed": 7,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vehicle_assets.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vehicle_motion.py": {
+      "passed": 5,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_visual_fidelity_gate.py": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_vms_advisory_system.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_watchdog_v2.py": {
+      "passed": 17,
+      "failed": [],
+      "skipped": []
+    },
+    "tests/test_yolo_fine_tuning.py": {
+      "passed": 18,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_api_endpoints.py": {
+      "passed": 6,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_health.py": {
+      "passed": 3,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_status.py": {
+      "passed": 2,
+      "failed": [],
+      "skipped": []
+    },
+    "apps/api/tests/test_websocket_stream.py": {
+      "passed": 8,
+      "failed": [],
+      "skipped": []
+    }
+  },
+  "modules": {
+    "dispatch_lock": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/dispatch_planner.py": "7666e2052c4bc84e5514f9e36eaa3c0ebcaacbf85ef9cb94c414874651b01fc4",
+        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "docs/v2/task-reports/T72.md": "107e07fdfb44a066d58c71b72771b59f6f7b867f21387757ab2b3c20eb522602"
+      }
+    },
+    "gis": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/routing/gis_router.py": "4e3b07bd6326ddba900ba7d9d9fa371d8a75fb571f053f9b4b80964258331660",
+        "tests/test_gis_routing_v2.py": "157f3c5fe8dfb88f0b7cec64ef0eb3fc19c5318ea3cd9bb03753cdd16997fbb9",
+        "docs/v2/task-reports/T63.md": "7d6ce058f74a89df4192bacd276a923a85e4d7c219fd0cbf6959a7fcbc99f762"
+      }
+    },
+    "scene_zone": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/mission/scene_zone.py": "75e1f7a2d6d64faf2c96e3bbb3186e62cf4c79c5b612fad2b6c4c0ba3884e13a",
+        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "docs/v2/task-reports/T64.md": "61a533588b8b9e0f570b33c68eda88fb6647fb667e0118bff26f0c8b1d7e66cd"
+      }
+    },
+    "inflow_gate": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/inflow_gating.py": "d86953629b184848ed19a7bd514af5b90ccbad57bc491607ac93f40b11b5f59a",
+        "tests/test_inflow_gating_v2.py": "8be15b73e4eac20d69fcb3fccc630b69c1016daf6b20289b0c74c5dd73abccb7",
+        "docs/v2/task-reports/T74.md": "7478830273eb047a46f3cfb1be26e0ad5b6ef4334cea6985d4dc76e44ab14ac7"
+      }
+    },
+    "downstream": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/link_storage.py": "f4fb565fa2ea6ae1ece0ad2451095944bd015c9d11d40a5a82ad5e1b62147cda",
+        "tests/test_link_storage_v2.py": "7fab9ae5d4e1cd5e34dae3faa02f25bfae7a7aee6d756113da78136ea9e892bd",
+        "docs/v2/task-reports/T73.md": "3347049f38b6c7c4c031bfed5c4d34bee4f90f6c8683f0d033004f8b9f48d929"
+      }
+    },
+    "handover": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/corridor_readiness.py": "a361af58d044a4a6044991b8a81b6cea94a83f96d85487fd08be1dfca78203a6",
+        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "docs/v2/task-reports/T77.md": "bcde137559dd3da50c39de0f37bad60ca8b40844d64b0f44cd5a051bb4475ef1"
+      }
+    },
+    "safety": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/safety/signal_safety_gateway.py": "83e3271a92fee6ec9174ca4c7bcbe5440b731e94fe8615a60ee77a6e9d882d1b",
+        "tests/test_signal_safety_gateway.py": "9aae88552f67e85d108fb0ad70457845aaf18003c334f02a1f3d2c919850341a",
+        "docs/v2/task-reports/T78.md": "70f2ac3414f7dffed9f464fc85c94719289a23309927d190328e0832326b6824"
+      }
+    },
+    "sumo": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "simulation/experiments/hcmc_corridor.py": "97b2e6bc32563fcce95d2a0bd0d4b0c2c34030b3c6f535a12c0b86ea64d1c02d",
+        "tests/test_hcmc_corridor_v2.py": "7c4b20d8fae34e430f00bbe3f851e08a13f8eab3dcec87b6bd3f1b826f7c4b6e",
+        "docs/v2/task-reports/T79.md": "1b5eb284e3c208e953bbce4f4b6e706bafff33016b38cd9e57dfc2ffe28275c4"
+      }
+    },
+    "contracts": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/api/src/compat.py": "7ddede77e251301ce5f1299f9d75e35da900985fad24c665939af25d18b0b36d",
+        "tests/test_compat_v2.py": "d492492d1f8ba40bbd8d94e2ffbced821868f6e19cd425b7818ecb42fc95ddaa",
+        "docs/v2/task-reports/T87.md": "9f2b6e488aae8766e87fec0183047c00156fbddfef0bb3ccbc0eae6abb73ab86"
+      }
+    },
+    "camera": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/api/src/camera_providers.py": "748a009dddeaaf1b257851f1c4e040032e15cad191194fc6e46115e93b34a458",
+        "tests/test_camera_ingestion_v2.py": "0050827767d8598406cb3ea7ea404b1d7129b4a8b5cfa6fa71b94113491b96cf",
+        "docs/v2/task-reports/T88.md": "bee4da96a75585b9a9cff679909794cdffbb4f18969d08dbdd3b2b779998aacb"
+      }
+    },
+    "detector": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "ai/detection/traffic_yolo.py": "ebc53f8c36d804864c094b72a3353d52b1b30df441cd1792d59c77889567ab51",
+        "tests/test_traffic_yolo_v2.py": "d903f21fac80a37d17e417d4f56dcc4248e08d6ed1c403cee0de9c97173b6876",
+        "docs/v2/task-reports/T89.md": "d4d418b17eae3044ef1a6df49f91cdc491192bc8555dafc0f05dee5f588d4d2f"
+      }
+    },
+    "congestion": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/api/src/routers/cameras.py": "59187723b813b4333db3955642f18caae8bd769f24269522dc14b2a18ec8d407",
+        "tests/test_camera_congestion_v2.py": "a58311cd2253135831bf2daf03233a5b31af5091640d187bcdcc2dcdfd8037d8",
+        "docs/v2/task-reports/T90.md": "56014eda70d95971f2bad6ab874da634f822d8958a5f330691162c637db45233"
+      }
+    },
+    "training": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "ai/clearance/plan_models.py": "4cc179ce46a210c884440a4eb474c62f335fbd281415c2596ed943be1885db88",
+        "tests/test_plan_clearance_v2.py": "25ec31c0281b00d9e3b739c8f8754197c864168841ab1a984a665c5fd4332e6a",
+        "docs/v2/task-reports/T91.md": "444f3d377056158fc5946aefbe75f5c940368a25b97f1d7e5439f6ecb3e2e8a8"
+      }
+    },
+    "forecast": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/mission/dispatch_forecast.py": "8eb4ef40c428ce10d3b28ca0d8a2f244a1b0e40aa1412c5f9787df5d2fbdfa5b",
+        "tests/test_dispatch_forecast_v2.py": "3516b4461406a6d3c873702f01656e5ddfc3c63b26119adcd852827d18cef8e6",
+        "docs/v2/task-reports/T92.md": "8488b490a7614abab9ef3e965c7ee9daed7198c533de54c09a18c3cadeb46c6f"
+      }
+    },
+    "routing": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/routing/traffic_route.py": "adc7ce29428d45381135e127928cdf66003a2499a2fce927fda61f5f4fdb9805",
+        "tests/test_traffic_routing_v2.py": "62ece3f1d57b0867c32121118bceab644aaf00cdcd7bd65062a870a2e37926e1",
+        "docs/v2/task-reports/T93.md": "022ad3752807e45839808229caa2f0a0d783a0e7f5629c9f4820d7eaeb16c2f5"
+      }
+    },
+    "drain_gate": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/rolling_gate_drain.py": "1a8c3896b2bf4b3e526bb8b159a54540b8fd8c1a3ff169b89a14814034fdb365",
+        "tests/test_rolling_gate_drain_v2.py": "67a713bc20426a9d9aa181ff8a6853ea18ccc09e488f943d30d4bd68e4918b43",
+        "docs/v2/task-reports/T94.md": "80595b4509030b0f2126e98e0d4a73049a137f9495bc4e2fa72f0a37ebdd9090"
+      }
+    },
+    "feeder": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/vms/feeder.py": "f2e90738e12c67d42bcfdef687dd9644fb7dfe97bc821da5b08b0d7444e80580",
+        "tests/test_feeder_diversion_v2.py": "1a2e0089e0023b0610e88c74bda7e99e3e6a6c80afc337c19961842228b73913",
+        "docs/v2/task-reports/T95.md": "e9cace85111fbc55d12dcfa1622ee3ed03d2dc05e9d06c3bda34254f557a9c30"
+      }
+    },
+    "two_legs": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/mission/dispatch_mission.py": "c3fd2b2a04a60535ae4ba55cbcaca26d6ddc038107765c6ccc3bc2e6627cfd93",
+        "tests/test_dispatch_mission_v2.py": "a2c750fb68a356f2a1dc7dc49a4aed0cf39ea030f3aea9f3d1844a03585a9200",
+        "docs/v2/task-reports/T96.md": "feeb2cd0cb6e657fd02a3c38a370b9a4385faa9d33b212f815870a0da4f67424"
+      }
+    },
+    "multi_ev": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/scheduler/mission_arbitration.py": "c9245210bc287207f1dbd1631ecd9d92944475f080a64bd35d73b0a4b7b8b817",
+        "tests/test_mission_arbitration_v2.py": "344ea3ca2574879bf97d587b56e593984fd480599ae070b1f81c0d9144ae7eb5",
+        "docs/v2/task-reports/T97.md": "9a4585849d4e46181b800ee6e34f8f8573bbd96db98b49d103641e6f8bae0a33"
+      }
+    },
+    "recovery": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/mission/journal.py": "0a334d71a40ef168ddfa6b3fd2f0266a3443b193d83b7de39d4d616c469e9128",
+        "tests/test_watchdog_v2.py": "cc901e05c41e627d61524ad660f9f905689dd3e8bf93f12b9fcafce80eefa597",
+        "docs/v2/task-reports/T98.md": "ec4e10fd86d25559735f6701718213a709882f401617f0b57c6b1a4c8fbb18ad"
+      }
+    },
+    "advisory": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/vms/network_advisory.py": "e90895ccd8f9e5e8578a9bb6fe271fc24f8c837e5491a6cf9f6dadd7a9fd2432",
+        "tests/test_network_advisory_v2.py": "84fef623bdcf12ae764644d9108affde100205f379247f1e3f3b04a28b369ee0",
+        "docs/v2/task-reports/T99.md": "6b52bbb05e831bee0c12dd6478dff734084bf1686db2bd016745ff8a4aaa36d3"
+      }
+    },
+    "twin": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/web/src/features/digital-twin/HcmcTwin.tsx": "145ff9fbdb67e3828d7d377bdcea2e1cc739857a3611b3bb0922977407f90252",
+        "tests/test_hcmc_twin_v2.py": "a2c8129f8c9adc913cedada8d9ef5ac65865ebedfb4fc07c0a6074240763a73e",
+        "docs/v2/task-reports/T100.md": "81702f393d980cec440ba49f575c669748a0889c0b2209870c07d06c5b2d2412"
+      }
+    },
+    "projection": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "ai/localization/observation_layer.py": "3549c4095eddf14e2a5c81ea73b441b414c1dc5756ce9ebed9b0f40ebecd89c4",
+        "tests/test_camera_observation_layer_v2.py": "8e9a42c86cf6de799b658411e9a22c97bf6bc3e07de5aefda6bedf57eb6248fb",
+        "docs/v2/task-reports/T101.md": "d99aff0ec84fe784502ddc1b55d005f8a8cfdee1c1db31d9ff235653e34c28dd"
+      }
+    },
+    "wall": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/web/src/features/cameras/CameraWall.tsx": "c43d171be40700d19deb36aa8cae3c2983e33320d0d40f23cdf9d1c06d55bec8",
+        "tests/test_camera_ingestion_v2.py": "0050827767d8598406cb3ea7ea404b1d7129b4a8b5cfa6fa71b94113491b96cf",
+        "docs/v2/task-reports/T102.md": "bd05e81a8da3e85c38dbf1f5feb14ffbac0e137cdc12fcfcf5ee20dd5807c2a1"
+      }
+    },
+    "shadow": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/api/src/shadow_pilot.py": "ac1c86966f4f83c45218641a30d0876438407b4f6a5b8d8d110efbc1c7e90505",
+        "tests/test_shadow_pilot_v2.py": "d885b99697e419515186e6efae3b09392f3b99ea2d33c1ed7bfa5c349958c51c",
+        "docs/v2/task-reports/T103.md": "c0d05b9a661c7399ac7f55853e183fea109b9e2d726e278d6536452cde71ab36"
+      }
+    },
+    "ppo": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "ai/rl/train_sumo.py": "afca2738140a025be906ebd4a90e9c26d13811cd17c606afd0b673b2f4f68ce8",
+        "tests/test_ppo_sumo_v2.py": "0f1cdcf42ab3b6737aa344f0d7464f5275a064cfdf3e68764698111264364945",
+        "docs/v2/task-reports/T104.md": "460bc0fc77102106ad05856ffb01854c84f4d05446f28666366d737e0671d48b"
+      }
+    },
+    "benchmark": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "simulation/experiments/final_benchmark.py": "64fab06a4467f0c5b4ede06dcc1a47e81000c1b8371f41d0bc34fe9df64ad273",
+        "tests/test_final_benchmark_v2.py": "d57063a57e09dcd6e111ba0434564e35f635bc6d0d839aeab515f9c6ce2f0fd8",
+        "docs/v2/task-reports/T105.md": "187054b6806674a9de717ca1d6960e233551a00ff15e8ab2c5e4d58d3164cf24"
+      }
+    },
+    "qa": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "scripts/system_qa.py": "9106d882d41851fbad82fe142496dfad7f700e31f9fed879c3e3d277b44190f8",
+        "tests/test_system_qa_v2.py": "4d095ab1bf5324e042dd77f9ae3479188064003d21ed2218cdc4206b0f2dfedb",
+        "docs/v2/task-reports/T106.md": "273008f4b0c9a1879f47209c4ac16315ec7a61eb5139c14c3e9900449b133d0c"
+      }
+    },
+    "hardware_emulator": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "controller/hardware/esp32_bridge.py": "7039e77434e9c66ed2e65cdd0f321dc09cff277493800f6194d262865729d681",
+        "tests/test_esp32_hardware_bridge.py": "3bca645e96023afe8a65102742a9b8e57bc916e31cebae280f7b416cdab5f9f3",
+        "docs/v2/task-reports/T107.md": "14ade3b50d845de804c434a7a8da24edad625adc758a9963425bb35f0e064ac6"
+      }
+    },
+    "player": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "apps/web/public/demo/player.js": "65ce06ef9364e5615cc00ae387424253284946e613199f4329e1b6bc4d22a4d0",
+        "tests/test_integrated_demo_v2.py": "ff34e04c6e6c5bdc22fffe547972c95566482344dc7e642d37f9863b5ad724d4",
+        "docs/v2/task-reports/T107.md": "14ade3b50d845de804c434a7a8da24edad625adc758a9963425bb35f0e064ac6"
+      }
+    },
+    "installation": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "scripts/local_stack.py": "68bf7f17892ae5a745ac629db2d9ede893be9bc8302ad2dc37941cca63855454",
+        "tests/test_local_stack_v2.py": "b880b4ffae8ba8db13db79ceb1d60434180a4fe160191d61079ec49f2f497501",
+        "docs/v2/task-reports/T108.md": "9c54c8746a1ade80674b507639f7cb44ee7d68a5e0df3ed13c3ed6d291c850ae"
+      }
+    },
+    "docs": {
+      "local_tests": "PASS",
+      "sha256_lf": {
+        "docs-site/src/data/docsContent.ts": "2a0388f7f7fe553b1dcb709feb44afe4d1de4a61c42df5efcf6bc579bc9106b4",
+        "tests/test_documentation_v2.py": "92856ef0504a74c002bd4b65a75f7a7c8c38e40a18c05df892ebb1f6412012d7",
+        "docs/v2/task-reports/T109.md": "765d102a0dcaab5180b7104258a628b46e41ed7bbe64efac41f22e5bf45f6fd3"
+      }
+    }
+  },
+  "web": {
+    "tests": 27,
+    "pass": 27,
+    "fail": 0,
+    "skipped": 0
+  },
+  "smoke": [
+    {
+      "event": "smoke_pass",
+      "timestamp": "2026-12-14T16:44:16.684591+00:00",
+      "mode": "OBSERVE",
+      "source": "DEMO_FIXTURE"
+    },
+    {
+      "event": "smoke_pass",
+      "timestamp": "2026-12-14T16:44:26.650908+00:00",
+      "mode": "SIMULATION",
+      "source": "DEMO_FIXTURE"
+    },
+    {
+      "event": "smoke_pass",
+      "timestamp": "2026-12-14T16:44:36.079857+00:00",
+      "mode": "REPLAY",
+      "source": "DEMO_FIXTURE"
+    },
+    {
+      "event": "backup",
+      "timestamp": "2026-12-14T16:44:48.313767+00:00",
+      "mode": "SIMULATION",
+      "source": "DEMO_FIXTURE"
+    },
+    {
+      "event": "restore",
+      "timestamp": "2026-12-14T16:44:49.110167+00:00",
+      "mode": "SIMULATION",
+      "source": "DEMO_FIXTURE"
+    },
+    {
+      "event": "restart_restore_startup_error_pass",
+      "timestamp": "2026-12-14T16:45:27.085460+00:00",
+      "source": "DEMO_FIXTURE"
+    }
+  ],
+  "browser": {
+    "browser_version": "158.0.8127.108",
+    "renderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "journey": {
+      "multiEV": true,
+      "reroute": true,
+      "scene": true,
+      "hospital": true,
+      "recovery": true,
+      "cancelled": true,
+      "errors": []
+    },
+    "dashboard": {
+      "width": 1254,
+      "height": 1254,
+      "changed_percent": 100.0,
+      "rgb_mae": 49.849
+    },
+    "render": {
+      "limits": {
+        "target_fps": 60,
+        "min_acceptable_fps": 55,
+        "max_frame_render_ms": 8.0,
+        "max_draw_calls": 60,
+        "max_triangles": 25000
+      },
+      "measured": {
+        "min_acceptable_fps": 14.59,
+        "max_frame_render_ms": 65.1,
+        "max_draw_calls": 736,
+        "max_triangles": 27086
+      },
+      "failed": [
+        "min_acceptable_fps",
+        "max_frame_render_ms",
+        "max_draw_calls",
+        "max_triangles"
+      ]
+    },
+    "accessibility": {
+      "version": "4.10.3",
+      "passes": 29,
+      "manual": 1,
+      "violations": []
+    },
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "canvasWidth": 1366,
+        "canvasHeight": 438,
+        "lang": "vi"
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": 0,
+        "canvasWidth": 1846,
+        "canvasHeight": 522,
+        "lang": "vi"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "canvasWidth": 316,
+        "canvasHeight": 422,
+        "lang": "vi"
+      },
+      {
+        "width": 1254,
+        "height": 1254,
+        "overflow": 0,
+        "canvasWidth": 1180,
+        "canvasHeight": 438,
+        "lang": "vi"
+      }
+    ],
+    "stale_camera": "UNKNOWN_WITHOUT_PREVIEW"
+  },
+  "decision": {
+    "PRODUCT_RELEASE_READY": false,
+    "LIVE_INTEGRATION_READY": false
+  }
+}

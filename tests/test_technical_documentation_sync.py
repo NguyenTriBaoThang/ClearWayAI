@@ -88,11 +88,20 @@ def test_docs_content_reflects_real_code_features():
 
     # API and Benchmark Numbers
     assert "7 REST API Routers" in content
-    assert "-42.6%" in content
+    # The portal now imports the primary T105 results instead of MVP estimates.
+    assert "-42.6%" not in content
+    assert "import evidencePage from '../../../docs/v2/reproduction.md?raw'" in content
+    assert "content: evidencePage" in content
+    evidence = Path("docs/v2/reproduction.md").read_text(encoding="utf-8")
+    for source in ("summary.csv", "paired.csv", "audit.json"):
+        assert f"(task-reports/T105/{source})" in evidence
     assert "Decree 13/2023/ND-CP" in content
 
     # Roadmap Progress
-    assert "56/60 Tasks" in content
+    assert "56/60 Tasks" not in content
+    assert "content: readinessPage" in content
+    limits = Path("docs/v2/readiness.md").read_text(encoding="utf-8")
+    assert "BLOCKED_EXTERNAL" in limits and "(task-reports/T106.md)" in limits
 
 
 def test_docs_site_build_artifacts():

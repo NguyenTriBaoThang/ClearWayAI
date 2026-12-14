@@ -121,6 +121,26 @@ CORE_DELIVERABLES = [
     "tests/README.md",
     "docs/adr/0007-source-clocks.md",
     "docs/v2/task-reports/T109.md",
+    "docs/v2/RELEASE-NOTES.md",
+    "docs/v2/task-reports/T110.md",
+    *[
+        f"docs/v2/task-reports/T110/{name}"
+        for name in (
+            "acceptance.json",
+            "attempts.json",
+            "browser.json",
+            "dashboard-1254.png",
+            "dashboard-390.png",
+            "journey.json",
+            "reproduce.md",
+            "review.json",
+        )
+    ],
+    "scripts/final_acceptance.py",
+    "scripts/package_release.py",
+    "tests/test_final_acceptance_v2.py",
+    "tests/test_technical_documentation_sync.py",
+    "apps/web/tests/traffic-routing.mjs",
     "docs/v2/task-reports/T109-portal.png",
     "docs/v2/overview.md",
     "docs/v2/user-guide.md",
@@ -176,7 +196,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 98)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 103)],
     *[f"apps/web/public/demo/{name}" for name in DEMO_FILES],
 ]
 
@@ -185,7 +205,7 @@ def deliverable_bytes(path: Path) -> bytes:
     """Hash and archive Git LF text consistently across Windows and Linux."""
     data = path.read_bytes()
     if (
-        path.suffix in {".js", ".mjs", ".css", ".html", ".md", ".json", ".csv"}
+        path.suffix in {".py", ".js", ".mjs", ".css", ".html", ".md", ".json", ".csv"}
         or path.name == "LICENSE"
     ):
         return data.replace(b"\r\n", b"\n")
@@ -219,7 +239,15 @@ def verify_deliverables() -> dict[str, dict[str, str | int]]:
 
 
 def manifest_content(manifest_entries):
+    # Preserve the proposed version status while reporting acceptance separately.
+    ledger = json.loads((REPO_ROOT / "docs/v2/task-reports/T110/acceptance.json").read_bytes())
     return {
+        "candidate": ledger["candidate"],
+        "PRODUCT_RELEASE_READY": ledger["decision"]["PRODUCT_RELEASE_READY"],
+        "LIVE_INTEGRATION_READY": ledger["decision"]["LIVE_INTEGRATION_READY"],
+        "offline_checks": ledger["offline_checks"],
+        "offline_zip": {"name": OFFLINE_ARCHIVE.name, "sha256": ledger["offline_zip_sha256"]},
+        "blocked_external": [item["area"] for item in ledger["external"]],
         "project": "ClearWayAI",
         "release_version": RELEASE_VERSION,
         "status": RELEASE_STATUS,

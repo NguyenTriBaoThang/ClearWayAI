@@ -7,6 +7,12 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+## Nghiệm thu T110
+
+**Chưa đủ điều kiện phát hành.** [Chạy bản ngoại tuyến](docs/v2/RELEASE-NOTES.md) · [Biên bản nghiệm thu](docs/v2/task-reports/T110.md) · [Việc còn chờ bên ngoài](docs/v2/task-reports/T110/review.json) · [Quy trình kiểm tra](docs/v2/task-reports/T110/reproduce.md)
+
+Gói phát lại chạy trên máy cá nhân. Dashboard chưa đạt ngân sách 3D, đánh giá phụ thuộc và nghiệm thu độc lập còn mở. Tích hợp hiện trường cần quyền dữ liệu, thí điểm có giám sát và thử nghiệm phần cứng thật.
+
 ## Bắt đầu
 
 - **Xem ngay** · [Hướng dẫn demo và storyboard](docs/v2/T107-operator.md) · [Video 5 phút qua Git LFS](docs/v2/task-reports/T107/demo.mp4)

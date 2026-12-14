@@ -250,7 +250,7 @@ The MVP design described the following modes.
 ### Cybersecurity & Threat Model (STRIDE)
 - **V2X Message Authentication:** HMAC-SHA256 signatures with sliding nonce cache preventing replay attacks.
 - **Kinematic Plausibility Filter:** Rejects vehicle telemetries exhibiting unphysical acceleration ($>8\\text{ m/s}^2$).
-- **Zero-PII Privacy Protection:** Automated face/license-plate scrubbing ensuring full compliance with Vietnam **Decree 13/2023/ND-CP**.
+- **Privacy review** · The MVP cited Decree 13/2023/ND-CP. Verify permissions and redact identifying details before sharing permitted data. No compliance certification is claimed.
     `,
   },
 

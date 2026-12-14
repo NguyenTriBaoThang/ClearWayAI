@@ -1,0 +1,115 @@
+{
+  "source": "Local pytest and Chrome on Windows, DEMO_FIXTURE / ISOLATED_SUMO",
+  "initial_regression": {
+    "completed_utc": "2026-12-14T16:45:16.447130+00:00",
+    "junit_sha256": "737b65a687bfb0355a82f2e52d54860034fbd1ff2f96ae16c6dd03e1d4e88fcf",
+    "passed": 917,
+    "failures": {
+      "tests/test_corridor_coordinator.py": [
+        "test_realtime_corridor_evaluation_latency"
+      ],
+      "tests/test_feeder_diversion_v2.py": [
+        "test_sumo_same_departures"
+      ],
+      "tests/test_hcmc_twin_v2.py": [
+        "test_compacted_replay_matches_actual_vehicle_frames"
+      ],
+      "tests/test_joint_drain_gate_v2.py": [
+        "test_real_sumo_replans_with_fresh_observations"
+      ],
+      "tests/test_mission_arbitration_v2.py": [
+        "test_real_signed_sumo_approval_and_changed_window_rejection"
+      ],
+      "tests/test_plan_clearance_v2.py": [
+        "test_real_sumo_plan_pair"
+      ],
+      "tests/test_ppo_sumo_v2.py": [
+        "test_real_sumo_held_out_topology"
+      ],
+      "tests/test_rolling_gate_drain_v2.py": [
+        "test_physical_sumo_comparison"
+      ],
+      "tests/test_technical_documentation_sync.py": [
+        "test_docs_content_reflects_real_code_features"
+      ]
+    },
+    "skipped": 0
+  },
+  "browser_attempts": [
+    {
+      "captured_utc": "2026-12-14T16:32:24.369838+00:00",
+      "journey": "FAIL",
+      "render": {
+        "limits": {
+          "target_fps": 60,
+          "min_acceptable_fps": 55,
+          "max_frame_render_ms": 8.0,
+          "max_draw_calls": 60,
+          "max_triangles": 25000
+        },
+        "measured": {
+          "min_acceptable_fps": 16.25,
+          "max_frame_render_ms": 48.5,
+          "max_draw_calls": 736,
+          "max_triangles": 27086
+        },
+        "failed": [
+          "min_acceptable_fps",
+          "max_frame_render_ms",
+          "max_draw_calls",
+          "max_triangles"
+        ]
+      }
+    },
+    {
+      "captured_utc": "2026-12-14T16:36:42.662836+00:00",
+      "journey": "FAIL",
+      "render": {
+        "limits": {
+          "target_fps": 60,
+          "min_acceptable_fps": 55,
+          "max_frame_render_ms": 8.0,
+          "max_draw_calls": 60,
+          "max_triangles": 25000
+        },
+        "measured": {
+          "min_acceptable_fps": 13.86,
+          "max_frame_render_ms": 67.8,
+          "max_draw_calls": 713,
+          "max_triangles": 26504
+        },
+        "failed": [
+          "min_acceptable_fps",
+          "max_frame_render_ms",
+          "max_draw_calls",
+          "max_triangles"
+        ]
+      }
+    },
+    {
+      "captured_utc": "2026-12-14T16:46:13.546773+00:00",
+      "journey": "PASS",
+      "render": {
+        "limits": {
+          "target_fps": 60,
+          "min_acceptable_fps": 55,
+          "max_frame_render_ms": 8.0,
+          "max_draw_calls": 60,
+          "max_triangles": 25000
+        },
+        "measured": {
+          "min_acceptable_fps": 14.59,
+          "max_frame_render_ms": 65.1,
+          "max_draw_calls": 736,
+          "max_triangles": 27086
+        },
+        "failed": [
+          "min_acceptable_fps",
+          "max_frame_render_ms",
+          "max_draw_calls",
+          "max_triangles"
+        ]
+      }
+    }
+  ]
+}

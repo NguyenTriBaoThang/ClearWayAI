@@ -53,4 +53,4 @@
 | **T107** | INTEGRATED 3D, CAMERA & ESP32 DEMO | H | T84, T96, T99, T100, T102, T106 | **PASS** offline replay and emulator · physical ESP32 and live camera **BLOCKED_EXTERNAL** | [T107.md](task-reports/T107.md) |
 | **T108** | DEPLOYMENT, INSTALLER & OBSERVABILITY | H | T103, T106, T107 | **PASS** local Windows CPU profiles and portable replay · Linux runtime unverified, release **BLOCKED** | [T108.md](task-reports/T108.md) |
 | **T109** | TECHNICAL DOCUMENTATION & README | H | T85, T105, T107, T108 | **PASS** local documentation and checks · release **BLOCKED** | [T109.md](task-reports/T109.md) |
-| **T110** | Final Release | H | See task plan | PENDING | — |
+| **T110** | FINAL RELEASE GATE | H | T87–T109 | **FAIL** · PRODUCT_RELEASE_READY=false · LIVE_INTEGRATION_READY=false (**BLOCKED_EXTERNAL**) | [T110.md](task-reports/T110.md) |

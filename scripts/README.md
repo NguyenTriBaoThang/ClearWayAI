@@ -2,6 +2,8 @@
 
 Chạy kiểm tra liên kết và xác minh gói từ gốc. ZIP demo chỉ gồm trình phát và tệp hỗ trợ, khác gói hồ sơ duyệt. [Hướng dẫn V2](../docs/v2/local-deployment.md)
 
+[Kiểm tra T110](../docs/v2/task-reports/T110/reproduce.md) · Chạy `python -m scripts.final_acceptance` để đối chiếu hồ sơ đã ghi với mã và báo cáo. Thêm `--strict` để trả mã lỗi khi chưa đủ điều kiện phát hành ngoại tuyến. Kết quả kiểm tra tính toàn vẹn của hồ sơ không cấp quyền vận hành thực địa.
+
 Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
 
 ```bash

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [T110](docs/v2/task-reports/T110.md) records the local release decision, per-module evidence, executable replay checksum and [remaining work by role](docs/v2/RELEASE-NOTES.md). The Windows browser test retries cleanup of locked temporary journals. Product release and field integration remain blocked.
+
 - [T109](docs/v2/task-reports/T109.md) updates all project READMEs and the Vietnamese-first documentation portal with T107 screenshots, a user guide, technical dossier, source and clock decisions, model and dataset cards, paired T105 results, and local PR and release drafts. [Release blockers](docs/v2/readiness.md) remain open.
 
 - Added [T108 local deployment](docs/v2/local-deployment.md) with pinned CPU dependencies, loopback-only OBSERVE, SIMULATION and REPLAY profiles, versioned synthetic SQLite fixtures, backup and restore, health probes, JSON logs and HTTP metrics. Added a reproducible standalone replay ZIP and restart checks.
