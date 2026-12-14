@@ -12,6 +12,8 @@ After a production build, run `node apps/web/tests/traffic-routing.mjs --languag
 
 ## V2 scope
 
+Open **Area advisories** at `/advisories` to follow one simulated zone. **Start local demo** loads a private VMS-B example from the API. The receiver processes full snapshots with independent deadlines for the message and optional road suggestion. The mock radio settings affect only this receiver. The integrated sign preview and dashboard gantries use the same renderer and version label. Run `node apps/web/tests/traffic-routing.mjs --citizen` after building, with Chrome and Playwright available. [T99 verification](../../docs/v2/task-reports/T99.md)
+
 Open **Dispatch → SIMULATION → Multi-vehicle arbitration**. Set approaches, priorities and expiry for two or three simultaneous requests. A zero TTL expires that request. Changing any field clears the displayed proposal. Review and approve to compare measured delays at node A. After a production build, run `node apps/web/tests/traffic-routing.mjs --arbitration` from the repository root with Playwright, Chrome and local SUMO available. [T97 evidence](../../docs/v2/task-reports/T97.md)
 
 In **Dispatch → SIMULATION**, start a leg and simulate arrival. The **Scene stop** panel tracks the mock bay, directed access, dwell and both travel times. Choose **Simulate hospital unavailable** to pause transport, select a mock junction and confirm the destination. Refresh a stale stop before pickup. After building, run `node apps/web/tests/traffic-routing.mjs --scene` from the repository root with Playwright and Chrome available. [T96 screenshots](../../docs/v2/task-reports/T96.md)

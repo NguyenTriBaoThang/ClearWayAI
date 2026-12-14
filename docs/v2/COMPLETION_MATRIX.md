@@ -42,4 +42,5 @@
 | **T96** | SCENE ZONE & TWO-LEG DISPATCH | F | T62, T64, T93, T94 | **PASS** (signed simulation, protected access, hospital changes and browser E2E), field validation **BLOCKED_EXTERNAL** | [T96.md](task-reports/T96.md) |
 | **T97** | MULTI-EMERGENCY MISSIONS & CONFLICT ARBITRATION | F | T78, T94, T96 | **PASS** (isolated SUMO, signed approval, concurrent handover checks), field validation **BLOCKED_EXTERNAL** | [T97.md](task-reports/T97.md) |
 | **T98** | FAULT TOLERANCE, RECOVERY & WATCHDOG | G | T78, T94, T97 | **PASS** (single-worker recovery, SUMO and LED emulator), physical validation **BLOCKED_EXTERNAL** | [T98.md](task-reports/T98.md) |
-| **T99–T110** | Advisory, QA & Final Release | G–H | See task plan | PENDING | — |
+| **T99** | CITIZEN ADVISORY APP & V2X SANDBOX | G | T76, T95, T96 | **PASS** (local API, mock RSU/OBU, browser and 3D VMS), physical validation **BLOCKED_EXTERNAL** | [T99.md](task-reports/T99.md) |
+| **T100–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |

@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { checkLanguages } from './language.mjs';
+import { checkCitizen } from './citizen.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -56,6 +57,7 @@ try {
     return route.continue();
   });
   if (process.argv.includes('--language')) await checkLanguages(page, key);
+  else if (process.argv.includes('--citizen')) await checkCitizen(page, key);
   else if (process.argv.includes('--recovery')) await checkRecovery(page);
   else await checkRouting(page);
   assert.deepEqual(errors, []);

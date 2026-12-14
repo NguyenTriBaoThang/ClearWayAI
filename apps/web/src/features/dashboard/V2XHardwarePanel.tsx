@@ -362,7 +362,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
               {tr('V2X Hardware Pipeline (Click node to inspect)')}
             </span>
             <span style={{ fontSize: '0.62rem', color: '#00f5d4', fontFamily: 'monospace' }}>
-              {activeNode ? `${tr('Inspecting')}: ${activeDevice?.shortName}` : tr('4 Connected Nodes')}
+              {activeNode ? `${tr('Inspecting')}: ${tr(activeDevice?.shortName)}` : 'V2X SIMULATED'}
             </span>
           </div>
 
@@ -709,7 +709,7 @@ const PipelineNodeCard: React.FC<PipelineNodeCardProps> = ({ profile, isSelected
           fontFamily: 'monospace',
         }}
       >
-        {isSevered ? tr('Offline') : tr(profile.primaryMetric)}
+        {isSevered ? tr('Offline') : tr(profile.primaryMetric.replace('Online', 'simulated'))}
       </div>
       <div style={{ fontSize: '0.58rem', color: '#64748b' }}>
         {isSevered ? tr('(Severed)') : tr(profile.subMetric)}

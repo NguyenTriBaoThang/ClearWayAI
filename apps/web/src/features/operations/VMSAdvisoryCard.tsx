@@ -1,7 +1,7 @@
 import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { PanelFrame } from '../../components/PanelFrame';
-import { boardEvent, zones } from '../corridor/networkFeed';
+import { advisoryVersion, boardEvent, zones } from '../corridor/networkFeed';
 import { useNetworkAdvisories } from '../corridor/useNetworkAdvisories';
 export type { VMSBoardStatusInput as VMSBoardItem } from '../digital-twin/VMSOverheadGantryMesh';
 
@@ -17,7 +17,7 @@ export const VMSAdvisoryCard: React.FC<VMSAdvisoryCardProps> = () => {
     <dl className="vms-board-list">{zones.map(zone => {
       const event = boardEvent(events, zone);
       return <div key={zone}>
-        <dt>VMS-{zone.slice(-1).toUpperCase()}</dt>
+        <dt>VMS-{zone.slice(-1).toUpperCase()} {event && advisoryVersion(event)}</dt>
         <dd>{event ? tr(event.message) : connected ? tr('No current advisory') : tr('Feed unavailable')}</dd>
         {event?.alternative_link && <dd>{tr('Cân nhắc đường')} {tr(event.alternative_link.name)}.</dd>}
       </div>;

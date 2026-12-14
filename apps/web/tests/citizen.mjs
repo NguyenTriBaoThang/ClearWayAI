@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { feederScenario } from './feeder-scenario.mjs';
+
+export async function checkCitizen(page, key) {
+  page.setDefaultTimeout(15000);
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  const read = selector => page.locator(selector).innerText();
+  const profile = value => page.locator('.ca-toolbar select').selectOption(value);
+  const empty = () => page.locator('.ca-empty').getByText('Chưa có khuyến nghị').waitFor();
+  const appears = selector => page.locator(selector).first().waitFor();
+  const version = async () => {
+    const current = await read('.ca-version');
+    assert.equal(await page.locator('.ca-sign canvas').getAttribute('data-board'), 'VMS-B · ' + current);
+    return current;
+  };
+  const shot = async (name, mobile = false) => {
+    const path = fileURLToPath(new URL('../../../docs/v2/task-reports/T99-' + name + '.png', import.meta.url));
+    if (mobile) await page.locator('.ca-page').screenshot({ path });
+    else await page.screenshot({ path });
+  };
+  const layout = async width => {
+    await page.setViewportSize({width, height: width < 600 ? 1500 : 960});
+    assert.ok(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth), String(width));
+  };
+  const endpoints = new Set();
+  page.on('request', request => {
+    if (request.url().includes('/api/v2/dispatch')) endpoints.add(new URL(request.url()).pathname);
+  });
+  await page.goto('http://127.0.0.1:3000/');
+  await page.getByRole('main').getByRole('link', { name: 'Cảnh báo theo khu vực' }).click();
+  await empty();
+  assert.match(await read('.ca-tag'), /V2X SIMULATED/);
+  assert.equal(await page.locator('.ca-sign').getAttribute('data-renderer'), '3D');
+  const scenario = await feederScenario(key);
+  await scenario.submit(1);
+  await appears('.ca-alt');
+  assert.equal(await page.locator('[data-bypass="e_hv_2"]').count(), 1);
+  const first = await version();
+  assert.ok(!(await read('.ca-page')).includes(scenario.id));
+  await scenario.submit(2);
+  await page.locator('.ca-alt').waitFor({ state: 'hidden' });
+  assert.notEqual(await version(), first);
+  await scenario.cancel();
+  await empty();
+  console.log('Signed T95 publication, bypass withdrawal, updated VMS and cancellation passed.');
+
+  await click('Thử nhận cảnh báo');
+  await appears('.ca-alt');
+  assert.equal(await page.locator('[data-bypass="e_conn_caothang_hv"]').count(), 1);
+  assert.equal(await version(), 'v1 · #1');
+  assert.equal(await page.locator('[data-affected]').count(), 2);
+  await shot('desktop');
+  await layout(320);
+  await layout(390);
+  assert.ok(await page.locator('.ca-notices').evaluate(el => el.getBoundingClientRect().top < 820));
+  await shot('mobile', true);
+  await layout(1440);
+  await click('Cập nhật cảnh báo');
+  await appears('[data-notice="2"]');
+  assert.equal(await version(), 'v2 · #2');
+  assert.equal(await page.locator('[data-bypass]').count(), 0);
+  await profile('latency');
+  await appears('[data-notice="2"]');
+  assert.ok(parseInt(await read('.ca-metrics div:nth-child(2) b')) >= 1500);
+  await profile('loss');
+  await page.locator('[data-stat="lost"]').filter({ hasText: /^[1-9]/ }).waitFor();
+  await profile('reorder');
+  await page.locator('[data-stat="ignored"]').filter({ hasText: /^[1-9]/ }).waitFor();
+  await shot('degraded');
+  await profile('offline');
+  await appears('.ca-empty');
+  assert.equal(await page.locator('[data-affected]').count(), 0);
+  await click('Kết nối lại');
+  await appears('[data-notice="2"]');
+  assert.equal(await version(), 'v2 · #2');
+  await click('Hủy cảnh báo');
+  await empty();
+  await click('Thoát demo');
+  await click('VMS-A');
+  await empty();
+  await click('English');
+  assert.match(await read('.ca-heading'), /Area advisories/);
+  await click('Tiếng Việt');
+  await click('Thử nhận cảnh báo');
+  await appears('.ca-alt');
+  await page.locator('.ca-alt').waitFor({ state: 'hidden', timeout: 14000 });
+  assert.equal(await version(), 'v1 · #1');
+  await page.locator('.ca-empty').getByText('Chưa có khuyến nghị').waitFor({timeout:26000});
+  assert.equal(await page.locator('[data-affected]').count(), 0);
+  assert.equal(await page.locator('.ca-sign canvas').getAttribute('data-board'), 'VMS-B');
+  assert.deepEqual([...endpoints], ['/api/v2/dispatch/advisories/citizen']);
+  console.log('T99 local demo, mobile layout, network profiles, reconnect and two independent TTLs passed.');
+}

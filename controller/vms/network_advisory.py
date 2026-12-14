@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from collections import Counter
 from itertools import pairwise
 from typing import Annotated
@@ -15,6 +16,9 @@ from controller.routing.gis_router import HCMCRoadGraph
 from controller.vms.feeder import legal_turn
 
 Count = Annotated[int, Field(ge=0, strict=True)]
+
+NOTICE = "Có xe ưu tiên. Tuân thủ đèn tín hiệu và hướng dẫn của lực lượng chức năng."
+_ALIAS_KEY = uuid4().bytes
 
 
 class AlternativeObservation(Record):
@@ -138,7 +142,7 @@ class AdvisoryPublisher:
                     "expires_at": expiry,
                     "alternative_link": alt,
                     "gated_turn": gated_turn,
-                    "message": "Có xe ưu tiên. Tuân thủ đèn tín hiệu và hướng dẫn của lực lượng chức năng.",
+                    "message": NOTICE,
                 }
         for key in [
             k
@@ -239,3 +243,80 @@ class AdvisoryPublisher:
                 if e["zone"] in zones and e["valid_from"] <= now
             ],
         }
+
+
+def citizen_snapshot(packet: dict) -> dict:
+    """Allow only road segments and current advice, with a publisher-scoped alias."""
+    events = []
+    for item in packet["events"]:
+        subject = f"{packet['instance']}:{item['mission_id']}".encode()
+        alias = hmac.digest(_ALIAS_KEY, subject, "sha256").hex()[:16]
+        link = item["alternative_link"]
+        public_link = None
+        if link and link["expires_at"] > packet["as_of"]:
+            public_link = {
+                k: link[k] for k in ("edge_id", "edge_ids", "name", "expires_at") if k in link
+            }
+        events.append(
+            {
+                **{
+                    key: item[key]
+                    for key in (
+                        "sequence",
+                        "route_version",
+                        "zone",
+                        "from_edge",
+                        "to_edge",
+                        "severity",
+                        "valid_from",
+                        "expires_at",
+                    )
+                },
+                "mission_id": alias,
+                "message": NOTICE,
+                "gated_turn": None,
+                "alternative_link": public_link,
+            }
+        )
+    return {key: packet[key] for key in ("source", "mode", "instance", "revision", "as_of")} | {
+        "events": events
+    }
+
+
+def demo_snapshot(graph: HCMCRoadGraph, now: float) -> dict:
+    """Private one-shot example for a browser, using synthetic capacity observations."""
+    incoming, outgoing = "e_3t2_1", "e_3t2_2"
+    sample = AlternativeObservation(
+        edge_id="e_conn_caothang_hv",
+        observed_at=now,
+        queued_vehicles=5,
+        arrivals_upper=3,
+        diversion_upper=4,
+        storage_vehicles=40,
+        exit_open=True,
+        emergency_access_clear=True,
+    )
+    link = checked_alternative(graph, [incoming, outgoing], incoming, sample, now)
+    return citizen_snapshot(
+        {
+            "mode": "SIMULATOR_MOCK",
+            "source": "CITIZEN_DEMO",
+            "instance": uuid4().hex,
+            "revision": 1,
+            "as_of": now,
+            "events": [
+                {
+                    "mission_id": "local",
+                    "zone": "node_b",
+                    "route_version": 1,
+                    "sequence": 1,
+                    "severity": "NOTICE",
+                    "valid_from": now,
+                    "expires_at": now + 30,
+                    "from_edge": incoming,
+                    "to_edge": outgoing,
+                    "alternative_link": link,
+                }
+            ],
+        }
+    )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from pydantic import BaseModel, Field
@@ -34,6 +34,7 @@ from controller.mission.scene_zone import require_scene_access, transport_path
 from controller.routing.gis_router import RouteUnavailableError
 from controller.scheduler.dispatch_planner import PlanEvent
 from controller.scheduler.uncertainty import PlanWindow, advisory
+from controller.vms.network_advisory import citizen_snapshot, demo_snapshot
 from controller.vms.vms_manager import vms_manager
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
@@ -69,6 +70,22 @@ def zone_advisories(zones: str, response: Response):
         return vms_manager.network.snapshot(
             requested, time.time(), hcmc_graph, planner.inflow_gate.owner
         )
+
+
+@router.get("/advisories/citizen")
+def citizen_advisories(
+    zone: Literal["node_a", "node_b", "node_c", "node_d"], response: Response, demo: bool = False
+):
+    """Read-only mock RSU. The example never enters the shared publisher."""
+    response.headers["Cache-Control"] = "no-store"
+    with planner.lock:
+        now = time.time()
+        if demo:
+            if zone != "node_b":
+                raise HTTPException(422, "The internal demo covers VMS-B")
+            return demo_snapshot(hcmc_graph, now)
+        packet = vms_manager.network.snapshot({zone}, now, hcmc_graph, planner.inflow_gate.owner)
+        return citizen_snapshot(packet)
 
 
 class GeoPointSchema(BaseModel):

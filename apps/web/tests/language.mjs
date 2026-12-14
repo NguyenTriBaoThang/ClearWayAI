@@ -20,7 +20,7 @@ export async function checkLanguages(page, key) {
   await page.goto(root + '/settings');
   await language('en');
   await button('Tiếng Việt', page.locator('main')).click();
-  for (const route of ['/', '/settings', '/experiments', '/simulation', '/dashboard', '/digital-twin', '/digital-twin?view=SINGLE', '/dispatch']) {
+  for (const route of ['/', '/settings', '/experiments', '/simulation', '/advisories', '/dashboard', '/digital-twin', '/digital-twin?view=SINGLE', '/dispatch']) {
     await page.goto(root + route);
     await language('vi');
     const body = page.locator('main');

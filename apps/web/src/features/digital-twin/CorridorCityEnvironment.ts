@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { ARTERIAL_NODES } from './MultiIntersectionRoadNetwork';
-import { VMSBoardStatusInput, VMSOverheadGantryMesh } from './VMSOverheadGantryMesh';
+import { networkBoard, VMSBoardStatusInput, VMSOverheadGantryMesh } from './VMSOverheadGantryMesh';
 import { boardEvent, type Advisory } from '../corridor/networkFeed';
 
 export class CorridorCityEnvironment {
@@ -341,23 +341,7 @@ export class CorridorCityEnvironment {
         gantry.updateAdvisory(advisories[gantry.nodeId], timeSec);
       } else {
         const event = boardEvent(this.networkEvents, gantry.nodeId);
-        gantry.updateAdvisory(
-          {
-            board_id: gantry.boardId,
-            node_id: gantry.nodeId,
-            gantry_x_m: gantry.gantryX,
-            target_stopline_x: gantry.gantryX + 80.0,
-            mode: event ? (event.severity === 'WARNING' ? 'EMERGENCY_CORRIDOR' : 'PRIORITY_NOTICE') : 'NOMINAL',
-            message_line_1_vi: event ? 'CÓ XE ƯU TIÊN · TUÂN THỦ ĐÈN VÀ HIỆU LỆNH' : 'CHÚC QUÝ KHÁCH BÌNH AN',
-            message_line_2_en: event?.alternative_link ? `CONSIDER ${event.alternative_link.name}`
-              : event ? 'FOLLOW SIGNALS AND OFFICER DIRECTIONS'
-              : this.networkFeedAvailable ? 'NO CURRENT ADVISORY' : 'MOCK FEED UNAVAILABLE',
-            recommended_speed_kmh: null,
-            flashing_strobe: event?.severity === 'WARNING',
-            chevron_direction: 'NONE',
-          },
-          timeSec,
-        );
+        gantry.updateAdvisory(networkBoard(gantry, event, this.networkFeedAvailable), timeSec);
       }
     }
   }

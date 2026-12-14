@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [T99 area advisories](docs/v2/task-reports/T99.md) with an anonymous simulation feed, road diagram, matching 3D sign and a local RSU/OBU demo for delay, dropped packets, reordering and reconnection.
+
 - Added [T98 dispatch recovery](docs/v2/task-reports/T98.md). The simulation API journals mission progress and sequence numbers in SQLite. A restart invalidates temporary grants and requires a fresh position. The LED emulator can latch an emergency stop across restarts.
 
 - Added Vietnamese as the default language across the web app and offline demo. Operators can switch to English without losing the current mission or replay position.

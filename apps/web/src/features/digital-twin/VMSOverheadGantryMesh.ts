@@ -14,6 +14,7 @@
  */
 
 import * as THREE from 'three';
+import { advisoryVersion, type Advisory } from '../corridor/networkFeed';
 
 export interface VMSBoardStatusInput {
   board_id: string;
@@ -30,6 +31,26 @@ export interface VMSBoardStatusInput {
   ev_eta_sec?: number | null;
 }
 
+export function networkBoard(
+  gantry: VMSOverheadGantryMesh, event: Advisory | undefined, connected: boolean,
+): VMSBoardStatusInput {
+  return {
+    board_id: event ? gantry.boardId + ' · ' + advisoryVersion(event) : gantry.boardId,
+    node_id: gantry.nodeId,
+    gantry_x_m: gantry.gantryX,
+    target_stopline_x: gantry.gantryX + 80,
+    mode: event ? (event.severity === 'WARNING' ? 'EMERGENCY_CORRIDOR' : 'PRIORITY_NOTICE') : 'NOMINAL',
+    message_line_1_vi: event ? 'CÓ XE ƯU TIÊN · TUÂN THỦ ĐÈN VÀ HIỆU LỆNH'
+      : connected ? 'CHƯA CÓ CẢNH BÁO' : 'CHƯA NHẬN ĐƯỢC DỮ LIỆU',
+    message_line_2_en: event?.alternative_link ? 'CONSIDER ' + event.alternative_link.name
+      : event ? 'FOLLOW SIGNALS AND OFFICER DIRECTIONS'
+      : connected ? 'NO CURRENT ADVISORY' : 'MOCK FEED UNAVAILABLE',
+    recommended_speed_kmh: null,
+    flashing_strobe: event?.severity === 'WARNING',
+    chevron_direction: 'NONE',
+  };
+}
+
 export class VMSOverheadGantryMesh {
   public group: THREE.Group;
   public readonly boardId: string;
@@ -44,6 +65,7 @@ export class VMSOverheadGantryMesh {
   private strobeMaterialRight: THREE.MeshBasicMaterial;
 
   private lastMode: string = '';
+  private lastBoard = '';
   private lastLine1: string = '';
   private lastLine2: string = '';
   private disposables: { dispose: () => void }[] = [];
@@ -69,6 +91,7 @@ export class VMSOverheadGantryMesh {
     this.ctx = this.canvas.getContext('2d');
 
     this.ledTexture = new THREE.CanvasTexture(this.canvas);
+    this.ledTexture.colorSpace = THREE.SRGBColorSpace;
     this.ledTexture.minFilter = THREE.LinearFilter;
     this.ledTexture.magFilter = THREE.LinearFilter;
     this.disposables.push(this.ledTexture);
@@ -131,7 +154,8 @@ export class VMSOverheadGantryMesh {
     this.disposables.push(beamGeom);
 
     const crossbeam = new THREE.Mesh(beamGeom, steelMat);
-    crossbeam.position.set(0, columnHeight - 0.4, 0);
+    // Put the support behind the LED face as seen by approaching traffic.
+    crossbeam.position.set(0.55, columnHeight - 0.4, 0);
     crossbeam.castShadow = true;
     this.group.add(crossbeam);
 
@@ -226,7 +250,7 @@ export class VMSOverheadGantryMesh {
 
     // Speed Limit Badge on top right
     ctx.textAlign = 'right';
-    ctx.fillText(status.recommended_speed_kmh === null ? 'VMS MOCK' : `MAX: ${status.recommended_speed_kmh} KM/H`, w - 24, 38);
+    ctx.fillText(status.recommended_speed_kmh === null ? 'V2X SIMULATED' : `MAX: ${status.recommended_speed_kmh} KM/H`, w - 24, 38);
 
     // Divider Line
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
@@ -263,6 +287,7 @@ export class VMSOverheadGantryMesh {
 
     this.ledTexture.needsUpdate = true;
     this.lastMode = status.mode;
+    this.lastBoard = status.board_id;
     this.lastLine1 = status.message_line_1_vi;
     this.lastLine2 = status.message_line_2_en;
   }
@@ -273,6 +298,7 @@ export class VMSOverheadGantryMesh {
   public updateAdvisory(status: VMSBoardStatusInput, timeSec: number): void {
     // Check if canvas redraw is needed
     if (
+      status.board_id !== this.lastBoard ||
       status.mode !== this.lastMode ||
       status.message_line_1_vi !== this.lastLine1 ||
       status.message_line_2_en !== this.lastLine2
@@ -291,6 +317,10 @@ export class VMSOverheadGantryMesh {
       this.strobeMaterialLeft.color.setHex(0x332200);
       this.strobeMaterialRight.color.setHex(0x332200);
     }
+  }
+
+  public get displayCanvas() {
+    return this.canvas;
   }
 
   public dispose(): void {

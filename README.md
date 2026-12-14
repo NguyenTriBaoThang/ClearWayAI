@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Thử cảnh báo khu vực T99** — Khi web và API đang chạy, mở [Cảnh báo theo khu vực](http://127.0.0.1:3000/advisories) rồi chọn **Thử nhận cảnh báo**. Bản tin tại VMS-B có hiệu lực 30 giây. Hãy thử **Cập nhật cảnh báo**, **Hủy cảnh báo** hoặc **Ngắt kết nối** rồi **Kết nối lại**. Đây là mô phỏng trong tab, không phát thông báo ra ngoài. [Ảnh và kiểm thử](docs/v2/task-reports/T99.md).
+
 **Ngôn ngữ giao diện** — ClearWay AI mặc định dùng tiếng Việt. Chọn **EN** trên thanh đầu trang để xem giao diện tiếng Anh theo các hướng dẫn bên dưới. Chọn **VI** để quay lại tiếng Việt. Bạn cũng có thể đổi trong **Cài đặt và chẩn đoán** hoặc ngay khi xem demo ngoại tuyến. Trình duyệt ghi nhớ lựa chọn khi cho phép lưu dữ liệu.
 
 **Khôi phục điều phối sau khi khởi động lại** — Lưu mã `disp-…` khi điều xe. Mở lại **Điều phối → Mô phỏng**, nhập khóa điều phối viên và chọn **Tiếp tục bằng mã nhiệm vụ**. Nếu đang di chuyển, chọn nút giao hiện tại và nhấn **Kiểm tra vị trí**. Với xe đang đón người, xác nhận lại điểm dừng. Nhật ký SQLite mặc định nằm tại `.clearway/dispatch.sqlite3` trong thư mục chạy API. Dùng một tiến trình API và giữ nguyên đường dẫn khi khởi động lại. Chỉ dùng dữ liệu mô phỏng. [Bảng kiểm tra lỗi T98](docs/v2/task-reports/T98.md).

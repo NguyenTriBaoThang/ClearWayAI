@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The read-only [T99 citizen feed](../../docs/v2/api.md#citizen-advisories) accepts one VMS area. Its browser demo obtains an isolated snapshot and never creates a mission. No location permission, operator key or external notification service is needed to receive a notice.
+
 For [T98 recovery](../../docs/v2/api.md#dispatch-recovery), run one worker with FastAPI lifespan enabled. Set `CLEARWAY_DISPATCH_JOURNAL` to a stable, private path if the working directory changes. The default is `.clearway/dispatch.sqlite3`. Keep the database and its SQLite side files together. The application needs write access to this directory. Do not put real coordinates, credentials or personal information into demo fields.
 
 For [T97 arbitration](../../docs/v2/api.md#multi-vehicle-arbitration), make both `sumo` and `netconvert` available via `SUMO_HOME/bin` or PATH. The Windows development environment also checks the local SUMO package in `.venv`. A single worker retains one signed proposal for 30 seconds. Each approved exercise uses temporary files and a separate local process. No live actuator is connected.

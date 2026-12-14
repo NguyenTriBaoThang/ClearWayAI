@@ -3,7 +3,7 @@
 import pytest
 
 from controller.routing.gis_router import HCMCRoadGraph
-from controller.vms.network_advisory import AlternativeObservation
+from controller.vms.network_advisory import AlternativeObservation, citizen_snapshot, demo_snapshot
 from controller.vms.vms_manager import VMSManager
 
 EDGE, NEXT, ALT = "e_3t2_1", "e_3t2_2", "e_conn_caothang_hv"
@@ -51,6 +51,43 @@ def feed():
         return manager.network.snapshot({zone}, now, graph, None)
 
     return graph, plan, alternative, publish, read
+
+
+def test_citizen_projection_excludes_dispatch_identity_and_private_fields(feed):
+    _, plan, _, publish, read = feed
+    publish()
+    packet = read()
+    original = packet["events"][0]
+    original.update(scene=plan["scene"], patient="PRIVATE", message="PRIVATE")
+    original["alternative_link"]["origin"] = plan["scene"]
+    public = citizen_snapshot(packet)
+    event = public["events"][0]
+    assert "PRIVATE" not in str(public) and "lat" not in str(public)
+    assert plan["mission_id"] not in str(public)
+    assert event["mission_id"] == citizen_snapshot(packet)["events"][0]["mission_id"]
+    assert event["route_version"] == original["route_version"]
+    assert event["sequence"] == original["sequence"]
+    assert event["alternative_link"]["edge_id"] == ALT
+    assert citizen_snapshot(read(now=108))["events"] == []
+
+
+def test_citizen_demo_obeys_closures_and_cannot_publish(feed, operator_client):
+    graph, *_ = feed
+    packet = demo_snapshot(graph, 101)
+    item = packet["events"][0]
+    assert item["expires_at"] == 131 and item["alternative_link"]["expires_at"] == 111
+    graph.edges[ALT].closed = True
+    assert demo_snapshot(graph, 102)["events"][0]["alternative_link"] is None
+    url = "/api/v2/dispatch/advisories/citizen"
+    with operator_client() as client:
+        assert client.get(url + "?zone=all").status_code == 422
+        assert client.get(url + "?zone=node_a&demo=true").status_code == 422
+        assert client.post(url + "?zone=node_b").status_code == 405
+        demo = client.get(url + "?zone=node_b&demo=true")
+        assert demo.headers["cache-control"] == "no-store"
+        assert demo.json()["source"] == "CITIZEN_DEMO"
+        assert client.get(url + "?zone=node_b").json()["events"] == []
+        assert client.get("/api/v2/dispatch/advisories?zones=node_b").json()["events"] == []
 
 
 def test_zone_scoping_idempotence_privacy_expiry_and_resubscription(feed):

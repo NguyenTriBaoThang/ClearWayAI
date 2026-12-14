@@ -27,6 +27,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | POST /dispatch/missions/{mission_id}/plan | Signed. Submit a versioned PlanEvent |
 | GET /corridor/readiness/{mission_id} | Segment evidence, expiry and handover proposal |
 | GET /dispatch/advisories | Required zones query, comma-separated node_a through node_d. Local mock feed |
+| GET /dispatch/advisories/citizen | Read-only simulation with a single required zone and optional private example |
 | POST /routing/route | Directed graph route between coordinates |
 | POST /routing/compare | Reproduce distance, free-flow, traffic-aware and alternative routes on a simulated directed graph |
 | POST /routing/corridor | Corridor geometry, storage and scene buffer |
@@ -63,6 +64,14 @@ Send the `input` object in the [local replay](task-reports/T93-routing.json) to 
 An edge sample requires `observed_at` on the same clock. Accept `aggregate_s` with `aggregate_usable=true` and `aggregate_samples >= 3` up to 30 seconds old, then try `simulated_kmh`, then bounded free flow. A speed below 1 km/h without a usable aggregate blocks the edge. Optional `uncertainty_s` sets a symmetric margin for measured or simulated travel. Remaining storage `storage_free` ranges from 0 to 1. Zero blocks the edge. Explicit `closed` and final-link `scene_access=false` remain exclusions until the snapshot changes. Final-link `access_delay_s` adds time. Storage penalties affect cost only. The forecast accepts `edges[edge_id].traffic` instead of a camera or travel time and returns `travel_components`. On match and legacy reroute requests, optional `heading_deg` is clockwise from north in [0,360).
 
 For a signed simulation mission, send `node_id` and an optional complete `traffic` snapshot with `check`. Use Unix seconds here. Omitting traffic keeps the prior snapshot and an empty map clears it. Read `route_review` from the response. Two matching checks less than 15 s apart request approval for an off-route fix or at least 10% lower cost. A blocked or expired route can request immediate review. Send `approve` with the latest revision and route identifiers, without new traffic or position. Changed conditions or a stale fix require a new check. [T93 evidence](task-reports/T93.md)
+
+## Citizen advisories
+
+Use `GET /api/v2/dispatch/advisories/citizen?zone=node_b` with one of `node_a`, `node_b`, `node_c` or `node_d`. The no-store snapshot contains the publisher instance, revision, UTC epoch time, source, mode and visible events. The server applies the existing movement, capacity, competing access and expiry checks before projecting the feed. The event field `mission_id` is a publisher-scoped alias derived with a process-local key. The original mission ID, coordinates, scene, hospital, vehicle, patient and operator records are excluded. Only segment IDs and an optional checked link describe the road location.
+
+Use `demo=true` with `zone=node_b` for an isolated `CITIZEN_DEMO` example. It has its own instance and clock origin. The mock browser RSU creates subsequent revisions locally. The normal `DISPATCH_VMS` receiver rejects example frames. Both use `SIMULATOR_MOCK` mode. The 30-second validity of the example and the separate 10-second diversion validity are display deadlines in a simulation. They do not predict street clearance. No endpoint here sends a radio message or a third-party notification.
+
+The OBU polls roughly once a second. It accounts for delivery time, rejects retired publishers and late snapshots, and clears its display on a failed fetch or disconnection. A fresh subscription reads a complete snapshot. The sign and the leading notice show the same route version and event sequence. Warnings take precedence over notices in the same zone. [Demo and verification](task-reports/T99.md)
 
 ## Feeder diversion checks
 
