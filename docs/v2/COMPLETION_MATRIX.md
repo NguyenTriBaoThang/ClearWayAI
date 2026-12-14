@@ -45,4 +45,5 @@
 | **T99** | CITIZEN ADVISORY APP & V2X SANDBOX | G | T76, T95, T96 | **PASS** (local API, mock RSU/OBU, browser and 3D VMS), physical validation **BLOCKED_EXTERNAL** | [T99.md](task-reports/T99.md) |
 | **T100** | HCMC GIS–3D SCENE & ROAD GRAPH REGISTRATION | G | T79, T81, T93 | **PASS** (OSM registration, SUMO replay, GLB fleet and measured Chrome views), field validation **BLOCKED_EXTERNAL** | [T100.md](task-reports/T100.md) |
 | **T101** | CAMERA-TO-3D OBSERVATION LAYER | G | T67, T68, T88, T100 | **PASS** (camera-local projection, replay, ROI fallback and browser checks), field tracks **BLOCKED_DATA**, field access **BLOCKED_EXTERNAL** | [T101.md](task-reports/T101.md) |
-| **T102–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |
+| **T102** | CAMERA EXPLORER & MULTI-CAMERA COMMAND WALL | G | T88, T90, T101 | **PASS** (registry, replay, mock camera wall and ROI drafts), HCMC field access **BLOCKED_EXTERNAL** | [T102.md](task-reports/T102.md) |
+| **T103–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |

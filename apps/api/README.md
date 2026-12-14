@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [camera wall contract](../../docs/v2/api.md#camera-wall) adds optional public metadata to the registry. Set `public_lat` and `public_lon` together only for publishable coordinates. Use `public_page` for an approved HTTPS information page. Keep the acquisition URL and credentials private. Draft ROI validation leaves the reviewed calibration unchanged.
+
 The [T101 camera layer](../../docs/v2/api.md#camera-ground-layer) adds read-only projection metadata to the existing observation response. The configured grant, frame freshness, reviewed ROI, survey quality and continuity checks still apply.
 
 The read-only [T99 citizen feed](../../docs/v2/api.md#citizen-advisories) accepts one VMS area. Its browser demo obtains an isolated snapshot and never creates a mission. No location permission, operator key or external notification service is needed to receive a notice.

@@ -20,7 +20,7 @@ export async function checkLanguages(page, key) {
   await page.goto(root + '/settings');
   await language('en');
   await button('Tiếng Việt', page.locator('main')).click();
-  for (const route of ['/', '/settings', '/experiments', '/simulation', '/advisories', '/dashboard', '/digital-twin', '/digital-twin?view=SINGLE', '/dispatch']) {
+  for (const route of ['/', '/settings', '/experiments', '/simulation', '/advisories', '/cameras', '/dashboard', '/digital-twin', '/digital-twin?view=SINGLE', '/dispatch']) {
     await page.goto(root + route);
     await language('vi');
     const body = page.locator('main');
@@ -49,6 +49,9 @@ export async function checkLanguages(page, key) {
   const mission = page.locator('.dc-form > b');
   const id = await mission.innerText();
   assert.ok(id);
+  const routeLink = await page.locator('.dc-form a[href^="/cameras#route="]').getAttribute('href');
+  assert.match(routeLink, /^\/cameras#route=e_/);
+  assert.ok(!routeLink.includes(id) && !routeLink.includes(key));
   assert.match(await page.locator('.dc-form').innerText(), /Chặng đến hiện trường/);
   await button('English', header).click();
   await button('Start simulated leg').waitFor();

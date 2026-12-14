@@ -1,4 +1,5 @@
 import { useTranslation } from '@/i18n/Language';
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Group } from 'three';
@@ -96,6 +97,18 @@ function Viewport({ twin, footprints, fleet }: { twin: Twin; footprints: Footpri
   const [selection, select] = useState(0);
   const [observation, observe] = useState(false);
   const [source, setSource] = useState('review');
+  const [params] = useSearchParams();
+  const requested = params.get('camera');
+  useEffect(() => {
+    if (!requested) return;
+    if (requested === twin.camera.source_id) focus('camera');
+    else {
+      observe(true);
+      setSource('api/' + requested);
+      state.current.hidden = true;
+      simulate(false);
+    }
+  }, [requested, twin]);
   const [simulation, simulate] = useState(true);
   const [metrics, setMetrics] = useState<Metrics>({ time: 85, cars: 0, speed: undefined, fps: 0, calls: 0 });
   const [error, setError] = useState(false);

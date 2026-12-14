@@ -17,7 +17,7 @@ from typing import Literal, Protocol
 
 import httpx
 from PIL import Image
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 from data.scripts.audit_camera_sources import LocalReplay, replay_path
 
@@ -49,6 +49,25 @@ class Grant(BaseModel):
     allowed_poll_interval: float = Field(gt=0)
     cache_ttl_s: float = Field(gt=0, le=60)
     stale_after_s: float = Field(gt=0)
+    public_lat: float | None = Field(default=None, ge=-90, le=90)
+    public_lon: float | None = Field(default=None, ge=-180, le=180)
+    public_page: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def public_metadata(self):
+        if (self.public_lat is None) != (self.public_lon is None):
+            raise ValueError("Publish both map coordinates or neither")
+        page = self.public_page
+        if page and (
+            page.scheme != "https"
+            or page.username
+            or page.password
+            or page.query
+            or page.fragment
+            or str(page).rstrip("/") == self.url.split("?")[0].rstrip("/")
+        ):
+            raise ValueError("Provide a separate public HTTPS information page")
+        return self
 
 
 class SourceError(Exception):

@@ -9,6 +9,7 @@ import { SimulationPage } from './pages/SimulationPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { CitizenPage } from './features/citizen/CitizenPage';
+import { CameraWall } from './features/cameras/CameraWall';
 
 export const App: React.FC = () => {
   return (
@@ -19,6 +20,7 @@ export const App: React.FC = () => {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dispatch" element={<CommandCenter />} />
           <Route path="/advisories" element={<CitizenPage />} />
+          <Route path="/cameras" element={<CameraWall />} />
           <Route path="/digital-twin" element={<DigitalTwinPage />} />
           <Route path="/simulation" element={<SimulationPage />} />
           <Route path="/experiments" element={<ExperimentsPage />} />

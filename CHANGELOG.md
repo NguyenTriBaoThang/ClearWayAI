@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the [T102 camera wall](docs/v2/task-reports/T102.md) with map and route filters, bounded 1/4/9 layouts, provenance-aware history, validated ROI drafts and camera selection in the 3D viewer.
+
 - Added the [T101 camera observation layer](docs/v2/task-reports/T101.md) to the HCMC replay. It separates local camera tracks from SUMO, falls back to ROI summaries and clears expired or obscured observations.
 
 - Registered the [T100 HCMC scene](docs/v2/task-reports/T100.md) against four OSM junctions. Added simulated traffic lights, lane stop lines, planting, instanced GLB vehicles, distance-based detail and measured Chrome replays.

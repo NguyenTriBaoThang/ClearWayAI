@@ -1,0 +1,90 @@
+.cw { max-width:1680px; margin:auto; padding:20px; color:#e6edf9; font:13px/1.5 Inter,system-ui,sans-serif; overflow-wrap:anywhere; }
+.cw * { box-sizing:border-box; min-width:0; }
+.cw header,.cw-actions,.cw-tools,.cw-tools div,.cw-tile-head,.cw-tile-foot,.cw-key,.cw h1 { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+.cw header,.cw-key,.cw-tile-head,.cw-tile-foot,.cw-registry .cw-actions { justify-content:space-between; }
+.cw header { margin-bottom:17px; }
+.cw h1 { font-size:22px; margin:0 0 3px; }
+.cw h2,.cw h3,.cw p { margin:0; }
+.cw h2 { font-size:15px; }
+.cw h3 { font-size:14px; }
+.cw small,.cw-tile-foot { display:block; font-weight:400; color:#aac0dc; font-size:11px; }
+.cw button,.cw select,.cw input:not([type=checkbox]),.cw a { font:inherit; color:#d7e7fa; }
+.cw button,.cw select,.cw input:not([type=checkbox]) { background:#101f38; border:1px solid #314768; border-radius:7px; padding:7px 10px; }
+.cw button,.cw a { display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.cw a,.cw h1 svg { color:#5cdeff; }
+.cw :is(button,select,a,input,summary):focus-visible { outline:2px solid #ffcb63; outline-offset:2px; }
+.cw button:hover,.cw button[aria-pressed=true] { background:#0b3046; border-color:#2ddcf4; color:#72edff; }
+.cw button:disabled,.cw input:disabled { opacity:.52; cursor:default; }
+.cw label { display:flex; align-items:center; gap:6px; }
+.cw input { accent-color:#3dd8ed; }
+.cw summary { cursor:pointer; }
+.cw-body { display:grid; grid-template-columns:minmax(275px,310px) minmax(0,1fr); align-items:start; gap:16px; }
+.cw-panel,.cw-tools { border:1px solid #263955; border-radius:12px; background:#0b162b; padding:14px; }
+.cw-registry,.cw-content,.cw-detail section,.cw-history,.cw-editor,.cw-list { display:grid; gap:11px; align-content:start; }
+.cw-registry { grid-template-columns:minmax(0,1fr); }
+.cw-filters { display:flex; gap:6px; flex-wrap:wrap; }
+.cw-filters select { flex:1 1 93px; font-size:12px; padding-inline:5px; }
+.cw-map { aspect-ratio:1.9; position:relative; background-color:#071126; background-image:linear-gradient(#172b455e 1px,transparent 1px),linear-gradient(90deg,#172b455e 1px,transparent 1px); background-size:21px 21px; border-radius:8px; }
+.cw-map svg { width:100%; }
+.cw-map span { position:absolute; top:3px; left:8px; font-size:10px; color:#9db4ce; pointer-events:none; }
+.cw-map button { position:absolute; transform:translate(-50%,-50%); width:28px; height:28px; border-radius:50%; background:#263859; border-color:#9aabcc; font-weight:bold; }
+.cw-map button[aria-pressed=true] { z-index:1; box-shadow:0 0 0 4px #19c7df33; }
+.cw-list { max-height:405px; overflow:auto; padding:4px; margin:-4px; gap:6px; }
+.cw-list button { justify-content:flex-start; text-align:left; font-size:12px; gap:10px; }
+.cw-list b { color:#90accd; }
+.cw-list small { margin-top:4px; }
+.cw-tools { padding:9px 12px; gap:14px; }
+.cw-tools div { gap:4px; }
+.cw-tools button { padding:5px 10px; font-size:12px; }
+.cw-grid { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cw-size-1 { grid-template-columns:1fr; }
+.cw-size-9 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.cw .cw-tile,.cw-empty { display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; background:#0b162b; padding:0; gap:0; overflow:hidden; border-radius:10px; text-align:left; }
+.cw-tile-head,.cw-tile-foot { display:flex; padding:8px 11px; gap:5px; font-size:11px; font-variant-numeric:tabular-nums; }
+.cw-tile-head span { font-weight:600; }
+.cw-tile-head b { background:#203653; padding:2px 7px; border-radius:5px; color:#c7d4e9; }
+.cw [data-state=REPLAY] b { background:#372a55; color:#debaff; }
+.cw [data-state=FRESH] b { background:#143e37; color:#61efbe; }
+.cw [data-state=STALE] b,.cw [data-state="429"] b,.cw [data-state="403"] b,.cw [data-state=OFFLINE] b { background:#492d38; color:#ffb495; }
+.cw-image,.cw-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; background:#060f20; color:#9aafca; gap:7px; }
+.cw-empty { border:1px dashed #293b54; color:#8aa1bd; min-height:124px; }
+.cw-image { height:clamp(128px,18vh,235px); position:relative; font-size:12px; }
+.cw-size-1 .cw-image { height:clamp(210px,42vh,540px); }
+.cw-size-9 .cw-image { height:clamp(94px,12vh,160px); }
+.cw .camera-roi-preview { display:flex; width:auto; max-width:100%; max-height:100%; }
+.cw .camera-roi-preview img { width:auto; height:100%; max-width:100%; max-height:100%; image-rendering:pixelated; }
+.cw [data-state=REPLAY] .camera-roi-preview { width:100%; height:100%; aspect-ratio:2; max-width:min(100%,36vh); }
+.cw [data-state=REPLAY] .camera-roi-preview img { width:100%; }
+.cw-size-1 [data-state=REPLAY] .camera-roi-preview { max-width:min(100%,84vh); }
+.cw-size-9 [data-state=REPLAY] .camera-roi-preview { max-width:min(100%,24vh); }
+.cw-detail { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.cw-detail p { color:#c1d5ef; }
+.cw-history svg { width:100%; background:repeating-linear-gradient(0deg,#1e3651 0 1px,#081329 1px 25%); border-radius:5px; }
+.cw-key { font-size:11px; color:#4fdcf6; }
+.cw-key span+span { color:#ffb558; }
+.cw-history table { width:100%; font-size:11px; text-align:left; }
+.cw-editor { gap:7px; justify-items:start; }
+.cw-editor fieldset { display:flex; flex-wrap:wrap; gap:7px; border:1px solid #314768; border-radius:7px; padding:9px; width:100%; }
+.cw-editor input { width:80px; }
+.cw-editor label { flex-wrap:wrap; }
+@media(max-width:1100px) {
+  .cw-size-9 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cw-detail { grid-template-columns:1fr; }
+}
+@media(max-width:860px) {
+  .cw-body { grid-template-columns:1fr; }
+  .cw-registry { grid-template-columns:1fr 1fr; align-items:start; }
+  .cw-registry .cw-actions,.cw-list { grid-column:1/-1; }
+  .cw-map { grid-row:2/5; }
+  .cw-list { max-height:180px; }
+}
+@media(max-width:620px) {
+  .cw { padding:10px; }
+  .cw-grid,.cw-registry { grid-template-columns:minmax(0,1fr); }
+  .cw-map { grid-row:auto; }
+  .cw header,.cw-tools { gap:8px; }
+  .cw-panel { padding:10px; }
+  .cw .cw-tile-head { font-size:12px; }
+  .cw button,.cw select { min-height:34px; }
+  .cw-map button { min-height:28px; }
+}

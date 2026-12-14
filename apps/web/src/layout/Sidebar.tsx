@@ -5,6 +5,7 @@ import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Radio,
+  Cctv,
   Signpost,
   Box,
   Cpu,
@@ -23,6 +24,7 @@ export const Sidebar: React.FC = () => {
     { to: '/', icon: Home, label: 'System Overview' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'Digital Twin Operations Dashboard' },
     { to: '/dispatch', icon: Radio, label: 'Dispatch command center' },
+    { to: '/cameras', icon: Cctv, label: 'Camera wall' },
     { to: '/advisories', icon: Signpost, label: 'Area advisories' },
     { to: '/digital-twin', icon: Box, label: '3D Scene Viewport & Instancing' },
     { to: '/simulation', icon: Cpu, label: 'Traffic simulation and run history' },

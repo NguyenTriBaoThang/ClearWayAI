@@ -12,7 +12,7 @@ type Health = {
   checked_at: string | null; last_successful_frame: FrameTimes | null;
   error: string | null; http_status: number | null; retry_after_s: number | null;
 };
-type Camera = {
+export type Camera = {
   id: string; name: string; source_type: 'REPLAY' | 'VIDEO' | 'SNAPSHOT' | 'PORTAL_REFERENCE';
   rights_status: string; allow_preview: boolean; fallback_id: string | null; attribution: string;
   roi_version: number; coverage_status: string; health: Health; configuration_error: string | null;
@@ -25,12 +25,12 @@ type Traffic = {
   boxes: { label: string; bbox: [number, number, number, number]; confidence: number }[] | null;
   trajectories: { track_id: number; points: [number, number, number][] }[] | null;
 };
-type Coverage = {
+export type Coverage = {
   roi_version: number; status: string; reason: string; edge_id: string | null; direction: string | null;
   image_size: Point | null; metric_model: { check_rmse_m: number } | null;
   geometry: { road_surface: Point[]; downstream: Point[]; stop_line: Point[]; static_masks: Point[][] } | null;
 };
-type Observation = {
+export type Observation = {
   source_id: string; source_type: string; status: string; captured_at: string | null;
   ingested_at: string | null; freshness: string; preview_png?: string | null;
   fresh_for_s?: number; mode: string; replay_frame: number | null;
@@ -89,15 +89,13 @@ function CameraHealth({ cameras, selected, select, check }: {
   </section>;
 }
 
-function FramePreview({ frame }: { frame: Observation }) {
+export function PreviewImage({ frame, overlay, vehicles }: { frame: Observation; overlay: boolean; vehicles: boolean }) {
   const tr = useTranslation();
-  const [overlay, setOverlay] = useState(true);
-  const [vehicles, setVehicles] = useState(true);
   const traffic = frame.traffic_observation;
   const geometry = frame.coverage?.geometry;
   const size = frame.coverage?.image_size;
   const coords = (points: Point[]) => points.map(([x,y]) => `${x + 0.5},${y + 0.5}`).join(' ');
-  return <>
+  return (
     <div className="camera-roi-preview">
       <img src={`data:image/png;base64,${frame.preview_png}`}
         alt={frame.source_type === 'REPLAY' ? tr('Synthetic road replay frame') : tr('Full-frame privacy-blurred camera preview')} />
@@ -123,6 +121,17 @@ function FramePreview({ frame }: { frame: Observation }) {
           strokeWidth={size[0]/300} points={path.points.map(([,x,y]) => `${x*size[0]},${y*size[1]}`).join(' ')} />)}
       </svg>}
     </div>
+  );
+}
+
+function FramePreview({ frame }: { frame: Observation }) {
+  const tr = useTranslation();
+  const [overlay, setOverlay] = useState(true);
+  const [vehicles, setVehicles] = useState(true);
+  const traffic = frame.traffic_observation;
+  const geometry = frame.coverage?.geometry;
+  return <>
+    <PreviewImage frame={frame} overlay={overlay} vehicles={vehicles} />
     {geometry && <label><input type="checkbox" checked={overlay} onChange={e => setOverlay(e.target.checked)} /> {tr('Show ROI overlay')}</label>}
     {!!traffic?.boxes?.length && <label><input type="checkbox" checked={vehicles} onChange={e => setVehicles(e.target.checked)} /> {tr('Show vehicle detections')}</label>}
     {geometry && overlay && <small className="camera-roi-legend">

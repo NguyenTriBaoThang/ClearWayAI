@@ -89,6 +89,7 @@ export const HomePage: React.FC = () => {
         <span>{status ? tr('API ')+tr(status.status) : tr('Waiting for API connection')}</span>
         <a href="/demo/index.html">{tr('Offline demo · B2 vs V2')}</a>
         <Link to="/advisories">{tr('Area advisories')}</Link>
+        <Link to="/cameras">{tr('Camera wall')}</Link>
         <Link to="/experiments">{tr('Experiments')}</Link><Link to="/settings">{tr('Settings and diagnostics')}</Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '16px' }}>

@@ -353,6 +353,9 @@ function Simulation({ config }: { config: Catalog }) {
           ) : (
             <>
               <b>{m.mission_id}</b>
+              {data && !stale && !terminal && data.plan.route_edges.length > 0 &&
+                <Link to={'/cameras#route=' + encodeURIComponent(data.plan.route_edges.join(','))}
+                  target="_blank" rel="noreferrer">{tr('Cameras along this route')} ↗</Link>}
               <p>{tr('Save the ID to resume after leaving this screen.')}</p>
               {current.map((point, i) => (
                 <div key={i} className="dc-line">

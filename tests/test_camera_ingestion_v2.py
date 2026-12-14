@@ -275,6 +275,70 @@ def test_api_replay_blocked_sources_and_preview_rights():
         app.dependency_overrides.pop(camera_catalog)
 
 
+def test_wall_catalog_and_roi_preview_do_not_publish_grants_or_change_active_regions():
+    approved = grant(
+        public_lat=10.77, public_lon=106.68, public_page="https://reviewed.example/about"
+    )
+    catalog = Catalog(CameraPolicy(hosts=POLICY.hosts), [approved])
+    app.dependency_overrides[camera_catalog] = lambda: catalog
+    try:
+        client = TestClient(app)
+        root = "/api/v2/cameras"
+        res = client.get(root)
+        assert approved.url not in res.text and approved.authorization_ref not in res.text
+        sources = {c["id"]: c for c in res.json()}
+        assert sources["approved"]["public"] == {
+            "lat": 10.77,
+            "lon": 106.68,
+            "page": "https://reviewed.example/about",
+        }
+        replay = sources["clearway-road-replay"]
+        assert replay["public"] is None
+        assert (replay["registered_edge"], replay["registered_direction"]) == (
+            "edge_west_to_a",
+            "EB",
+        )
+        assert replay["coverage_status"] == "UNKNOWN"
+        ref = next(c for c in sources.values() if c["source_type"] == "PORTAL_REFERENCE")
+        assert ref["public"]["page"] and ref["registered_edge"] is None
+        base = root + "/clearway-road-replay"
+        reviewed = client.get(base + "/observation").json()["coverage"]
+        shape = reviewed["geometry"]
+        shape["road_surface"][0][0] = 3
+        assert (
+            client.post(root + "/" + ref["id"] + "/roi-preview?version=1", json=shape).status_code
+            == 403
+        )
+        assert client.post(base + "/roi-preview?version=2", json=shape).status_code == 409
+        result = client.post(base + "/roi-preview?version=1", json=shape)
+        assert result.status_code == 200
+        assert result.json()["annotations"]["road_surface"] == shape["road_surface"]
+        assert len(result.json()["annotations"]["pose_boxes"]) >= 2
+        assert (
+            client.get(base + "/health").json()["coverage"]["geometry"]["road_surface"][0][0] == 0
+        )
+        for x in (-1, 64, 63):
+            shape["road_surface"][0][0] = x
+            assert client.post(base + "/roi-preview?version=1", json=shape).status_code == 422
+    finally:
+        app.dependency_overrides.pop(camera_catalog)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"public_lat": 10.77},
+        {"public_lon": 106.68},
+        {"public_page": "https://reviewed.example/media"},
+        {"public_page": "https://reviewed.example/page?token=private"},
+        {"public_page": "http://reviewed.example/"},
+    ],
+)
+def test_wall_accepts_only_explicit_public_metadata(fields):
+    with pytest.raises(ValueError):
+        grant(**fields)
+
+
 def test_monitored_grant_bearer_timeout_and_retry_keep_last_good_frame(monkeypatch):
     from secrets import token_hex
 

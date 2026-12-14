@@ -11,9 +11,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
-from ai.calibration.camera_roi import coverage
+from ai.calibration.camera_roi import Geometry, ROIProfile, coverage, load_profile
 from apps.api.src.camera_ingestion import CameraStream, SourceInfo
 from apps.api.src.camera_providers import (
     AuthorizedSnapshotProvider,
@@ -35,17 +35,25 @@ router = APIRouter(prefix="/api/v2/cameras", tags=["Camera ingestion"])
 class Catalog:
     def __init__(self, policy: CameraPolicy, grants: list[Grant], registry: Path = REGISTRY):
         self.sources: dict[str, SourceInfo] = {}
+        self.public: dict[str, dict] = {}
+        self.clip_digests: dict[str, str] = {}
         self.streams: dict[str, CameraStream] = {}
         self.configuration_error: str | None = None
         slots = threading.BoundedSemaphore(policy.concurrency)
         for source in load_sources(registry).values():
             if isinstance(source, LocalReplay):
+                self.clip_digests[source.id] = source.sha256
                 info = SourceInfo(
                     source.id, source.name, "REPLAY", source.rights_status, source.attribution, True
                 )
                 replay = LocalReplayProvider(source, registry.parent, policy)
                 self.streams[source.id] = CameraStream(info, replay, slots, 1 / 6, 1 / 6, 10)
             else:
+                self.public[source.id] = {
+                    "lat": source.lat,
+                    "lon": source.lon,
+                    "page": source.source_url,
+                }
                 info = SourceInfo(
                     source.id,
                     source.name,
@@ -68,6 +76,11 @@ class Catalog:
                 grant.allow_preview,
             )
             self.sources[info.id] = info
+            self.public[info.id] = {
+                "lat": grant.public_lat,
+                "lon": grant.public_lon,
+                "page": str(grant.public_page) if grant.public_page else None,
+            }
             provider = (
                 AuthorizedSnapshotProvider
                 if grant.source_type == "SNAPSHOT"
@@ -140,6 +153,9 @@ def list_cameras(response: Response, catalog: Catalog = Depends(camera_catalog))
     for source in catalog.sources.values():
         health = source_health(source, catalog)
         review = health["coverage"]
+        profile = load_profile(source.id)
+        if profile and profile.mode != health["mode"]:
+            profile = None
         rows.append(
             {
                 **asdict(source),
@@ -163,6 +179,10 @@ def list_cameras(response: Response, catalog: Catalog = Depends(camera_catalog))
                 },
                 "roi_version": review["roi_version"],
                 "coverage_status": review["status"],
+                "public": catalog.public.get(source.id),
+                "clip_sha256": catalog.clip_digests.get(source.id),
+                "registered_edge": profile.edge_id if profile else None,
+                "registered_direction": profile.direction if profile else None,
             }
         )
     return rows
@@ -199,6 +219,40 @@ def camera_observation(
     if include_preview:
         metadata["preview_png"] = base64.b64encode(preview).decode("ascii") if preview else None
     return metadata
+
+
+@router.post("/{source_id}/roi-preview")
+def validate_roi_preview(
+    source_id: str,
+    version: int,
+    geometry: Geometry,
+    response: Response,
+    catalog: Catalog = Depends(camera_catalog),
+):
+    """Validate a wall overlay and export T67 annotations without changing active calibration."""
+    response.headers["Cache-Control"] = "no-store"
+    info = _source(source_id, catalog)
+    if not info.allow_preview or source_id not in catalog.streams:
+        raise HTTPException(403, "Display permission required")
+    review = source_health(info, catalog)["coverage"]
+    profile = load_profile(source_id)
+    if (
+        not profile
+        or profile.roi_version != version
+        or review["roi_version"] != version
+        or review["status"] == "UNKNOWN"
+    ):
+        raise HTTPException(409, "Refresh the reviewed frame first")
+    try:
+        ROIProfile.model_validate({**profile.model_dump(), "geometry": geometry.model_dump()})
+    except ValidationError as exc:
+        raise HTTPException(422, "Invalid ROI for this image") from exc
+    return {
+        "camera_id": source_id,
+        "base_version": version,
+        "status": "DRAFT",
+        "annotations": {**geometry.model_dump(), "pose_boxes": [a.box for a in profile.anchors]},
+    }
 
 
 _shadow_slot = threading.Lock()

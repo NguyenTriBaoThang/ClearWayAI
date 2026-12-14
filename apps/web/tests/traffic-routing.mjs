@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import { checkLanguages } from './language.mjs';
 import { checkCitizen } from './citizen.mjs';
+import { checkWall } from './camera-wall.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -23,7 +24,7 @@ async function startApi() {
     windowsHide: true,
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
     env: { ...process.env, V2_CAMERA_INGESTION_ENABLED: 'false', CAMERA_POLICY_JSON: '{}',
-      CLEARWAY_DISPATCH_JOURNAL: join(scratch, 'dispatch.sqlite3'),
+      CLEARWAY_DISPATCH_JOURNAL: process.argv.includes('--wall') ? ':memory:' : join(scratch, 'dispatch.sqlite3'),
       CAMERA_GRANTS_FILE: '', CLEARWAY_DEMO_OPERATOR_KEY: key, SIMULATION_ONLY: 'true', SAFETY_MODE: 'SIMULATION' },
   });
   await new Promise((resolve, reject) => {
@@ -57,6 +58,7 @@ try {
     return route.continue();
   });
   if (process.argv.includes('--language')) await checkLanguages(page, key);
+  else if (process.argv.includes('--wall')) await checkWall(page);
   else if (process.argv.includes('--citizen')) await checkCitizen(page, key);
   else if (process.argv.includes('--recovery')) await checkRecovery(page);
   else await checkRouting(page);

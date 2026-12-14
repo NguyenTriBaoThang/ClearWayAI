@@ -37,6 +37,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /cameras | Registry, rights and [per-source health](camera-source-report.md). No frame requests |
 | GET /cameras/{source_id}/health | Latest check, coverage, freshness, error, retry delay and last successful frame metadata. No frame requests |
 | GET /cameras/{source_id}/observation | Latest eligible sample. Optional include_preview requires preview permission |
+| POST /cameras/{source_id}/roi-preview | Validate a preview-only ROI draft against the active version and export T67 annotations |
 | POST /cameras/{source_id}/shadow | Simulation capability. One local paired SUMO job at a time |
 
 ## SUMO clearance forecast
@@ -64,6 +65,12 @@ Send the `input` object in the [local replay](task-reports/T93-routing.json) to 
 An edge sample requires `observed_at` on the same clock. Accept `aggregate_s` with `aggregate_usable=true` and `aggregate_samples >= 3` up to 30 seconds old, then try `simulated_kmh`, then bounded free flow. A speed below 1 km/h without a usable aggregate blocks the edge. Optional `uncertainty_s` sets a symmetric margin for measured or simulated travel. Remaining storage `storage_free` ranges from 0 to 1. Zero blocks the edge. Explicit `closed` and final-link `scene_access=false` remain exclusions until the snapshot changes. Final-link `access_delay_s` adds time. Storage penalties affect cost only. The forecast accepts `edges[edge_id].traffic` instead of a camera or travel time and returns `travel_components`. On match and legacy reroute requests, optional `heading_deg` is clockwise from north in [0,360).
 
 For a signed simulation mission, send `node_id` and an optional complete `traffic` snapshot with `check`. Use Unix seconds here. Omitting traffic keeps the prior snapshot and an empty map clears it. Read `route_review` from the response. Two matching checks less than 15 s apart request approval for an off-route fix or at least 10% lower cost. A blocked or expired route can request immediate review. Send `approve` with the latest revision and route identifiers, without new traffic or position. Changed conditions or a stale fix require a new check. [T93 evidence](task-reports/T93.md)
+
+## Camera wall
+
+`GET /api/v2/cameras` reports an optional `public` object with latitude, longitude and an information page. These values come from the T65 portal registry or explicit publication fields on a grant. The project replay has a clip checksum and no geographic position. `registered_edge` and `registered_direction` describe the reviewed assignment. `coverage_status` requires a usable matching frame. The catalog never initiates image acquisition.
+
+`POST /api/v2/cameras/{source_id}/roi-preview?version=1` validates a geometry object containing `road_surface`, `stop_line`, `downstream` and `static_masks` in native pixel coordinates. Supply the source's current ROI version. The response includes a DRAFT annotation with existing pose boxes for the T67 editor. A source without display rights returns 403. A missing or changed active review returns 409. Invalid polygons or out-of-bounds points return 422. Validation does not update the server profile or change traffic measurements.
 
 ## Camera ground layer
 
