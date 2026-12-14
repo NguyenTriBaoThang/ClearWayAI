@@ -1,0 +1,42 @@
+{
+  "mode": "ISOLATED_SUMO",
+  "sumo": "Eclipse SUMO sumo 1.29.0",
+  "scenarios": [
+    "clear_exit",
+    "low",
+    "high",
+    "moto30",
+    "moto55",
+    "moto80",
+    "downstream_blocked",
+    "camera_stale",
+    "two_ev",
+    "poor_compliance",
+    "full_compliance",
+    "route_change"
+  ],
+  "policies": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6"
+  ],
+  "seeds": [
+    105001,
+    105002,
+    105003,
+    105004,
+    105005,
+    105006,
+    105007,
+    105008,
+    105009,
+    105010
+  ],
+  "expected": 840,
+  "ppo_sha256": "32be02a7a872b677dba6b437de2eabe452ac840ab8718ffe04d9b705bad2bd28",
+  "horizon_s": 840
+}

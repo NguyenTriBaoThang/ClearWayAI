@@ -173,7 +173,7 @@ def programs(tree, hold, drain, end):
     return phases
 
 
-def simulate(work, tree, seed, hold, drain, end):
+def simulate(work, tree, seed, hold, drain, end, *, timeout=90):
     phases = programs(tree, hold, drain, end)
     tree.write(work / "run.xml")
     command = [
@@ -207,7 +207,7 @@ def simulate(work, tree, seed, hold, drain, end):
         "--collision.check-junctions",
         "true",
     ]
-    proc = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=90)
+    proc = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=timeout)
     if proc.returncode:
         raise RuntimeError(proc.stderr.strip() or "SUMO failed")
     states = {n: audit_trace(work / n, schedule, end) for n, schedule in phases.items()}

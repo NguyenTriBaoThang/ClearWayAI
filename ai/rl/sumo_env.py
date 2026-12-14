@@ -79,15 +79,19 @@ class SumoEnv(gym.Env):
         return shield(self.node["review"], stale=self.stale)[0]
 
     def observation(self):
-        review = self.node["review"]
+        return self.features(self.case, self.node["review"], self.stale)
+
+    @staticmethod
+    def features(case, review, stale=False):
+        """The same current-state encoding is used in live SUMO rollouts and replay."""
         w = Window(**review["observation"])
         return np.clip(
             np.array(
                 [
                     w.now / 60,
-                    self.case["distance"] / 200,
-                    self.case["cross"] / 8,
-                    1 if self.case["band"] == "wide" else 0.2,
+                    case["distance"] / 200,
+                    case["cross"] / 8,
+                    1 if case["band"] == "wide" else 0.2,
                     w.receiving_free_m / 300,
                     w.admission_upper_m / 300,
                     w.side_oldest_s / 60,
@@ -95,7 +99,7 @@ class SumoEnv(gym.Env):
                     w.remaining_nominal_green_s / 10,
                     review["used_drain_s"] / 12,
                     w.gate_decision["action"] == "DEFER_TURN",
-                    not self.stale and 0 <= w.now - w.observed_at <= 0.5,
+                    not stale and 0 <= w.now - w.observed_at <= 0.5,
                 ],
                 dtype=np.float32,
             ),

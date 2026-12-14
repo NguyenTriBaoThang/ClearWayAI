@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 538" font-family="Segoe UI, sans-serif" role="img">
+<title>Travel from pickup to hospital</title>
+<rect width="910" height="538" fill="#fafcff"/>
+<text x="24" y="36" font-size="23" fill="#243952">Travel from pickup to hospital</text>
+<text x="24" y="62" font-size="14" fill="#243952">Paired difference in seconds · 95% t interval across seed means</text>
+<text x="24" y="96" font-size="13" fill="#243952">Policy − reference</text>
+<text x="650" y="96" font-size="13" fill="#243952">Mean [95% CI] · pairs</text>
+<path d="M384 102V492" stroke="#8997aa" stroke-dasharray="4 3"/>
+<text x="24" y="127" font-size="14" fill="#243952">B1 − B0</text>
+<path d="M334.30 122H377.03" stroke="#216899" stroke-width="3"/>
+<circle cx="355.67" cy="122" r="5" fill="#087267"/>
+<text x="650" y="127" font-size="14" fill="#243952">-4.52 [-7.93, -1.11] · 90</text>
+<text x="24" y="166" font-size="14" fill="#243952">B2 − B0</text>
+<path d="M323.88 161H326.96" stroke="#216899" stroke-width="3"/>
+<circle cx="325.42" cy="161" r="5" fill="#087267"/>
+<text x="650" y="166" font-size="14" fill="#243952">-9.35 [-9.60, -9.10] · 90</text>
+<text x="24" y="205" font-size="14" fill="#243952">B3 − B0</text>
+<path d="M173.19 200H184.21" stroke="#216899" stroke-width="3"/>
+<circle cx="178.70" cy="200" r="5" fill="#087267"/>
+<text x="650" y="205" font-size="14" fill="#243952">-32.77 [-33.65, -31.89] · 90</text>
+<text x="24" y="244" font-size="14" fill="#243952">B4 − B0</text>
+<path d="M173.19 239H184.21" stroke="#216899" stroke-width="3"/>
+<circle cx="178.70" cy="239" r="5" fill="#087267"/>
+<text x="650" y="244" font-size="14" fill="#243952">-32.77 [-33.65, -31.89] · 90</text>
+<text x="24" y="283" font-size="14" fill="#243952">B5 − B0</text>
+<path d="M299.67 278H401.09" stroke="#216899" stroke-width="3"/>
+<circle cx="350.38" cy="278" r="5" fill="#087267"/>
+<text x="650" y="283" font-size="14" fill="#243952">-5.37 [-13.46, +2.73] · 90</text>
+<text x="24" y="322" font-size="14" fill="#243952">B6 − B0</text>
+<path d="M344.84 317H358.63" stroke="#216899" stroke-width="3"/>
+<circle cx="351.73" cy="317" r="5" fill="#087267"/>
+<text x="650" y="322" font-size="14" fill="#243952">-5.15 [-6.25, -4.05] · 90</text>
+<text x="24" y="361" font-size="14" fill="#243952">B3 − B2</text>
+<path d="M233.30 356H241.27" stroke="#216899" stroke-width="3"/>
+<circle cx="237.29" cy="356" r="5" fill="#087267"/>
+<text x="650" y="361" font-size="14" fill="#243952">-23.42 [-24.05, -22.78] · 90</text>
+<text x="24" y="400" font-size="14" fill="#243952">B4 − B3</text>
+<path d="M384.00 395H384.00" stroke="#216899" stroke-width="3"/>
+<circle cx="384.00" cy="395" r="5" fill="#087267"/>
+<text x="650" y="400" font-size="14" fill="#243952">+0.00 [+0.00, +0.00] · 90</text>
+<text x="24" y="439" font-size="14" fill="#243952">B5 − B4</text>
+<path d="M501.34 434H610.00" stroke="#216899" stroke-width="3"/>
+<circle cx="555.67" cy="434" r="5" fill="#087267"/>
+<text x="650" y="439" font-size="14" fill="#243952">+27.40 [+18.73, +36.07] · 90</text>
+<text x="24" y="478" font-size="14" fill="#243952">B6 − B5</text>
+<path d="M332.62 473H438.10" stroke="#216899" stroke-width="3"/>
+<circle cx="385.36" cy="473" r="5" fill="#087267"/>
+<text x="650" y="478" font-size="14" fill="#243952">+0.22 [-8.20, +8.63] · 90</text>
+<text x="145" y="517" font-size="14" fill="#243952">−36.07</text>
+<text x="380" y="517" font-size="14" fill="#243952">0</text>
+<text x="587" y="517" font-size="14" fill="#243952">+36.07</text>
+</svg>

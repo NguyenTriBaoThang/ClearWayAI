@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the [T105 paired SUMO benchmark](docs/v2/task-reports/T105.md) with frozen PPO, motorcycle demand, blocked exits, missing camera evidence, multiple EVs and separate compliance and rerouting analyses. Includes per-leg records, paired intervals and effect sizes. Field validation remains blocked.
+
 - Added [T104 masked PPO](docs/v2/task-reports/T104.md) with audited SUMO branches, Gymnasium replay, resumable CPU training and held-out comparisons. Corrected the actor and entropy gradients in the shared NumPy trainer. The joint optimizer remains the reference controller.
 
 - Added [T103 read-only shadow feeds](docs/v2/shadow-pilot.md), expiring grants, signed observation reads, provider health and bounded request audit. Gated legacy controller calls and simulated plan publication in OBSERVE. Field access remains BLOCKED_EXTERNAL.

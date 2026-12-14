@@ -48,4 +48,5 @@
 | **T102** | CAMERA EXPLORER & MULTI-CAMERA COMMAND WALL | G | T88, T90, T101 | **PASS** (registry, replay, mock camera wall and ROI drafts), HCMC field access **BLOCKED_EXTERNAL** | [T102.md](task-reports/T102.md) |
 | **T103** | READ-ONLY EXTERNAL ADAPTERS & SHADOW PILOT | G | T88, T98, T99, T102 | **PASS** (contracts, capability checks and mock integration), field pilot **BLOCKED_EXTERNAL** | [T103.md](task-reports/T103.md) |
 | **T104** | CONSTRAINED PPO IN SUMO | G | T91, T94, T97, T98 | **PASS** (CPU training, safety masks, resume and held-out comparison), joint optimizer retained | [T104.md](task-reports/T104.md) |
-| **T105–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |
+| **T105** | FINAL PAIRED BENCHMARK & SIM-TO-REAL VALIDATION | G | T83, T90, T91, T94, T95, T97, T104 | **PASS** (paired B0–B6 in SUMO), field comparison **BLOCKED_EXTERNAL** | [T105.md](task-reports/T105.md) |
+| **T106–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |

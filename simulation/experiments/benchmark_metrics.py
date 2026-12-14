@@ -28,17 +28,18 @@ def ready_inputs(frame, lane, info):
     target = AFTER + "_" + lane
     length = info["lengths"][RECEIVER]
     approach = [v for v in frame.values() if v["lane"] == RECEIVER + "_" + lane and v["type"] != EV]
-    pitch = fixture().pitch_cm["car"] / 100
-    queue = sum(pitch for v in approach if float(v["speed"]) < 0.1)
+    pitches = fixture().pitch_cm
+    queue = sum(pitches[v["type"]] for v in approach if float(v["speed"]) < 0.1) / 100
     space = min(
         [info["lengths"][AFTER]]
         + [
-            float(v["pos"]) - (6.5 if v["type"] == EV else 4.6)
+            float(v["pos"]) - {EV: 6.5, "motorcycle": 1.9, "car": 4.6}[v["type"]]
             for v in frame.values()
             if v["lane"] == target
         ]
     )
-    return queue, min(1, pitch * len(approach) / length), space >= fixture().pitch_cm[EV] / 100
+    occupied = sum(pitches[v["type"]] for v in approach) / 100
+    return queue, min(1, occupied / length), space >= pitches[EV] / 100
 
 
 def readiness(t, frame, signal, links, case, info, lane="1"):
@@ -163,7 +164,11 @@ def measure(work, trace, states, baseline, case, info, links, dispatch):
     for t, frame in trace.items():
         side = [v for v in frame.values() if v["lane"] in SIDE_LANES and float(v["speed"]) < 0.1]
         queue_max = max(queue_max, len(side))
-        if any(float(v["pos"]) - 4.6 <= fixture().pitch_cm["car"] / 100 for v in side):
+        if any(
+            float(v["pos"]) - (1.9 if v["type"] == "motorcycle" else 4.6)
+            <= fixture().pitch_cm["car"] / 100
+            for v in side
+        ):
             spill += STEP
         normal = all(states[n][t] == baseline[n][t] for n in ("node_a", "node_b"))
         clear_ticks = clear_ticks + 1 if t >= last and not side and normal else 0

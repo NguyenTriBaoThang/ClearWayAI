@@ -1,0 +1,20 @@
+{
+  "status_counts": {
+    "OK": 840
+  },
+  "unique_sumo_outcomes": 372,
+  "ppo_reviews": {
+    "INFEASIBLE": 109,
+    "LOWEST_WORST_SCORE": 11
+  },
+  "safety_violations": 0,
+  "field": {
+    "status": "BLOCKED_EXTERNAL",
+    "manifest_sha256": "cdfd50c52050a94bf2e5cf3c5c009b8d49500c2dd0df29986f04d15d8d7e53fb",
+    "test_sessions": 1,
+    "field_test_sessions": 0,
+    "matched_frames": 0,
+    "count_mae": null,
+    "queue_mae_m": null
+  }
+}

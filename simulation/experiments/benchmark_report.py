@@ -115,8 +115,9 @@ def paired(manifest, index):
     return comparisons
 
 
-def plot(rows, metric, title):
-    selected = [r for r in rows if r["metric"] == metric and r["scenario"] == "ALL"]
+def plot(rows, metric, title, *, group="ALL"):
+    selected = [r for r in rows if r["metric"] == metric and r["scenario"] == group]
+    extra = max(0, len(selected) - 8) * 39
     bound = max(
         [1]
         + [
@@ -134,15 +135,15 @@ def plot(rows, metric, title):
         return f'<text x="{px}" y="{y}" font-size="{size}" fill="{color}">{escape(value)}</text>'
 
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 460" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 {460 + extra}" '
         'font-family="Segoe UI, sans-serif" role="img">',
         f"<title>{escape(title)}</title>",
-        '<rect width="910" height="460" fill="#fafcff"/>',
+        f'<rect width="910" height="{460 + extra}" fill="#fafcff"/>',
         label(24, 36, title, 23),
         label(24, 62, "Paired difference in seconds · 95% t interval across seed means"),
         label(24, 96, "Policy − reference", 13),
         label(650, 96, "Mean [95% CI] · pairs", 13),
-        '<path d="M384 102V414" stroke="#8997aa" stroke-dasharray="4 3"/>',
+        f'<path d="M384 102V{414 + extra}" stroke="#8997aa" stroke-dasharray="4 3"/>',
     ]
     for i, r in enumerate(selected):
         y = 122 + i * 39
@@ -160,9 +161,9 @@ def plot(rows, metric, title):
         parts.append(label(650, y + 5, f"{value} · {r['n_pairs']}"))
     parts.extend(
         [
-            label(145, 439, f"−{bound:.2f}"),
-            label(380, 439, "0"),
-            label(587, 439, f"+{bound:.2f}"),
+            label(145, 439 + extra, f"−{bound:.2f}"),
+            label(380, 439 + extra, "0"),
+            label(587, 439 + extra, f"+{bound:.2f}"),
             "</svg>",
         ]
     )

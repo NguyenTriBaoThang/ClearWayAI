@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m simulation.experiments.final_benchmark --report-only` to rebuild [T105 tables and error plots](../docs/v2/task-reports/T105.md) from the archived attempts. Run `python -m simulation.experiments.final_benchmark --output .clearway/t105` for a new experiment with SUMO and netconvert 1.29.0 on PATH. Each block checks all seven policies and shares a realization only within the same demand and signal schedule.
+
 T104 enumerates reviewed decision branches with `python -m simulation.experiments.ppo_rollouts --output .clearway/branches.json`. Use SUMO 1.29.0 and netconvert. The [frozen runs](experiments/ppo_rollouts.json) preserve the safety decisions, including real solver timeouts. [Training, held-out network and limitations](../docs/v2/task-reports/T104.md)
 
 Run `python -m simulation.experiments.evaluate_diversion` with SUMO 1.29.0 and netconvert on PATH. The runner extends a temporary copy of the four-node network and assigns 0–4 of four eligible trips to a parallel route before departure. The same departures, requested destinations and seeds are used for every share. The T94 fixed policy still requires a reviewed gate. [Measurements](experiments/diversion_results.json) include all completed trips and feeder and parallel queues. [T95 limitations](../docs/v2/task-reports/T95.md)

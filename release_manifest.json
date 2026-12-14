@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 136,
+  "deliverables_count": 148,
   "files": {
     "README.md": {
-      "size_bytes": 14408,
-      "sha256": "f104602b8309e25a01bf21d44fe00682aafe5f952b875023b8dacb77a9ecd0b8"
+      "size_bytes": 14659,
+      "sha256": "5d1c419ba0d17018b3f132caccae21990b4b87101c700c88ed76d07c19fa2f56"
     },
     "CHANGELOG.md": {
-      "size_bytes": 6173,
-      "sha256": "497736a878fe857a5414e99833c90abebb6cdfa46f0e83746bdb2efecab35fda"
+      "size_bytes": 6477,
+      "sha256": "525d8836b26bb329740031f2ee7bf1a30d625cfc0ca3c71e1c773db4db006a26"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -41,8 +41,8 @@
       "sha256": "56161a18bce0026e96b74a7bd89db571331918040d7dbdfe0be4e6807a365d2f"
     },
     "simulation/README.md": {
-      "size_bytes": 14319,
-      "sha256": "156439a569388a7626e1f36af83ee3779d12143fb01a2fb46fde159983a53478"
+      "size_bytes": 14743,
+      "sha256": "1b355371df4553405c11c442e22fe08554ed62f6bc507d956d3d17b67cad6ac4"
     },
     "data/README.md": {
       "size_bytes": 6551,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 8697,
-      "sha256": "d348a9aac0e1a761fd75caedeb270545d7a1604542a39f1364ba0dbba379cc65"
+      "size_bytes": 8910,
+      "sha256": "bd1f263a4189c58b717a815be4b15dab174cdb0dce20cf0abab35d7b68743778"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -316,6 +316,54 @@
       "size_bytes": 6344,
       "sha256": "90b91897aab9fb88558bad377e04a7fee218f55738ff852736d5e4abda7f871e"
     },
+    "docs/v2/task-reports/T105.md": {
+      "size_bytes": 16269,
+      "sha256": "187054b6806674a9de717ca1d6960e233551a00ff15e8ab2c5e4d58d3164cf24"
+    },
+    "docs/v2/task-reports/T105/manifest.json": {
+      "size_bytes": 648,
+      "sha256": "f36c5fffef7eb270029b51f7d679d9a6d39892926e64480536dccc8db98bea06"
+    },
+    "docs/v2/task-reports/T105/attempts.jsonl": {
+      "size_bytes": 1563680,
+      "sha256": "708d29a2c7679b1c0ecb3d8f1f7614bcb42274dbcc0b13f8130b935ebe174283"
+    },
+    "docs/v2/task-reports/T105/runs.csv": {
+      "size_bytes": 244333,
+      "sha256": "5fdcbbb611a6831ef21450b813c8b653c1ebaa220381c098d46deeb9f8b2f6b6"
+    },
+    "docs/v2/task-reports/T105/legs.csv": {
+      "size_bytes": 134275,
+      "sha256": "2358ce3d0294c31408a4be06b36338ffcaece46a4625b091546a0052251acab7"
+    },
+    "docs/v2/task-reports/T105/summary.csv": {
+      "size_bytes": 88657,
+      "sha256": "7d5bea00d264880614868d12a614eefb75a264e83bdac807d422cd82758c9e26"
+    },
+    "docs/v2/task-reports/T105/paired.csv": {
+      "size_bytes": 145336,
+      "sha256": "0367384e3ce57fb2563bcd2dc88512cdc0b1edd78286751f6dc35b5f865bb4e3"
+    },
+    "docs/v2/task-reports/T105/diversion.csv": {
+      "size_bytes": 10000,
+      "sha256": "b591311aef06fb06640f183727a933fc944b5655b9fa1645bdbf714b41dc200c"
+    },
+    "docs/v2/task-reports/T105/audit.json": {
+      "size_bytes": 445,
+      "sha256": "c293f2013d01bee9203d957c0f993fee5f4d46cadc42448b6193d67b0702a23a"
+    },
+    "docs/v2/task-reports/T105/scene.svg": {
+      "size_bytes": 3562,
+      "sha256": "ebca88fb735046b2f1d109e1b5214bdc77a9cff34fb20623b172da7577e10f0b"
+    },
+    "docs/v2/task-reports/T105/hospital.svg": {
+      "size_bytes": 3562,
+      "sha256": "b926a9643e74e75c50737ca1c22bffd97d90a1e8b77392f08d9da2b191960c25"
+    },
+    "docs/v2/task-reports/T105/side.svg": {
+      "size_bytes": 3547,
+      "sha256": "0df6b9a7b3642af74cc3777bb249bbec6ce95661e2c103127c9c637a507f0227"
+    },
     "simulation/experiments/ppo_rollouts.json": {
       "size_bytes": 86209,
       "sha256": "ca33867c402e854dc9905dbc928f35d5391750d23dba821e13a4780c9db3b80a"
@@ -553,5 +601,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-14T09:28:42.460039+00:00"
+  "generated_at_utc": "2026-12-14T11:45:57.798118+00:00"
 }

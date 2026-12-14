@@ -98,6 +98,23 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T103.md",
     "docs/v2/task-reports/T104.md",
     "docs/v2/task-reports/T104-curves.svg",
+    "docs/v2/task-reports/T105.md",
+    *[
+        f"docs/v2/task-reports/T105/{name}"
+        for name in (
+            "manifest.json",
+            "attempts.jsonl",
+            "runs.csv",
+            "legs.csv",
+            "summary.csv",
+            "paired.csv",
+            "diversion.csv",
+            "audit.json",
+            "scene.svg",
+            "hospital.svg",
+            "side.svg",
+        )
+    ],
     "simulation/experiments/ppo_rollouts.json",
     "models/rl/t104/evaluation.json",
     *[f"models/rl/t104/ppo-{seed}.json" for seed in (104, 204, 304)],
