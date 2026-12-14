@@ -1,7 +1,8 @@
 """Test suite verifying the existence, content structure, and internal link integrity
-across all 19 project-owned README files in the ClearWayAI monorepo (Task 57).
+across all 20 project-owned README files in the ClearWayAI monorepo (Task 57).
 """
 
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -11,6 +12,7 @@ PROJECT_OWNED_READMES = [
     "ai/README.md",
     "apps/api/README.md",
     "apps/web/README.md",
+    "assets/README.md",
     "controller/README.md",
     "data/README.md",
     "docs/adr/README.md",
@@ -29,9 +31,9 @@ PROJECT_OWNED_READMES = [
 ]
 
 
-def test_all_19_readmes_exist():
-    """Assert all 19 expected project-owned README.md files exist and are non-empty."""
-    assert len(PROJECT_OWNED_READMES) == 19
+def test_all_project_readmes_exist():
+    """Assert all 20 expected project-owned README.md files exist and are non-empty."""
+    assert len(PROJECT_OWNED_READMES) == 20
     for rel_path in PROJECT_OWNED_READMES:
         full_path = REPO_ROOT / rel_path
         assert full_path.exists(), f"Missing README file: {rel_path}"
@@ -115,3 +117,16 @@ def test_markdown_relative_links_integrity():
     from scripts.verify_markdown_links import check_markdown_links
 
     assert check_markdown_links() is True
+
+
+def test_module_checks_and_guides():
+    for filename in PROJECT_OWNED_READMES[1:]:
+        page = REPO_ROOT / filename
+        text = page.read_text(encoding="utf-8")
+        assert "[Hướng dẫn V2]" in text, filename
+        check = re.search(
+            r"^python -m pytest -o addopts= -q --import-mode=importlib (tests/test_\w+\.py)$",
+            text,
+            re.MULTILINE,
+        )
+        assert check and (REPO_ROOT / check[1]).is_file(), filename

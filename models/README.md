@@ -1,5 +1,13 @@
 # ClearWayAI Model Registry (`models`)
 
+Kiểm tra mã SHA-256 trước khi nạp. Tách trọng số pretrained, mô hình dự báo và checkpoint nghiên cứu. [Hướng dẫn V2](../docs/v2/reproduction.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_clearance_model_registry.py
+```
+
 ## V2 scope
 
 The [T104 evaluation](rl/t104/evaluation.json) records the checkpoint hashes, paired costs and applied prefixes. The three JSON checkpoints in `rl/t104` include actor, critic, Adam state, random generator state and update logs. They are limited to the [isolated SUMO experiment](../docs/v2/task-reports/T104.md). No dispatch or field adapter loads them.
@@ -37,38 +45,9 @@ models/
 
 The previously described seven-class detector targets have no verified field benchmark in this proposal. The [T68 report](../docs/v2/task-reports/T68.md) describes the registered pretrained checkpoint and controlled tests. Missing camera inference must remain unavailable in V2.
 
-## 3. Clearance Prediction Models (Tasks 34 & 35 VERIFIED)
+## 3. Clearance prediction
 
-### 3.1 Tabular Baseline Models (Task 34)
-Trained on 600 empirical episodes with strict node-based zero-leakage validation (Train: Nodes A & B, Val: Node C, Test: Node D):
-
-| Model | Test MAE | Test RMSE | Test $R^2$ | Inference Latency | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Linear Regression (Ridge)** | 2.420 s | 3.722 s | 0.9480 | 0.105 ms | Baseline |
-| **Random Forest** | 1.415 s | 2.344 s | 0.9794 | 14.580 ms | Non-linear ensemble |
-| **Gradient Boosting** ★ | **1.202 s** | **1.997 s** | **0.9850** | **0.542 ms** | **Production Tabular Winner** |
-
-### 3.2 Sequential Neural Models (Task 35)
-Trained on 720 sliding window sequences ($K=5$ history steps) from 120 rollouts across disjoint nodes:
-
-| Model | Type | Val MAE | Test MAE | Test RMSE | Test $R^2$ | Inference Latency | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **ClearanceGRU** ★ | Sequence GRU | 5.168 s | 4.733 s | 8.755 s | 0.8280 | 0.778 ms | **Best Sequence Model** |
-| **ClearanceLSTM** | Sequence LSTM | 6.556 s | 5.276 s | 10.054 s | 0.7732 | 0.679 ms | Real-Time Sequence |
-| *Gradient Boosting (Ref)* | Tabular Baseline | 1.062 s | 1.202 s | 1.997 s | 0.9850 | 0.542 ms | Pure Static Baseline |
-
-### 3.3 Clearance Model Registry & Multi-Tier Fallbacks (Task 36 VERIFIED)
-Managed via `ai/clearance/model_registry.py` with catalog stored at `models/clearance/model_registry_manifest.json`:
-
-- **Dynamic Champion Routing:**
-  - Sequence buffer $\ge 5$ observations $\to$ **`clearance_gru`** (Sequential Champion).
-  - Single instantaneous snapshot $\to$ **`gradient_boosting`** (Tabular Champion).
-- **Multi-Tier Fail-Safe Hierarchy:**
-  - **Tier 0 (AI Inference):** Normal AI execution with input domain verification and output anomaly audit.
-  - **Tier 1 (Kinematic Physical Fallback):** LWR shockwave discharge physics formula (`QueueDischargeSimulator`) triggered on low confidence ($< 0.60$), domain violation, or AI exception.
-  - **Tier 2 (Conservative Default Fallback):** Safe fail-safe static constant ($25.0\text{ s}$) triggered on missing/corrupted inputs.
-
----
+See [T71 evaluation](../docs/v2/task-reports/T71.md) and [T91 plan-conditioned model card](clearance/plan_v2/MODEL_CARD.md). Compare models only on the same held-out split.
 
 ## 4. Registry Policies
 

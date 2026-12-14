@@ -1,5 +1,13 @@
 # ClearWayAI Automated Testing Suite (`tests`)
 
+Chạy kiểm tra theo phạm vi, ghi cả ca bỏ qua và cảnh báo. Báo cáo T106 là kết quả tại phiên bản đã đo. [Hướng dẫn V2](../docs/v2/readiness.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_dispatch_safety_v2.py
+```
+
 ## V2 scope
 
 Run `python -m pytest --import-mode=importlib tests apps/api/tests` from the root. Build docs-site first to check generated assets. The [release checks](../docs/v2/release.md) separate replay, mocked camera ingestion, SUMO integration and operator acceptance. Inspect skips when SUMO or model runtimes are absent.
@@ -7,8 +15,6 @@ Run `python -m pytest --import-mode=importlib tests apps/api/tests` from the roo
 > **Comprehensive Multi-Tier Test Suites, Safety Verification Assertions, and Monorepo Quality Gates**
 
 [![Tests: Pytest](https://img.shields.io/badge/Test%20Runner-Pytest-blue.svg)](pyproject.toml)
-[![Coverage: 100% Core Invariants](https://img.shields.io/badge/Safety%20Invariants-INV--01..06%20100%25-brightgreen.svg)](../docs/SAFETY_BOUNDARIES.md)
-[![Quality Gate: 5/5](https://img.shields.io/badge/Quality%20Gate-5%2F5%20PASS-brightgreen.svg)](../scripts/check_all.py)
 
 ---
 
@@ -44,51 +50,6 @@ tests/
 
 ---
 
-## 2. Test Execution Commands
+## Kiểm thử mở rộng
 
-### 2.1 Monorepo Quality Gate (All-in-One Check)
-The primary quality assurance entrypoint that validates code style, Python tests, shared type declarations, web bundles, and documentation:
-```bash
-python scripts/check_all.py
-```
-
-### 2.2 Running Python Test Suites
-```bash
-# Run all unit and integration tests
-python -m pytest
-
-# Run with verbose output and test execution timing
-python -m pytest -v --durations=10
-
-# Run specific domain test suites
-python -m pytest tests/test_signal_safety_gateway.py -v
-python -m pytest tests/test_moving_horizon_coordination.py -v
-python -m pytest tests/test_vms_advisory_system.py -v
-python -m pytest tests/test_esp32_physical_testbench.py -v
-python -m pytest tests/test_all_readmes_integrity.py -v
-```
-
-### 2.3 Documentation & Relative Link Integrity
-```bash
-# Verify all internal relative markdown links across 55+ documentation files
-python scripts/verify_markdown_links.py
-```
-
----
-
-## 3. Verification Gates & Safety Assertions
-
-All builds and pull requests must satisfy the following zero-compromise criteria:
-
-1. **Gate 1 - Static Analysis & Linting:** `ruff check .` passes with zero linting or formatting errors.
-2. **Gate 2 - Python Test Suite:** `pytest` passes with 100% success rate across all unit, integration, and safety tests.
-3. **Gate 3 - Shared Package Build:** `pnpm --filter @clearway/shared build` compiles TypeScript declarations without error.
-4. **Gate 4 - Frontend Web Application:** `pnpm --filter clearway-web build` compiles the production Vite + Three.js bundle cleanly.
-5. **Gate 5 - Documentation Site:** `pnpm --filter clearway-docs-site build` compiles all 24 chapters and static assets to `dist/`.
-6. **Safety Invariants Assertions:**
-   - **INV-01:** Zero conflicting green/yellow commands across 10,000+ simulation steps.
-   - **INV-02:** Minimum green interval ($\ge 10.0\text{s}$) strictly upheld.
-   - **INV-03:** Maximum green ceiling ($\le 75.0\text{s}$) strictly enforced.
-   - **INV-04:** Yellow change interval ($\ge 3.0\text{s}$) never skipped or truncated.
-   - **INV-05:** All-red clearance interval ($\ge 2.0\text{s}$) preserved before conflicting transitions.
-   - **INV-06:** Heartbeat watchdog ($2.0\text{s}$) autonomous fallback to fixed-time Webster cycling.
+Xem `scripts/check_all.py` để chạy các nhóm kiểm tra toàn dự án. Kiểm thử INV-01 trong [Signal Safety Gateway](test_signal_safety_gateway.py) tách biệt với thử nghiệm trình duyệt và phần cứng. [Cách đọc báo cáo QA](../docs/v2/task-reports/T106.md).

@@ -1,9 +1,17 @@
-import operations from '../../../docs/v2/operations.md?raw';
-import api from '../../../docs/v2/api.md?raw';
-import safety from '../../../docs/v2/safety.md?raw';
-import validation from '../../../docs/v2/validation.md?raw';
-import operator from '../../../docs/v2/T84-operator.md?raw';
-import release from '../../../docs/v2/release.md?raw';
+import overviewPage from '../../../docs/v2/overview.md?raw';
+import demoPage from '../../../docs/v2/T107-operator.md?raw';
+import guidePage from '../../../docs/v2/user-guide.md?raw';
+import installPage from '../../../docs/v2/local-deployment.md?raw';
+import startPage from '../../../docs/v2/operations.md?raw';
+import dossierPage from '../../../docs/v2/dossier.md?raw';
+import apiPage from '../../../docs/v2/api.md?raw';
+import safetyPage from '../../../docs/v2/safety.md?raw';
+import dataPage from '../../../docs/v2/validation.md?raw';
+import evidencePage from '../../../docs/v2/reproduction.md?raw';
+import readinessPage from '../../../docs/v2/readiness.md?raw';
+import releasePage from '../../../docs/v2/release.md?raw';
+import prPage from '../../../docs/v2/PR-DRAFT.md?raw';
+import notesPage from '../../../docs/v2/RELEASE-DRAFT.md?raw';
 
 export interface DocSection {
   id: string;
@@ -16,29 +24,46 @@ export interface DocSection {
   content: string;
 }
 
-export const V2_GUIDES: Record<string, string> = {
-  'operations.md': 'v2-start',
-  'api.md': 'v2-api',
-  'safety.md': 'v2-safety',
-  'validation.md': 'v2-data',
-  'T84-operator.md': 'v2-demo',
-  'release.md': 'v2-release',
-};
-
-const current: DocSection[] = [
-  { id: 'v2-start', title: 'Start here', content: operations, tasks: ['T82','T84'],
+const guides = [
+  { id: 'v2-overview', file: 'overview.md', title: 'Tổng quan', content: overviewPage, tasks: ['T109'],
+    summary: 'Hướng dẫn sử dụng và phạm vi của ClearWay AI.' },
+  { id: 'v2-demo', file: 'T107-operator.md', title: 'Demo 5 phút', content: demoPage, tasks: ['T107'],
+    summary: 'Storyboard, ảnh và phiếu kiểm tra.' },
+  { id: 'v2-guide', file: 'user-guide.md', title: 'Hướng dẫn và FAQ', content: guidePage, tasks: ['T96–T102'],
+    summary: 'Thao tác điều phối, camera và phục hồi.' },
+  { id: 'v2-install', file: 'local-deployment.md', title: 'Cài đặt cục bộ', content: installPage, tasks: ['T108'],
+    summary: 'Cấu hình CPU, bảo trì và sao lưu.' },
+  { id: 'v2-start', file: 'operations.md', title: 'English guide', content: startPage, tasks: ['T108'],
     summary: 'Local setup, troubleshooting and replay checks.' },
-  { id: 'v2-api', title: 'API and mission states', content: api, tasks: ['T62','T78','T82'],
+  { id: 'v2-dossier', file: 'dossier.md', title: 'Hồ sơ kỹ thuật', content: dossierPage, tasks: ['T109'],
+    summary: 'Kiến trúc, GIS, nguồn dữ liệu và vòng đời.' },
+  { id: 'v2-api', file: 'api.md', title: 'API and mission states', content: apiPage, tasks: ['T62–T103'],
     summary: 'REST, operator signing, command lifecycle and WebSocket sequence.' },
-  { id: 'v2-safety', title: 'Safety and modes', content: safety, tasks: ['T74','T75','T77'],
-    summary: 'Readiness, recovery and bounded control inside SUMO.' },
-  { id: 'v2-data', title: 'Data and model cards', content: validation, tasks: ['T65–T71','T83'],
-    summary: 'Source rights, camera measurements, model limits and evidence.' },
-  { id: 'v2-demo', title: 'Demo 5 phút', content: operator, tasks: ['T84'],
-    summary: 'Tiếng Việt · Kịch bản và phiếu nghiệm thu ngoại tuyến.' },
-  { id: 'v2-release', title: 'Release checklist', content: release, tasks: ['T85'],
-    summary: 'Proposal, reproduction steps and remaining blockers.' },
-].map((item) => ({ ...item, category: 'V2 · Simulation', status: item.id === 'v2-release' ? 'PROPOSAL' : 'LOCAL' }));
+  { id: 'v2-safety', file: 'safety.md', title: 'Safety and modes', content: safetyPage, tasks: ['T74–T77'],
+    summary: 'Readiness and bounded control inside SUMO.' },
+  { id: 'v2-data', file: 'validation.md', title: 'Data and model cards', content: dataPage, tasks: ['T65–T92'],
+    summary: 'Camera rights, measurements and limitations.' },
+  { id: 'v2-evidence', file: 'reproduction.md', title: 'Huấn luyện và tái lập', content: evidencePage, tasks: ['T104–T105'],
+    summary: 'Dữ liệu, mô hình và so sánh ghép cặp.' },
+  { id: 'v2-readiness', file: 'readiness.md', title: 'Điều kiện phát hành', content: readinessPage, tasks: ['T106–T109'],
+    summary: 'Giới hạn, câu hỏi nghiên cứu và giấy phép.' },
+  { id: 'v2-release', file: 'release.md', title: 'Release checklist', content: releasePage, tasks: ['T109'],
+    summary: 'Requirements for reviewing a release.' },
+  { id: 'v2-pr', file: 'PR-DRAFT.md', title: 'Bản nháp PR', content: prPage, tasks: ['T109'],
+    summary: 'Duyệt thay đổi trong kho mã.' },
+  { id: 'v2-notes', file: 'RELEASE-DRAFT.md', title: 'Ghi chú phát hành nháp', content: notesPage, tasks: ['T109'],
+    summary: 'Phạm vi đề xuất của v0.2.0.' },
+];
+
+export const V2_GUIDES: Record<string, string> = Object.fromEntries(
+  guides.map(({ file, id }) => [file, id]),
+);
+
+const current: DocSection[] = guides.map(item => ({
+  ...item,
+  category: 'ClearWay AI · V2',
+  status: ['v2-readiness', 'v2-release', 'v2-pr', 'v2-notes'].includes(item.id) ? 'PROPOSAL' : 'LOCAL',
+}));
 
 export const DOCS_SECTIONS: DocSection[] = [
   ...current,
@@ -53,7 +78,7 @@ export const DOCS_SECTIONS: DocSection[] = [
     content: `
 # Introduction & System Overview
 
-**ClearWayAI** is an advanced 3D Digital Twin, Microscopic Traffic Simulation, and Multi-Intersection Pre-clearance system. It is engineered to solve one of urban emergency logistics' most critical problems: **reducing emergency vehicle (EV) transit delay while minimizing secondary traffic congestion and eliminating signal conflict risks**.
+**ClearWayAI** is an advanced 3D Digital Twin, Microscopic Traffic Simulation, and Multi-Intersection Pre-clearance system. It is engineered to solve one of urban emergency logistics' most critical problems: **reducing emergency vehicle (EV) transit delay while minimizing secondary traffic congestion and checking for signal conflicts**.
 
 > [!IMPORTANT]
 > **SIMULATION ONLY GUARANTEE:**  
@@ -82,9 +107,9 @@ export const DOCS_SECTIONS: DocSection[] = [
 ### The Urban Emergency Transit Bottleneck
 
 Traditional emergency vehicle preemption systems (such as optical strobe or siren acoustic detectors) suffer from three fatal flaws:
-- **Reactive Local Preemption:** Green lights are triggered only when the emergency vehicle is 50–100m away, when cross-street queues are already heavily stopped and cannot clear.
+Emergency vehicles can encounter queues at intersections.
 - **Upstream Spillback & Gridlock:** Clearing one intersection blindly often dumps traffic directly into an already clogged downstream junction.
-- **Severe Normal Traffic Starvation:** Prolonged green phases for priority vehicles disrupt network cycle coordination, causing cascading delays lasting 20–45 minutes.
+Longer greens can increase side traffic delays.
 
 ### The ClearWayAI Novelty: Predictive Moving-Horizon Pre-clearance
 
@@ -98,7 +123,7 @@ Where:
 - $T_{\\text{transition}}$: Mandatory yellow (3s), all-red (2s), and minimum pedestrian clearance intervals (5s).
 - $T_{\\text{buffer}}$: Calibrated safety margin against queue shockwave variance.
 
-By initiating pre-clearance precisely when needed—neither too early nor too late—the corridor opens just as the emergency vehicle arrives, achieving **0 emergency stops** and slashing transit time by **54.3%** while allowing cross streets to recover within 1.5 cycles.
+Pre-clearance attempts to reduce stops. Its effect depends on available capacity and the arrival window.
     `,
   },
   {
@@ -145,7 +170,7 @@ flowchart TD
 - **Single Source of Truth:** SUMO/TraCI (or recorded replay) serves as the primary clock and physical state authority.
 - **Fail-Safe Gateways:** AI models output *recommendations*; only the deterministic Safety Gateway can command signal phase switches.
 - **Deterministic Latency:** End-to-end control loop latency $<250\\text{ ms}$ from perception to actuation.
-- **Zero Cloud Dependence:** Complete stack executes self-contained on edge hardware (Jetson / x86 IPC).
+Use the local CPU profiles in the V2 installation guide.
     `,
   },
 
@@ -191,7 +216,7 @@ The ClearWayAI repository contains the following core packages:
 # Controller & Safety Gateway
 
 > [!IMPORTANT]
-> The Safety Gateway operates as a mathematically verified deterministic filter. Machine learning models never directly set signal phases.
+> The Safety Gateway checks plans before actuation in the simulator.
 
 ### 6 Inviolable Safety Invariants
 
@@ -213,7 +238,7 @@ The ClearWayAI repository contains the following core packages:
     content: `
 # Safety Modes & Fallback Invariants
 
-To guarantee physical safety and prevent unauthorized overrides, ClearWayAI defines four distinct operational modes:
+The MVP design described the following modes.
 
 | Mode | Actuation Target | Public Roads Permitted? | Data Source |
 | :--- | :--- | :---: | :--- |
@@ -266,7 +291,7 @@ Urban traffic in Vietnam exhibits heavy motorcycle density ($>70\\%$). We calibr
     content: `
 # 3D Digital Twin & WebGL Engine
 
-The digital twin viewport is built using **Three.js** and WebGL, rendering a real-time, 60 FPS interactive view of the corridor.
+The interactive view uses Three.js and WebGL. See T106 for measured frame rates.
 
 ### Core Visual Features
 - **4 Camera Presets:** \`ISO\` (Isometric 45° angle), \`TOP\` (Orthographic overhead view), \`CLOSE\` (Node stopline inspection), and \`CHASE\` (Locks onto emergency vehicle AMB-339).
@@ -339,7 +364,7 @@ $$Z_{\\text{three}} = -(Y_{\\text{sumo}} - Y_{\\text{origin}})$$
 
 $$\\theta_{\\text{three}} = -\\text{radians}(\\theta_{\\text{sumo}}) + \\frac{\\pi}{2}$$
 
-This transformation guarantees exact sub-centimeter alignment between microscopic TraCI positions and Three.js vehicle meshes.
+Check the projection and scene origin before comparing TraCI positions with meshes.
     `,
   },
   {
@@ -358,7 +383,7 @@ To scientifically validate that ClearWayAI improves clearance times without crea
 - **Side-by-Side 3D Playback:** The operator can toggle simultaneous split-view 3D renderings of:
   1. **Fixed-Time Baseline (B0):** Ambulance queues behind stopped cars; no pre-clearance.
   2. **ClearWay AI (B3):** Corridor queue is systematically flushed before ambulance arrival.
-- **Real-Time Differential Metrics:** Delta calculations on travel time (-54.3%), average vehicle delay (-42.6%), and stops (-58.2%).
+- **Differential metrics** compare travel time, delay and stops for the selected replay.
 - **Replay Service:** Seekable time scrubber supporting 0.5x, 1.0x, 2.0x, and 4.0x simulation replay rates.
     `,
   },
@@ -374,12 +399,12 @@ To scientifically validate that ClearWayAI improves clearance times without crea
     content: `
 # Traffic Datasets & Privacy Governance
 
-All computer vision models in ClearWayAI are trained under strict data governance protocols documented in \`DATA_GOVERNANCE.md\`.
+The MVP proposed collecting training data. See the current source registry and dataset cards for eligibility.
 
-### Data Scrubbing & Privacy Guarantees
-- Automated Gaussian blurring applied to all human faces and vehicle license plates.
-- Zero PII stored in dataset manifests.
-- Scene-based splits (Train/Val/Test divided by intersection location and recording day) strictly prevent data leakage across adjacent video frames.
+### Privacy review
+- Remove faces and license plates before sharing permitted data.
+- Exclude identifying information from shared manifests.
+- Check for leakage across related clips and days.
     `,
   },
   {
@@ -420,7 +445,7 @@ Clearance Time ($T_{\\text{clear}}$) is defined as the elapsed time from initiat
 ### Model Evaluation
 - **Tabular Baseline (XGBoost):** Fast inference ($<2\\text{ ms}$), evaluates snapshot queue length, motorcycle ratio, entry volume, and approach occupancy.
 - **Temporal Sequence Model (LSTM):** Evaluates a sliding temporal window of 20 seconds capturing shockwave propagation.
-- **Production Selection:** Both models achieve $R^2 > 0.88$ on holdout test sets, registered in the MLflow model registry catalog.
+See the V2 model cards for actual held-out results and deployment limits.
     `,
   },
   {
@@ -504,19 +529,19 @@ The Operations Dashboard in \`apps/web\` acts as the command center for traffic 
     content: `
 # Evaluation Methodology & Ablation
 
-To prove system efficacy scientifically, ClearWayAI benchmark experiments evaluate four algorithms across **10 independent random seeds** with Student-t 95% Confidence Intervals:
+The MVP compared travel time, stops and side traffic. See the V2 reproduction guide for the paired SUMO study, its design and limitations.
 
-| Baseline | Algorithm Description | Delay (s/veh) | Stops/km | EV Transit (s) | EV Stops |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **B0** | Fixed-Time Static Signals | $43.2 \\pm 2.1$ | $1.15 \\pm 0.08$ | $289.7 \\pm 14.2$ | $4.2 \\pm 0.6$ |
-| **B1** | Isolated Actuated Control | $36.8 \\pm 1.8$ | $0.92 \\pm 0.06$ | $234.1 \\pm 11.5$ | $2.8 \\pm 0.4$ |
-| **B2** | Coordinated Green Wave (Static) | $31.4 \\pm 1.5$ | $0.74 \\pm 0.05$ | $198.5 \\pm 9.8$ | $1.6 \\pm 0.3$ |
-| **B3 (Ours)**| **ClearWayAI Full-Stack** | **$24.8 \\pm 1.4$** | **$0.48 \\pm 0.04$** | **$132.4 \\pm 6.5$** | **$0.0 \\pm 0.0$** |
 
-### Statistical Rigor
-- Delay reduction of **-42.6%** ($p < 0.001$).
-- Emergency transit time reduction of **-54.3%** ($>150\\text{ s}$ saved).
-- Exactly **0 emergency vehicle stops** across all 10 evaluation seeds.
+
+
+
+
+
+
+
+
+
+
     `,
   },
   {
@@ -534,7 +559,7 @@ To prove system efficacy scientifically, ClearWayAI benchmark experiments evalua
 - **LED Driver:** 3x 74HC595 shift registers controlling 24 physical channels across 4 intersections.
 - **Hardware Fail-Safe Watchdog:** Onboard timer drops to autonomous fallback cycling within 2000ms if serial communication drops.
 - **Hardware MMU Interlock:** Circuit rejects conflicting green phases at the register level in $<1\\text{ ms}$.
-- **BOM Cost:** Complete 4-intersection bench assembled for **~343,300 VNĐ (~$13.78 USD)**.
+- Physical board acceptance is still pending.
 
 ### Docker Compose Quickstart
 \`\`\`bash
@@ -556,14 +581,7 @@ docker-compose ps
     content: `
 # Testing & Verification Gates
 
-ClearWayAI enforces strict multi-tier quality gates verified via \`python scripts/check_all.py\`:
-
-1. **Doc Links Verification:** Validates relative links across all 55 markdown documents.
-2. **System Spec & Schemas Invariants:** Validates Pydantic schemas and invariant rules.
-3. **Ruff Linter Check:** Strict zero-warning PEP 8 and code quality compliance.
-4. **Mypy Typecheck:** Full type safety across all FastAPI backend source files.
-5. **Pytest Test Matrix:** 66/66 automated tests passing across E2E pipelines, ML models, safety gateways, hardware bridges, and demo runners.
-6. **Frontend Production Build:** \`tsc && vite build\` passing cleanly without errors.
+Run the link, schema, Ruff, API typing and Python checks with the project check_all.py script. Test and build the web application separately. See T106 for the measured QA results.
     `,
   },
 
@@ -578,20 +596,20 @@ ClearWayAI enforces strict multi-tier quality gates verified via \`python script
     content: `
 # 60-Task Engineering Roadmap
 
-ClearWayAI's implementation roadmap spans 60 granular tasks organized into 10 developmental phases:
+This roadmap describes the original MVP. For current results and open questions see the V2 readiness guide.
 
-- **Phase A (Tasks 01–04, 21–22):** Monorepo, GitHub Governance, Documentation, Safety Specifications. [100% COMPLETE - 6/6]
-- **Phase B (Tasks 05–20):** UI Blueprint Locking, Three.js 3D Viewport, Vehicle Assets, Panel Components. [100% COMPLETE - 16/16]
-- **Phase C (Tasks 23–27):** SUMO Microscopic Network, Mixed Demand, Emergency Vehicle Modeling, Baselines B0–B2. [100% COMPLETE - 5/5]
-- **Phase D (Tasks 28–32):** Video Collection, Annotation Guides, YOLOv8 Fine-Tuning, ByteTrack, Traffic State Engine. [100% COMPLETE - 5/5]
-- **Phase E (Tasks 33–36):** Clearance Time Dataset Generation, XGBoost & LSTM Models, Model Registry & Fallbacks. [100% COMPLETE - 4/4]
-- **Phase F (Tasks 37–41):** Emergency Mission Simulator, Multi-Node Pre-clearance Scheduler, Signal Safety Gateway. [100% COMPLETE - 5/5]
-- **Phase G (Tasks 42–45):** FastAPI Backend, WebSocket Event Bus, Operations Dashboard, 2D Corridor Timeline. [100% COMPLETE - 4/4]
-- **Phase H (Tasks 46–48):** Multi-Intersection 3D WebGL World, SUMO-to-3D Sync, Split-View Comparison Engine. [100% COMPLETE - 3/3]
-- **Phase I (Tasks 49–52):** Explainable Telemetry Logs, End-to-End Testing, Scientific Ablation, Threat Modeling. [100% COMPLETE - 4/4]
-- **Phase J (Tasks 53–60):** VMS 3D Gantries, Physical ESP32 Bench, Video Demo Pitch, Docs Release, PPO RL Sandbox. [Task 53–56 VERIFIED]
 
-**Current Sprint Progress:** 56/60 Tasks Verified Complete (93.3% of Master Plan).
+
+
+
+
+
+
+
+
+
+
+
     `,
   },
   {
@@ -611,10 +629,10 @@ ClearWayAI's implementation roadmap spans 60 granular tasks organized into 10 de
 SUMO is configured with the sublane model (\`sublane=true\`), allowing realistic lateral filtering. YOLOv8 and ByteTrack compute Passenger Car Equivalents (PCE) dynamically.
 
 ### Q3: What happens if server communication is lost?
-The physical ESP32 microcontroller runs an independent hardware watchdog. If heartbeat drops for $>2.0\\text{ s}$, it automatically drops into local autonomous fixed-time cycling (INV-06).
+T107 checked loss of heartbeat in the ESP32 emulator only. The physical board still needs independent testing.
 
 ### Q4: Why use a Moving-Horizon Coordinator rather than End-to-End Deep RL?
-Moving-Horizon MPC provides provable mathematical safety constraints (INV-01 to INV-06), deterministic convergence in $<50\\text{ ms}$, and zero risk of phase hallucinations.
+Signal plans require independent safety checks. See the V2 safety guide.
     `,
   },
   {

@@ -12,7 +12,7 @@ Open apps/web/public/demo/index.html from disk with all six demo files in the sa
 npm run demo
 ```
 
-Open [the loopback player](http://127.0.0.1:4174/), select Phát and pause at 02:15. Both panels show SUMO time 54.5 s. B2 has a yellow arterial signal at B. V2 uses B4 with a green extension. The independent camera preview has a separate frame clock. The [operator guide](T84-operator.md) gives all 15 cues and a checklist.
+Open [the loopback player](http://127.0.0.1:4174/), select Phát and pause at 02:15. Both panels show SUMO time 54.5 s. B2 has a yellow arterial signal at B. V2 uses B4 with a green extension. The independent camera preview has a separate frame clock. The [operator guide](T107-operator.md) gives the timeline and a checklist.
 
 ## Interactive console
 
@@ -57,4 +57,4 @@ python -m simulation.experiments.benchmark_v2 --output simulation/output/my-t83
 python -m simulation.experiments.benchmark_v2 --output simulation/output/my-t83 --report-only
 ```
 
-[Benchmark methodology and confidence intervals](task-reports/T83.md) · [Model and sample limitations](validation.md) · [Release checks](release.md)
+[T105 reproduction](reproduction.md) · [Earlier T83 methodology and confidence intervals](task-reports/T83.md) · [Model and sample limitations](validation.md) · [Release checks](release.md)

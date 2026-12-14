@@ -1,5 +1,13 @@
 # Architecture Decision Records (ADRs)
 
+Đọc [ADR 0007](0007-source-clocks.md) trước khi ghép đồng hồ GIS, clip camera và SUMO. [Hướng dẫn V2](../../docs/v2/dossier.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_dispatch_safety_v2.py
+```
+
 ## V2 scope
 
 The [V2 architecture record](../v2/architecture.md) covers the implemented dispatch state machine and reviewed simulation path. [Deployment modes](../v2/safety.md) document remaining authorization and validation limits.
@@ -14,4 +22,3 @@ This directory documents the key architectural decisions made for the **ClearWay
 | [0004](0004-independent-safety-interlock.md) | Independent Signal Safety Gateway & MMU Interlock | Accepted | 2026-11-23 |
 | [0005](0005-mixed-motorcycle-sublane-model.md) | SUMO Sublane Model for Vietnamese Mixed Traffic | Accepted | 2026-11-23 |
 | [0006](0006-moving-horizon-emergency-preclearance.md) | Moving-Horizon Pre-Clearance vs Fixed Pre-Emption | Accepted | 2026-11-23 |
-

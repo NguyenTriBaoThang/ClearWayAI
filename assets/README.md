@@ -1,5 +1,13 @@
 # 🎨 ClearWayAI Brand & Media Assets Catalog
 
+Khi dùng lại ảnh, giữ thông tin tác giả và phân biệt tài sản thương hiệu với bằng chứng chụp từ bản chạy. [Hướng dẫn V2](../docs/v2/readiness.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_all_readmes_integrity.py
+```
+
 ## V2 scope
 
 [T84 screenshots](../docs/v2/task-reports/T84.md) are captures of isolated SUMO playback. Older dashboard artwork is visual reference material. For map attribution and replay rights see [T81](../docs/v2/task-reports/T81.md).
@@ -54,4 +62,3 @@ assets/
 ## 🛡️ License & Copyright
 
 All brand assets, icons, and illustrations are intellectual property of **Nguyễn Tri Bão Thắng** and released under the [MIT License](../LICENSE) for the ClearWayAI open-source project.
-

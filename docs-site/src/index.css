@@ -219,3 +219,18 @@ pre,
   header > button span, header kbd, header a span, header > div:first-child span:last-child { display: none !important; }
   .doc-prose h1 { font-size: 1.7rem; }
 }
+
+.doc-prose figure { margin: 1.4rem 0; }
+.doc-prose figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+.doc-prose figcaption {
+  margin-top: .6rem;
+  color: var(--text-secondary);
+  font-size: .9rem;
+  line-height: 1.5;
+}

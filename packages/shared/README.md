@@ -1,5 +1,13 @@
 # ClearWayAI Shared Domain Types (`packages/shared`)
 
+Biên dịch kiểu TypeScript với `npm --prefix packages/shared run build`. Kiểm tra hợp đồng REST riêng bằng OpenAPI. [Hướng dẫn V2](../../docs/v2/api.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_v2_release_docs.py
+```
+
 ## V2 scope
 
 The [T87 contract](../../docs/v2/contracts.md) exposes `ReviewRecord` and `readReviewRecord` from this package. The read-only projection keeps the seven V1/V2 record kinds separate. Build with `npm --prefix packages/shared run build` from the root.
@@ -40,6 +48,5 @@ packages/shared/
 
 ```bash
 # Build TypeScript declarations (.d.ts) and CommonJS output
-pnpm --filter @clearway/shared build
+npm --prefix packages/shared run build
 ```
-

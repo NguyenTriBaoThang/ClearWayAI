@@ -1,5 +1,13 @@
 # ClearWayAI - Baseline Signal Controllers & Benchmark Protocols (`simulation/baselines`)
 
+Các bộ đối chứng ban đầu có phạm vi riêng. Xem định nghĩa B0–B6 ở T105 trước khi so số liệu. [Hướng dẫn V2](../../docs/v2/task-reports/T105.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_baselines_and_benchmarks.py
+```
+
 ## V2 scope
 
 The [T83 runner](../experiments/benchmark_v2.py) maps the old B3ClearWayController to B2. V2 labels B3, B4 and B5 refer to dispatch-aware extensions, bounded gating and uncertainty checks respectively. Use [the paired report](../../docs/v2/task-reports/T83.md) when comparing policies.
@@ -53,24 +61,4 @@ flowchart TD
 
 ---
 
-## 3. Comparison Matrix: Baselines vs ClearWay AI
-
-| Strategy | Corridor Foresight | Queue Drainage | Cross-Street Delay | Post-Clearance Recovery |
-| :--- | :---: | :---: | :---: | :---: |
-| **B0 (Fixed-Time)** | ❌ None | ❌ None | Low | Nominal |
-| **B1 (Reactive Local)** | ❌ Isolated ($100\text{ m}$) | ❌ None | Moderate | ❌ Abrupt return |
-| **B2 (Corridor Coordination)** | ⚠️ Static Green-Wave | ❌ None | 🔴 **High ($> 45\text{ s}$)** | ❌ Prolonged desync |
-| **ClearWay AI (Proposed)** | ✅ **Moving-Horizon (Nodes A–D)** | ✅ **Predictive Pre-Clearance** | 🟢 **Low ($-19\%$)** | ✅ **Smooth Equilibrium** |
-
----
-
-## 4. Running Comparative Benchmarks
-
-```bash
-# Run 90-second benchmark comparison across all 3 baselines
-python simulation/baselines/benchmark_runner.py --scenario peak_emergency --duration 90
-
-# Export results to JSON
-python simulation/baselines/benchmark_runner.py --scenario peak_emergency --duration 90 --export simulation/baselines/results/peak_benchmark.json
-```
-
+[Matched results and limitations](../../docs/v2/task-reports/T105.md)

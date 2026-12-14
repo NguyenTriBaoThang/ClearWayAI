@@ -55,13 +55,20 @@ export const App: React.FC = () => {
 
   const currentSectionIndex = DOCS_SECTIONS.findIndex((s) => s.id === activeDocId);
   const currentSection = DOCS_SECTIONS[currentSectionIndex] || DOCS_SECTIONS[0];
+  const vi = currentSection.status !== 'VERIFIED' &&
+    !['v2-start', 'v2-api', 'v2-safety', 'v2-data', 'v2-release'].includes(activeDocId);
+  useEffect(() => {
+    document.documentElement.lang = vi ? 'vi' : 'en';
+    document.title = currentSection.title + ' · ClearWay AI';
+  }, [vi, currentSection]);
+
   const prevSection = currentSectionIndex > 0 ? DOCS_SECTIONS[currentSectionIndex - 1] : undefined;
   const nextSection = currentSectionIndex < DOCS_SECTIONS.length - 1 ? DOCS_SECTIONS[currentSectionIndex + 1] : undefined;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-primary)' }}>
       {/* Top Header */}
-      <Header
+      <Header vi={vi}
         theme={theme}
         onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         onOpenSearch={() => setIsSearchOpen(true)}
@@ -70,7 +77,7 @@ export const App: React.FC = () => {
 
       {/* Main Layout Area */}
       <div style={{ display: 'flex', flex: 1, position: 'relative' }}>
-        <Sidebar
+        <Sidebar vi={vi}
           sections={DOCS_SECTIONS}
           activeId={activeDocId}
           onSelect={handleSelectDoc}
@@ -78,7 +85,7 @@ export const App: React.FC = () => {
         />
 
         <main style={{ flex: 1, overflowX: 'hidden' }}>
-          <DocViewer
+          <DocViewer vi={vi}
             section={currentSection}
             onNavigate={handleSelectDoc}
             prevSection={prevSection}
@@ -88,7 +95,7 @@ export const App: React.FC = () => {
       </div>
 
       {/* Global Search Modal */}
-      <SearchModal
+      <SearchModal vi={vi}
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onSelect={handleSelectDoc}

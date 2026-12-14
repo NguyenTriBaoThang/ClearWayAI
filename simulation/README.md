@@ -1,5 +1,13 @@
 # ClearWayAI Microscopic Traffic Simulation (`simulation`)
 
+T105 so sánh B0–B6 bằng SUMO 1.29.0. Giữ nguyên seed, nhu cầu và tuyến khi ghép cặp. [Hướng dẫn V2](../docs/v2/reproduction.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_final_benchmark_v2.py
+```
+
 ## V2 scope
 
 Rebuild the [integrated demo](../docs/v2/task-reports/T107.md) from the repository root with `python -m simulation.experiments.export_integrated_demo`. The exporter verifies the pinned SUMO pair and uses the registered local YOLO11s weights on the project-owned clip. Offline viewers need only the six portable demo files.
@@ -47,14 +55,7 @@ simulation/
 
 ---
 
-## 3. Running Simulations
-
-```bash
-# Run simulation step via CLI (requires SUMO installed)
-python -m simulation.traci.manager --scenario peak --seed 42
-```
-
----
+## 3. Local network
 
 ### Điện Biên Phủ, Ho Chi Minh City (T79)
 
@@ -83,39 +84,9 @@ Provides standardized signal controllers for fair, reproducible scientific bench
 
 ---
 
-## 5. Scientific Benchmark Evaluator (`simulation/experiments`)
+## Earlier experiments
 
-Managed via `simulation/experiments/scientific_evaluator.py`:
-- Automates multi-seed, multi-scenario Monte Carlo runs comparing B0, B1, B2, and ClearWay AI.
-- Evaluates 6 core metrics:
-  1. Emergency Vehicle Corridor Travel Time ($s$)
-  2. Number of Complete Emergency Vehicle Stops ($stops$)
-  3. Average Emergency Vehicle Travel Speed ($km/h$)
-  4. Average Cross-Street Private Vehicle Delay ($s$)
-  5. Cross-Street Maximum Queue Spillback ($m$)
-  6. Signal Safety Invariants (INV-01 to INV-06) Compliance Rate ($pct$)
-- Emits publication-grade JSON reports and tabular summaries.
-
-```bash
-# Execute scientific benchmark evaluation across all 4 controllers
-python simulation/experiments/scientific_evaluator.py --scenario peak --seeds 42,43,44
-```
-
----
-
-## 6. Live Demo Scenario Orchestrator (`demo_scenario_runner.py`)
-
-Managed via `simulation/experiments/demo_scenario_runner.py`:
-- Orchestrates multi-act demonstration runs (`docs/DEMO_SCENARIOS.md`):
-  - **Act 1:** Congested Arterial Baseline ($t = 0\text{--}30\text{s}$)
-  - **Act 2:** Emergency Vehicle Dispatch & Predictive JIT Clearing ($t = 30\text{--}80\text{s}$)
-  - **Act 3:** Post-Clearance Smooth Recovery & Civil De-escalation ($t = 80\text{--}120\text{s}$)
-- Ingests real-time VMS advisory states, MMU safety gating, and ESP32 telemetry, saving a timeline JSON replay (`demo_timeline.json`).
-
-```bash
-# Execute automated demo run
-python simulation/experiments/demo_scenario_runner.py --output demo_timeline.json
-```
+`scientific_evaluator` and `demo_scenario_runner` belong to the earlier MVP. For the current comparison use [T105](../docs/v2/task-reports/T105.md) and for the offline player use [T107](../docs/v2/T107-operator.md).
 
 ## Paired shadow replay (T80)
 
@@ -168,4 +139,3 @@ python -m simulation.experiments.benchmark_v2 --output $out
 For a smaller run, add `--cases medium route_change --seeds 83 84`. The runner writes one JSON line per attempt. If any vehicle is unfinished after 420 s, a second pass allows 840 s for all six policies in that block. Both logs remain on disk. Use `--extend-incomplete` to finish eligible blocks after an initial pass. Use `--report-only` to regenerate tables and plots from saved logs without invoking SUMO. Both options take the same `--output` directory. Missing, failed or unmatched trials and observed collisions produce a nonzero exit. Unavailable readiness values remain blank.
 
 The [T83 report](../docs/v2/task-reports/T83.md) explains the policy mapping, observed data, paired intervals and limitations. The B2 label in this experiment refers to the previous ClearWay controller, implemented by `B3ClearWayController` in the original baseline package.
-

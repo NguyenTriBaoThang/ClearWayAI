@@ -1,5 +1,13 @@
 # ClearWayAI Data Subsystem (`data`)
 
+Ghi nguồn, quyền, thời điểm và phiên bản cho từng tập. Thiếu quan sát được giữ nguyên, không điền số 0. [Hướng dẫn V2](../docs/v2/validation.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_data_governance_and_video.py
+```
+
 ## V2 scope
 
 The [T91 SUMO dataset](../simulation/experiments/plan_clearance_episodes.json) groups four plans per seed and records right-censored observations with a null clearance time. [Schema and split](../models/clearance/plan_v2/MODEL_CARD.md)
@@ -51,53 +59,6 @@ data/
 
 ---
 
-## 2. Privacy & Video Governance (Decree 13/2023/ND-CP)
+## Kiểm tra dữ liệu
 
-ClearWayAI operates under a strict **Zero-PII (Personally Identifiable Information) Invariant**:
-
-- **Mandatory Anonymization:** Every physical video feed (`provenance="OFFLINE_VIDEO"`) must have all human faces and vehicle license plates blurred/redacted prior to model training or persistent storage.
-- **Retention Tiers:** Raw unscrubbed footage in `data/raw/` is encrypted and purged within a maximum of **14 calendar days**. Anonymized datasets may be retained indefinitely.
-- **Cryptographic Chain of Custody:** Each ingest file is hashed with SHA-256 for both raw quarantine ingress and anonymized delivery.
-- **Data Provenance:** Every sample is labeled explicitly:
-  - `OFFLINE_VIDEO`: Anonymized physical field camera recording.
-  - `SUMO_SIMULATED`: Generated from SUMO / digital twin traffic dynamics.
-  - `DEMO_FIXTURE`: Static mock fixture for frontend offline development.
-  - `SHADOW_ADVISORY`: Real-time passive observation feed.
-  - `LIVE_CONNECTED`: Edge-connected production controller.
-
----
-
-## 3. Tooling & Validation Usage
-
-The V2 HCMC pilot contains a frozen replay test session and a source-by-source inventory of field data permissions. Run `python -m data.scripts.validate_hcmc_pilot` from the repository root to verify its manifest, labels, ROI and split integrity. Add `--evaluate` in the model-enabled environment to score the registered YOLO11s baseline. The collection plan, private-release format and annotation definitions are in the [dataset card](pilots/hcmc_v2/DATASET_CARD.md) and [annotation guide](pilots/hcmc_v2/ANNOTATION_GUIDE.md).
-
-Run `python -m data.scripts.audit_camera_sources` from the repository root to validate the
-camera registry and check the selected local replay against its SHA-256 digest. The
-default command runs offline. Add `--check-documents` to check the two public documentation
-pages once each. The reviewed permissions and fallback selection are recorded in the
-[T65 source audit](../docs/v2/source_audit.md) and [sample registry](cameras/registry.json).
-
-### 3.1 Validate All Video Ingestion Manifests
-```bash
-python data/scripts/validate_manifests.py --manifest-dir data/manifests
-```
-
-### 3.2 Audit Dataset for Zero Data Leakage & YOLO Labels
-```bash
-python data/scripts/check_dataset_leakage.py --splits-json data/splits/splits.json
-```
-
-### 3.3 Partition Scenes Without Leakage
-```bash
-python data/scripts/split_dataset.py --output-splits data/splits/splits.json
-```
-
-### 3.4 Verify Single Manifest Decree 13 Compliance
-```bash
-python data/scripts/anonymize.py --check-manifest data/manifests/manifest_hcmc_d1_peak.json
-```
-
-### 3.5 Compute SHA-256 File Digest
-```bash
-python data/scripts/anonymize.py --hash data/manifests/manifest_hcmc_d1_peak.json
-```
+Các manifest mẫu mô tả cấu trúc. Quyền sử dụng phải được xác minh riêng. Xem [thẻ tập ảnh](pilots/yolo_v2/DATASET_CARD.md) và [quy trình quan sát](../docs/v2/shadow-pilot.md). Kiểm tra bản ghi trùng và phân tách nguồn trước khi đánh giá. Không lưu khuôn mặt, biển số hoặc khóa truy cập trong hồ sơ chia sẻ.

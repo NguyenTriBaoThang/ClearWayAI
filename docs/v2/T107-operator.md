@@ -19,6 +19,18 @@
 | 03:20–04:20 | Xe rời hiện trường đi bệnh viện. V2 hiển thị thời gian hai chặng 25 và 63,5 giây, không cộng 10 giây đón người. |
 | 04:20–05:00 | V1 hiển thị 81,5 và 105 giây. Kiểm tra cả hai lượt hết xe, đồng thời đọc hàng chờ nhánh cực đại 8 và 14 xe. Có thể phát lại từ đầu. |
 
+## Storyboard và lời dẫn
+
+![Đối chiếu lúc 02:15 · Đèn B trên trục chính và LED giả lập V2 cùng xanh.](task-reports/T107/pair.png)
+
+- **Mở đầu** · “Hai phương án chạy trên cùng nhu cầu. Hai ETA trên bản đồ thuộc đồ thị địa lý, còn đồng hồ dưới xe thuộc mạng SUMO rút gọn.”
+- **Giữa phim** · “Tại A, V2 hoãn rẽ 6 giây. Tại B, V2 tăng pha xả 6 giây. READY chỉ áp dụng cho lần kiểm tra cục bộ.”
+- **Kết phim** · “Xe đến sớm hơn trong lượt này, nhưng hàng chờ nhánh cực đại tăng từ 8 lên 14 xe. Để so sánh trên nhiều seed, hãy xem bảng T105.”
+
+![Kết thúc lúc 05:00 · Thời gian hai chặng và hàng chờ nhánh trong một lượt seed 84.](task-reports/T107/finish.png)
+
+[15 mốc ghi hình](task-reports/T107/capture.json) · [Kết quả nhiều seed](reproduction.md) · [Điều kiện phát hành](readiness.md)
+
 ## Phiếu kiểm tra
 
 - [ ] Không kết nối mạng, mở được bản ghi và chuyển ngôn ngữ không mất mốc.

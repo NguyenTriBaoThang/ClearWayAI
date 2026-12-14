@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [T109](docs/v2/task-reports/T109.md) updates all project READMEs and the Vietnamese-first documentation portal with T107 screenshots, a user guide, technical dossier, source and clock decisions, model and dataset cards, paired T105 results, and local PR and release drafts. [Release blockers](docs/v2/readiness.md) remain open.
+
 - Added [T108 local deployment](docs/v2/local-deployment.md) with pinned CPU dependencies, loopback-only OBSERVE, SIMULATION and REPLAY profiles, versioned synthetic SQLite fixtures, backup and restore, health probes, JSON logs and HTTP metrics. Added a reproducible standalone replay ZIP and restart checks.
 
 - Added the [T107 integrated demo](docs/v2/task-reports/T107.md) with synchronized 3D SUMO replays, local graph ETAs, independent camera inference, mock VMS/V2X messages and four emulated ESP32 signal heads. Includes a five-minute browser recording and a Vietnamese operator checklist. Physical integration remains unverified.

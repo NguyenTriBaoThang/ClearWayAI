@@ -10,13 +10,10 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 def check_markdown_links():
     md_files = []
-    for root, _dirs, files in os.walk(REPO_ROOT):
-        # Skip node_modules, .venv, dist, .git
-        if any(
-            ignored in root
-            for ignored in ["node_modules", ".venv", "dist", ".git", ".pytest_cache"]
-        ):
-            continue
+    ignored = {"node_modules", "dist", ".git", ".pytest_cache"}
+    for root, dirs, files in os.walk(REPO_ROOT):
+        # Prune before descent, without hiding project paths such as "district".
+        dirs[:] = [name for name in dirs if name not in ignored and not name.startswith(".venv")]
         for file in files:
             if file.endswith(".md"):
                 md_files.append(os.path.join(root, file))

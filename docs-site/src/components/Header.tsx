@@ -2,13 +2,14 @@ import React from 'react';
 import { Search, Sun, Moon, Activity, Menu, GitBranch } from 'lucide-react';
 
 interface HeaderProps {
+  vi: boolean;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onToggleMobileSidebar: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
+export const Header: React.FC<HeaderProps> = ({ vi,
   theme,
   onToggleTheme,
   onOpenSearch,
@@ -42,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
             padding: '4px',
             display: 'none', // Shown on small screens via CSS
           }}
-          title="Toggle Navigation"
+          title={vi ? 'Mở hoặc đóng mục lục' : 'Toggle Navigation'}
         >
           <Menu size={22} />
         </button>
@@ -85,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Global Search Bar (Trigger) */}
       <button
         onClick={onOpenSearch}
-        aria-label="Search documentation"
+        aria-label={vi ? 'Tìm tài liệu' : 'Search documentation'}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -103,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
         }}
       >
         <Search size={15} color="var(--accent-cyan)" />
-        <span style={{ flex: 1, textAlign: 'left' }}>Search documentation...</span>
+        <span style={{ flex: 1, textAlign: 'left' }}>{vi ? 'Tìm tài liệu…' : 'Search documentation…'}</span>
         <kbd
           style={{
             backgroundColor: 'var(--bg-tertiary)',
@@ -134,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
             color: 'var(--text-primary)',
             cursor: 'pointer',
           }}
-          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          title={vi ? (theme === 'dark' ? 'Bật nền sáng' : 'Bật nền tối') : theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
         >
           {theme === 'dark' ? <Sun size={17} color="#ffd166" /> : <Moon size={17} color="#38bdf8" />}
         </button>

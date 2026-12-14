@@ -1,5 +1,13 @@
 # ClearWayAI Coordination & Safety Controller (`controller`)
 
+Kiểm tra điều kiện thoát, hạn hiệu lực và phục hồi. Mọi đề xuất điều khiển trong SUMO đều phải qua Signal Safety Gateway. [Hướng dẫn V2](../docs/v2/safety.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_signal_safety_gateway.py
+```
+
 ## V2 scope
 
 [Dispatch recovery](../docs/v2/task-reports/T98.md) keeps the mission, active route identity, original deadline, released segments and accepted sequence on disk. The in-memory planner rebuilds its view after a restart. A fresh position and new evidence are required for priority. The [watchdog replay](../simulation/experiments/evaluate_watchdog.py) checks the already reviewed signal program and side queues in isolated SUMO.
@@ -369,4 +377,3 @@ Managed via `controller/security/`:
 - **STRIDE Threat Modeling:** Systematic mitigation against Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege.
 - **HMAC-SHA256 Authenticity:** Every priority preemption request emitted by emergency vehicles is signed with a dynamic HMAC token.
 - **Anti-Replay Nonce Window:** Rejects priority messages with timestamps drifting $> 2.0\text{s}$ or repeated nonces to prevent replay attacks.
-

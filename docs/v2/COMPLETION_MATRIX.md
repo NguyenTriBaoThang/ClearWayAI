@@ -52,4 +52,5 @@
 | **T106** | FULL SYSTEM QA | G | T98, T100, T101, T102, T103, T105 | **FAIL** · E2E passed, release **BLOCKED** by open P0s, rendering and dependency findings | [T106.md](task-reports/T106.md) |
 | **T107** | INTEGRATED 3D, CAMERA & ESP32 DEMO | H | T84, T96, T99, T100, T102, T106 | **PASS** offline replay and emulator · physical ESP32 and live camera **BLOCKED_EXTERNAL** | [T107.md](task-reports/T107.md) |
 | **T108** | DEPLOYMENT, INSTALLER & OBSERVABILITY | H | T103, T106, T107 | **PASS** local Windows CPU profiles and portable replay · Linux runtime unverified, release **BLOCKED** | [T108.md](task-reports/T108.md) |
-| **T109–T110** | Documentation & Final Release | H | See task plan | PENDING | — |
+| **T109** | TECHNICAL DOCUMENTATION & README | H | T85, T105, T107, T108 | **PASS** local documentation and checks · release **BLOCKED** | [T109.md](task-reports/T109.md) |
+| **T110** | Final Release | H | See task plan | PENDING | — |

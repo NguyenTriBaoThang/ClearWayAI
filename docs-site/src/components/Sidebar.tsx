@@ -3,13 +3,14 @@ import { DocSection } from '../data/docsContent';
 import { BookOpen, CheckCircle, Clock } from 'lucide-react';
 
 interface SidebarProps {
+  vi: boolean;
   sections: DocSection[];
   activeId: string;
   onSelect: (id: string) => void;
   isOpenMobile?: boolean;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
+export const Sidebar: React.FC<SidebarProps> = ({ vi,
   sections,
   activeId,
   onSelect,
@@ -66,13 +67,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)' }}>ClearWay AI</span>
-          <span style={{ fontSize: '0.65rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>v0.2.0 · Proposed</span>
+          <span style={{ fontSize: '0.65rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>v0.2.0 · {vi ? 'Đề xuất' : 'Proposed'}</span>
         </div>
       </div>
 
       <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>
         <BookOpen size={14} color="var(--accent-cyan)" />
-        <span>Documentation Topics</span>
+        <span>{vi ? 'Mục lục' : 'Documentation Topics'}</span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>

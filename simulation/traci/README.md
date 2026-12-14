@@ -1,5 +1,13 @@
 # ClearWayAI - SUMO / TraCI Simulation Adapter (`simulation/traci`)
 
+Đọc vị trí và pha tại cùng giây SUMO. Khi phát lại, giữ riêng đồng hồ video và đồng hồ mô phỏng. [Hướng dẫn V2](../../docs/v2/T107-operator.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_traci_adapter_and_replay.py
+```
+
 ## V2 scope
 
 The [T84 player](../../docs/v2/T84-operator.md) reads recorded frames and requires no TraCI connection. [T83](../../docs/v2/task-reports/T83.md) runs local SUMO subprocesses and compares their traffic-light logs against reviewed programs.
@@ -58,43 +66,4 @@ flowchart TD
 
 ---
 
-## 3. CLI Usage & Headless Simulation Runs
-
-```bash
-# Run a 30-second headless simulation and export to JSONL
-python simulation/traci/run_simulation.py --scenario peak_emergency --duration 30 --export simulation/traci/logs/peak_30s.jsonl
-
-# Run a quick 10-second test
-python simulation/traci/run_simulation.py --scenario normal --duration 10
-```
-
----
-
-## 4. Python API Example
-
-```python
-from pathlib import Path
-from simulation.traci.manager import SimulationManager
-from simulation.traci.snapshot_exporter import SnapshotExporter
-from simulation.traci.replay_controller import ReplayController
-
-# 1. Initialize and run simulation
-mgr = SimulationManager(config_path="simulation/scenarios/corridor_peak_emergency.sumocfg")
-mgr.start()
-
-snapshots = []
-for _ in range(100):  # 10.0 seconds at dt=0.1s
-    snap = mgr.step(dt=0.1)
-    snapshots.append(snap)
-mgr.stop()
-
-# 2. Export snapshots to JSONL
-SnapshotExporter.export_jsonl(snapshots, "simulation/traci/logs/session.jsonl")
-
-# 3. Load into ReplayController
-replay = ReplayController()
-replay.load_log("simulation/traci/logs/session.jsonl")
-replay.seek(5.0)  # Jump to t=5.0s
-current_snap = replay.get_current_snapshot()
-```
-
+[Recorded pair and time alignment](../../docs/v2/task-reports/T107.md)

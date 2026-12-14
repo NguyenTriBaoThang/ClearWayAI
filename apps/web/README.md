@@ -1,5 +1,13 @@
 # ClearWayAI Web Application (`apps/web`)
 
+Thử VI và EN, dừng phát ở 02:15 và so đèn B. Trình phát Canvas ngoại tuyến và dashboard WebGL có cách đo hiệu năng khác nhau. [Hướng dẫn V2](../../docs/v2/user-guide.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_integrated_demo_v2.py
+```
+
 ## Kiểm thử trình duyệt
 
 Chạy `node apps/web/tests/traffic-routing.mjs --qa` từ gốc kho mã sau khi build. [T106](../../docs/v2/task-reports/T106.md) ghi lại môi trường, kịch bản, ảnh, số đo và các lỗi đang chặn phát hành.
@@ -102,22 +110,16 @@ apps/web/
 
 ---
 
-## 3. Running Locally
+## 3. Local checks
 
 ```bash
-# Start Vite development server (port 3000)
-pnpm --filter clearway-web dev
-
-# Build production bundle to dist/
-pnpm --filter clearway-web build
-
-# Preview production build locally
-pnpm --filter clearway-web preview
+npm --prefix apps/web test
+npm --prefix apps/web run build
 ```
 
----
+[Local server profiles](../../docs/v2/local-deployment.md) · [Measured rendering limits](../../docs/v2/task-reports/T106.md)
 
-## 4. 3D Digital Twin Guarantees
+## 4. 3D Digital Twin features
 
 - **True WebGL Canvas:** Renders a genuine Three.js WebGL canvas with perspective isometric camera, ground grid, directional lighting, and active FPS counter.
 - **1,000m Arterial Corridor World:** Full procedural 3D model spanning 5th Avenue across 4 sequential intersections (Node A: Maple St 0m, Node B: Oak St / INT-0457 250m, Node C: Pine St 500m, Node D: Elm St 750m) and the Metropolitan Trauma Center Hospital (850m).
@@ -131,4 +133,3 @@ pnpm --filter clearway-web preview
 - **Corridor Camera Presets:** Smooth lerp transitions between full corridor overview (`corridor`), individual intersection close-ups (`nodeA`, `nodeB`, `nodeC`, `nodeD`), trauma center (`hospital`), and vehicle chase (`chase`).
 - **No Fake Overlays:** Strictly does not use static screenshots or stock images as pseudo-3D scene representations.
 - **Unimplemented Routes:** Routes without connected backend modules display a clear `STATUS: NOT_IMPLEMENTED` card indicating the scheduled roadmap task.
-

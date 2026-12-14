@@ -1,5 +1,13 @@
 # ClearWayAI Backend API (`apps/api`)
 
+Chạy một worker trên loopback. Đối chiếu đường dẫn V2 với OpenAPI và kiểm tra quyền ghi trước khi tạo nhiệm vụ. [Hướng dẫn V2](../../docs/v2/api.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_v2_release_docs.py
+```
+
 ## V2 scope
 
 Use the [local profile launcher](../../docs/v2/local-deployment.md) for the locked CPU runtime. Check `/health` for liveness and `/ready` for the journal, monitor, safety checks and synthetic database. `/metrics` exposes aggregate HTTP counters and timing. The local launcher writes JSON request logs without raw URLs or payloads.
@@ -125,23 +133,9 @@ apps/api/
 
 ---
 
-## 4. Running Locally
+## Local profiles
 
-```bash
-# Start server with live reload on port 8000
-python -m uvicorn apps.api.src.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-- **Interactive API Docs (Swagger):** `http://localhost:8000/docs`
-- **ReDoc Documentation:** `http://localhost:8000/redoc`
-
----
-
-## 5. Automated Tests
-
-```bash
-python -m pytest apps/api/tests/ -v
-```
+Follow [T108](../../docs/v2/local-deployment.md) to start the API on 127.0.0.1 and verify readiness. Use an isolated database for each profile.
 
 ## Camera ingestion (T66)
 

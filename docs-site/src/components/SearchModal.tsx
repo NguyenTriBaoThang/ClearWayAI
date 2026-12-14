@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, ArrowRight, BookOpen } from 'lucide-react';
-import { DOCS_SECTIONS, DocSection } from '../data/docsContent';
+import { DOCS_SECTIONS } from '../data/docsContent';
 
 interface SearchModalProps {
+  vi: boolean;
   isOpen: boolean;
   onClose: () => void;
   onSelect: (id: string) => void;
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelect }) => {
+export const SearchModal: React.FC<SearchModalProps> = ({ vi, isOpen, onClose, onSelect }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,15 +32,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
 
   if (!isOpen) return null;
 
-  const results = query.trim()
-    ? DOCS_SECTIONS.filter(
-        (sec) =>
-          sec.title.toLowerCase().includes(query.toLowerCase()) ||
-          sec.category.toLowerCase().includes(query.toLowerCase()) ||
-          sec.summary.toLowerCase().includes(query.toLowerCase()) ||
-          sec.content.toLowerCase().includes(query.toLowerCase())
-      )
-    : [];
+  const normalize = (value: string) => value.toLowerCase().normalize('NFD')
+    .replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+  const term = normalize(query.trim());
+  const results = term ? DOCS_SECTIONS.filter(sec =>
+    [sec.title, sec.category, sec.summary, ...sec.tasks, sec.content]
+      .some(value => normalize(value).includes(term))
+  ) : [];
 
   return (
     <div
@@ -86,7 +85,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search keywords, tasks, formulas, or architecture..."
+            aria-label={vi ? 'Tìm tài liệu' : 'Search documentation'}
+            placeholder={vi ? 'Tìm theo từ khóa hoặc mã công việc…' : 'Search keywords or tasks…'}
             style={{
               flex: 1,
               background: 'transparent',
@@ -113,22 +113,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
         <div style={{ maxHeight: '360px', overflowY: 'auto', padding: '10px 14px' }}>
           {query.trim() === '' ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              Type a search query (e.g., <code>pre-clearance</code>, <code>SUMO</code>, <code>Three.js</code>, <code>T07</code>)
+              {vi ? 'Thử tìm' : 'Try searching for'} <code>pre-clearance</code>, <code>SUMO</code>, <code>Three.js</code>, <code>T07</code>
             </div>
           ) : results.length === 0 ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-              No documentation pages found for "{query}".
+              {vi ? 'Không tìm thấy tài liệu cho' : 'No documentation pages found for'} "{query}".
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {results.map((res) => (
-                <div
+                <button
+                  type="button"
                   key={res.id}
                   onClick={() => {
                     onSelect(res.id);
                     onClose();
                   }}
                   style={{
+                    textAlign: 'left',
                     padding: '10px 14px',
                     borderRadius: '8px',
                     backgroundColor: 'var(--bg-primary)',
@@ -143,14 +145,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                       <BookOpen size={13} color="var(--accent-cyan)" />
                       <strong style={{ fontSize: '0.88rem', color: 'var(--text-primary)' }}>{res.title}</strong>
-                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>in {res.category}</span>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{vi ? 'trong' : 'in'} {res.category}</span>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                       {res.summary}
                     </p>
                   </div>
                   <ArrowRight size={15} color="var(--accent-cyan)" style={{ flexShrink: 0, marginLeft: '12px' }} />
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -168,8 +170,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             justifyContent: 'space-between',
           }}
         >
-          <span>Navigate with mouse or keyboard</span>
-          <span>ESC to close</span>
+          <span>{vi ? 'Dùng Tab và Enter để chọn' : 'Navigate with Tab and Enter'}</span>
+          <span>{vi ? 'Đóng bằng Esc' : 'ESC to close'}</span>
         </div>
       </div>
     </div>

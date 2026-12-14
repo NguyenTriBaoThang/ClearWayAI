@@ -1,5 +1,13 @@
 # ClearWayAI - SUMO 4-Node Arterial Corridor Network (`simulation/sumo`)
 
+Dùng SUMO và netconvert cùng phiên bản. Kiểm tra hướng làn và liên kết trước khi chạy thử. [Hướng dẫn V2](../../docs/v2/dossier.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_sumo_network.py
+```
+
 ## V2 scope
 
 The [T83 fixture](../../docs/v2/task-reports/T83.md) uses corridor_4node. The [T80 HCMC shadow pair](../../docs/v2/task-reports/T80.md) uses different geometry without a T74 turn grant. Use SUMO 1.29.0 and netconvert for the pinned checks.
@@ -97,4 +105,3 @@ Generated files:
 - `corridor_4node.det.xml`: E1 and E2 detector layouts.
 - `corridor_4node.sumocfg`: Master SUMO configuration file.
 - `corridor_4node.net.xml`: Compiled, valid SUMO network XML verified via `sumolib`.
-

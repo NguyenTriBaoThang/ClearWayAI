@@ -2,14 +2,23 @@ import React, { useState } from 'react';
 import { DocSection, V2_GUIDES } from '../data/docsContent';
 import { Copy, Check, ChevronRight, AlertTriangle, ShieldCheck, Tag, ArrowLeft, ArrowRight } from 'lucide-react';
 
+import pair from '../../../docs/v2/task-reports/T107/pair.png';
+import finish from '../../../docs/v2/task-reports/T107/finish.png';
+
+const screenshots: Record<string, string> = {
+  'task-reports/T107/pair.png': pair,
+  'task-reports/T107/finish.png': finish,
+};
+
 interface DocViewerProps {
+  vi: boolean;
   section: DocSection;
   onNavigate: (id: string) => void;
   prevSection?: DocSection;
   nextSection?: DocSection;
 }
 
-export const DocViewer: React.FC<DocViewerProps> = ({
+export const DocViewer: React.FC<DocViewerProps> = ({ vi,
   section,
   onNavigate,
   prevSection,
@@ -72,7 +81,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
                 }}
               >
                 {copiedCode === fullCode ? <Check size={12} color="var(--accent-emerald)" /> : <Copy size={12} />}
-                {copiedCode === fullCode ? 'Copied' : 'Copy'}
+                {copiedCode === fullCode ? (vi ? 'Đã chép' : 'Copied') : (vi ? 'Sao chép' : 'Copy')}
               </button>
               <pre>
                 <code>{fullCode}</code>
@@ -105,6 +114,19 @@ export const DocViewer: React.FC<DocViewerProps> = ({
               )}</tbody>
             </table>
           </div>
+        );
+        return;
+      }
+      const photo = line.match(/^!\[([^\]]+)\]\(([^)]+)\)$/);
+      if (photo && screenshots[photo[2]]) {
+        const src = screenshots[photo[2]];
+        elements.push(
+          <figure key={idx}>
+            <a href={src} target="_blank" rel="noreferrer">
+              <img src={src} alt={photo[1]} width="1600" height="900" />
+            </a>
+            <figcaption>{photo[1]}</figcaption>
+          </figure>
         );
         return;
       }
@@ -146,12 +168,17 @@ export const DocViewer: React.FC<DocViewerProps> = ({
       if (line.startsWith('> ')) {
         elements.push(
           <blockquote key={idx} style={{ borderLeft: '3px solid var(--accent-cyan)', paddingLeft: '12px', margin: '8px 0', color: 'var(--text-secondary)' }}>
-            {line.replace('> ', '')}
+            {inline(line.slice(2))}
           </blockquote>
         );
         return;
       }
 
+      const step = line.match(/^(\d+)\. (.+)$/);
+      if (step) {
+        elements.push(<p key={idx}><strong>{step[1]}. </strong>{inline(step[2])}</p>);
+        return;
+      }
       // Unordered lists
       if (line.startsWith('- ')) {
         elements.push(<li key={idx}>{inline(line.slice(2))}</li>);
@@ -198,7 +225,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Tag size={13} color="var(--accent-cyan)" />
-          <span style={{ color: 'var(--text-muted)' }}>Tasks:</span>
+          <span style={{ color: 'var(--text-muted)' }}>{vi ? 'Công việc' : 'Tasks'}</span>
           {section.tasks.map((t) => (
             <span
               key={t}
@@ -220,7 +247,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
         <div style={{ color: 'var(--border-color)' }}>|</div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ color: 'var(--text-muted)' }}>Scope</span>
+          <span style={{ color: 'var(--text-muted)' }}>{vi ? 'Phạm vi' : 'Scope'}</span>
           <span
             style={{
               padding: '2px 8px',
@@ -261,7 +288,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
 
       {/* Main Prose Article */}
       <article className="doc-prose">
-        {archived && <blockquote>Historical MVP documentation. For current routes, measurements and limitations, see <a href="#v2-start">ClearWay V2</a>.</blockquote>}
+        {archived && <blockquote>Historical MVP documentation. For current routes, measurements and limitations, see <a href="#v2-overview">ClearWay V2</a>.</blockquote>}
         {renderFormattedContent(section.content)}
       </article>
 
@@ -296,7 +323,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
           >
             <ArrowLeft size={16} color="var(--accent-cyan)" />
             <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Previous</div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{vi ? 'Trang trước' : 'Previous'}</div>
               <strong>{prevSection.title}</strong>
             </div>
           </button>
@@ -320,7 +347,7 @@ export const DocViewer: React.FC<DocViewerProps> = ({
             }}
           >
             <div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Next</div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{vi ? 'Trang sau' : 'Next'}</div>
               <strong>{nextSection.title}</strong>
             </div>
             <ArrowRight size={16} color="var(--accent-cyan)" />

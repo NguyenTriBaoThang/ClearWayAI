@@ -1,5 +1,13 @@
 # ClearWayAI Physical Demonstration Bench (`hardware`)
 
+T107 chỉ dùng bộ giả lập ESP32. Kiểm tra ánh xạ đèn và mất heartbeat trong bộ nhớ. Chưa nghiệm thu sa bàn vật lý. [Hướng dẫn V2](../docs/v2/T107-operator.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_esp32_hardware_bridge.py
+```
+
 ## V2 scope
 
 The [T107 replay](../docs/v2/task-reports/T107.md) uses only VirtualESP32Emulator. The four A–D indicators mirror the B4 arterial movements. Cross-street LEDs stay red. The isolated watchdog check runs after the final frame. No port is opened and physical sign-off is pending.
@@ -112,16 +120,7 @@ If a malformed or malicious packet requests simultaneous green on both approache
 ## 6. Software Driver & Virtual Emulator
 
 The host interface is implemented in `controller/hardware/esp32_bridge.py`:
-- **Auto-Discovery:** Automatically detects connected ESP32 COM ports (CH340, CP2102, FTDI).
-- **Zero-Hardware Fallback (`VirtualESP32Emulator`):** When physical hardware is not plugged in, the system automatically falls back to an in-memory software emulator that faithfully models the 24 channels, MMU bitmasks, and watchdog timers with 100% test compatibility.
-
-### Running Interactive CLI Testbench:
-```bash
-python controller/hardware/testbench_cli.py --mode sweep
-python controller/hardware/testbench_cli.py --mode fault-injection
-```
-
----
+Use `VirtualESP32Emulator` for the isolated replay. See [measured results](../docs/v2/task-reports/T107.md).
 
 ## 7. REST API Endpoints
 

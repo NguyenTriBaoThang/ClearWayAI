@@ -1,5 +1,13 @@
 # ClearWayAI Traffic Demand Scenarios (`simulation/scenarios`)
 
+Phân biệt 9 tình huống CORE với ca chuyển hướng và đổi tuyến. Tỷ lệ phương tiện là cấu hình mô phỏng. [Hướng dẫn V2](../../docs/v2/reproduction.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_demo_scenarios_and_pitch.py
+```
+
 ## V2 scope
 
 The [V2 benchmark](../experiments/benchmark_v2.py) generates matched inputs in a temporary directory. [T83](../../docs/v2/task-reports/T83.md) lists nine scenarios, five seeds and the whole-block extension rule for incomplete trips.
@@ -41,17 +49,4 @@ This module generates deterministic, realistic traffic demand for the Oak–5th 
 
 ## 4. Emergency Mission Injection & Blue-Light Scenarios
 
-```bash
-# Inject AMB-339 into peak scenario at t=60s
-python simulation/scenarios/emergency_mission.py --scenario peak --depart 60.0
-
-# Generate all 3 emergency presets (normal, peak, spillback)
-python simulation/scenarios/emergency_mission.py --all
-```
-
-Pre-configured emergency presets:
-- `corridor_normal_emergency.sumocfg`: AMB-339 departs at $t=45\text{ s}$
-- `corridor_peak_emergency.sumocfg`: AMB-339 departs at $t=60\text{ s}$
-- `corridor_spillback_emergency.sumocfg`: AMB-339 departs at $t=75\text{ s}$
-
-See [EMERGENCY_CORRIDOR_SPEC.md](EMERGENCY_CORRIDOR_SPEC.md) for full blue-light yielding equations and lateral corridor clearance analysis.
+See [T105](../../docs/v2/task-reports/T105.md) for the two-vehicle case and the per-leg output. Keep the seed and departure schedule with each comparison.

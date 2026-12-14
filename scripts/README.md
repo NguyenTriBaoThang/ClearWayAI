@@ -1,5 +1,13 @@
 # ClearWayAI Automation & Developer Scripts (`scripts`)
 
+Chạy kiểm tra liên kết và xác minh gói từ gốc. ZIP demo chỉ gồm trình phát và tệp hỗ trợ, khác gói hồ sơ duyệt. [Hướng dẫn V2](../docs/v2/local-deployment.md)
+
+Kiểm tra từ gốc dự án trong môi trường phát triển đã cài phụ thuộc.
+
+```bash
+python -m pytest -o addopts= -q --import-mode=importlib tests/test_local_stack_v2.py
+```
+
 ## V2 scope
 
 For a fresh installation, run `python -m scripts.local_stack install` using CPython 3.13. Use the new environment to run `python -m scripts.smoke_local_stack`. The [T108 guide](../docs/v2/local-deployment.md) explains the profile switches, model verification, database maintenance and `--offline-demo` archive.
@@ -17,7 +25,6 @@ Use [the release checklist](../docs/v2/release.md) for builds and required gates
 > **Monorepo Quality Gates, Link Verification, Visual Fidelity Audit, and Bootstrap Scripts**
 
 [![Scripts: Python 3](https://img.shields.io/badge/Scripts-Python%203%20%7C%20PowerShell%20%7C%20Bash-blue.svg)](check_all.py)
-[![Gates: 5 Passed](https://img.shields.io/badge/Quality%20Gates-5%2F5-brightgreen.svg)](check_all.py)
 
 ---
 
@@ -67,38 +74,4 @@ python scripts/package_release.py --create-archive
 
 ---
 
-### 2.4 Visual Fidelity & FPS Auditor (`audit_visual_fidelity_and_fps.py`)
-Audits the Three.js 3D Digital Twin and web operations dashboard for:
-- Genuine WebGL canvas initialization (rejects static image placeholders).
-- 60 FPS frame render budget validation ($\le 16.6\text{ ms}$ render time).
-- Cyber Grid dark-mode color palette adherence (Navy `#0a1128`, Cyan `#00f2fe`, Amber `#f59e0b`, Crimson `#ef4444`).
-- Instanced mesh rendering and overhead VMS gantry geometry.
-
-```bash
-python scripts/audit_visual_fidelity_and_fps.py
-```
-
----
-
-### 2.4 Scenario & Demo Preloader (`prepare_demo.py`)
-Copies pre-verified scenario network files, demand configurations, and seed fixtures (`DEMO_FIXTURE`) into their target runtime locations:
-
-```bash
-python scripts/prepare_demo.py
-```
-
----
-
-### 2.5 Cross-Platform Environment Bootstrap (`bootstrap.ps1` / `bootstrap.sh`)
-Verifies prerequisites (Python 3.10+, Node.js 18+, pnpm), creates virtual environments, installs dependencies, copies `.env.example` $\to$ `.env`, and runs initial smoke tests.
-
-```powershell
-# Windows PowerShell
-.\scripts\bootstrap.ps1
-```
-
-```bash
-# Linux / macOS
-chmod +x ./scripts/bootstrap.sh
-./scripts/bootstrap.sh
-```
+[Operator and deployment tools](../docs/v2/local-deployment.md) · [Review procedure](../docs/v2/release.md)

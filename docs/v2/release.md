@@ -22,10 +22,12 @@ The docs site uses the /ClearWayAI/ base path. Check the start page, API table, 
 - [ ] Verify builds, schema checks and both test suites on the release revision. Record skipped integrations, compiler warnings, CI results and host versions separately.
 - [ ] Confirm the registry is in replay-only configuration. Review source IDs, timestamps, sampled labels, model hashes and null semantics against [data and model cards](validation.md).
 - [ ] Check stale GPS, route revision conflicts, blocked exits, gate expiry, safety fallback and WebSocket resynchronization with the isolated fixtures.
-- [ ] Recreate the offline ZIP and test it after extraction without network access. Obtain a separate operator signature on the [acceptance form](T84-operator.md).
+- [ ] Recreate the offline ZIP and test it after extraction without network access. Obtain a separate operator signature on the [acceptance form](T107-operator.md).
 - [ ] Review the [T83 confidence intervals](task-reports/T83/paired.csv) alongside the failed initial attempts. State which outcomes depend on the simulation and chosen seed.
 - [ ] Obtain maintainer approval before version changes, tagging, uploading, publishing or deployment. Check the Pages workflow before merging documentation changes to main.
 
 ## Open evidence
+
+**BLOCKED.** Review the [T105 paired comparisons](task-reports/T105/paired.csv), [T106 rendering and dependency findings](task-reports/T106.md) and [remaining gaps](readiness.md). The [T107 video](task-reports/T107/capture.json) is available locally with Git LFS. The recording does not close independent acceptance or physical testing. Check the [local PR](PR-DRAFT.md) and [draft notes](RELEASE-DRAFT.md).
 
 Live HCMC ingestion and field validation remain BLOCKED_EXTERNAL. Physical LED acceptance, independent operator sign-off and hosted CI results require separate evidence. No field response-time or production safety claim is supported. For rollback, stop the local session and reopen the last reviewed offline package. Keep the failing logs for review.
