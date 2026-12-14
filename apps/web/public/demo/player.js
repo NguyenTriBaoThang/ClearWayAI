@@ -37,11 +37,18 @@ function labels() {
 function startDemo(data) {
   const $ = (id) => document.getElementById(id);
   const { runs, step, camera, route, advisory } = data;
+  const { led, legs, camera: detector, ...meta } = window.clearwayIntegration;
   const v2 = runs.B4;
   const ev = v2.ev;
   const plan = v2.decision;
   if (
     data.version !== 1 ||
+    meta.demand !== data.demand || meta.mode !== data.mode || meta.seed !== data.seed ||
+    meta.recorded !== data.recorded || led.mode !== 'EMULATOR' ||
+    led.frames.length !== v2.frames.length ||
+    led.frames.some((value,i) => value !== v2.frames[i][0].slice(0,4).toUpperCase()) ||
+    detector.source !== 'YOLO_INFERENCE' || detector.frames.length !== camera.frames.length ||
+    JSON.stringify(legs.map(l => l.edges)) !== JSON.stringify(route.edges) ||
     data.mode !== 'ISOLATED_SUMO' ||
     camera.mode !== 'DEMO_FIXTURE' ||
     !runs.B2.frames.length ||
@@ -160,63 +167,9 @@ function startDemo(data) {
   });
 
   function draw({ run, ctx: c, field }, tick, t) {
-    const [signals, queue, vehicle, cars] = run.frames[tick];
+    const queue = run.frames[tick][1];
     const { ev, decision } = run;
-    const x = (m) => 180 + m * 0.9;
-    const y = (m) => 158 - Math.sign(m) * Math.min(Math.abs(m) * 3, 28 + Math.abs(m) * 0.53);
-    function box(x, y, w, h, color, r = 0) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.roundRect(x, y, w, h, r);
-      c.fill();
-    }
-    function label(value, x, y, color = '#b5cbe0', size = 22) {
-      c.fillStyle = color;
-      c.textAlign = 'center';
-      c.font = '600 ' + size + 'px Segoe UI, Arial';
-      c.fillText(value, x, y);
-    }
-    c.clearRect(0, 0, 1200, 340);
-    for (let a = 9; a < 1200; a += 75) for (let b = 8; b < 340; b += 54) box(a, b, 64, 44, '#112336', 5);
-    const nodes = [0, 300, 600, 900].map(x);
-    for (const px of nodes) box(px - 32, 0, 64, 340, '#24394c');
-    box(0, 127, 1200, 62, '#24394c');
-    c.strokeStyle = '#55667d';
-    c.lineWidth = 2;
-    c.setLineDash([10, 12]);
-    c.beginPath();
-    c.moveTo(0, 158);
-    c.lineTo(1200, 158);
-    c.stroke();
-    c.setLineDash([]);
-    const scene = x(run.frames[(ev.scene - data.start) / step][2][0]);
-    const start = x(run.frames[(ev.depart - data.start) / step][2][0]);
-    if (t > ev.dispatch) {
-      box(start, 170, scene - start, 5, '#56c1ff');
-      box(scene, 170, 1165 - scene, 5, '#5de5bf');
-    }
-    for (let i = 0; i < cars.length; i += 2) box(x(cars[i]) - 4, y(cars[i + 1]) - 3, 8, 6, '#f4c68b', 2);
-    const colors = { G: '#58f2ac', y: '#ffd17f', r: '#ff707a' };
-    nodes.forEach((px, i) => {
-      box(px - 46, 55, 92, 46, '#091726', 16);
-      label('ABCD'[i], px - 17, 86, '#f4fbff', 26);
-      box(px + 4, 66, 24, 24, colors[signals[i]], 12);
-    });
-    box(nodes[0] - 60, 236, 120, 43, '#091726', 12);
-    label(tr('Rẽ A', 'Turn A'), nodes[0] - 14, 265);
-    box(nodes[0] + 25, 247, 20, 20, colors[signals[4]], 10);
-    label('◆', scene, 152, '#7cd6ff', 30);
-    label(tr('Hiện trường', 'Scene'), scene, 222, '#93dafc');
-    label(tr('Bệnh viện', 'Hospital'), 1110, 222, '#80f5ca');
-    box(1149, 134, 32, 32, '#69e7c0', 7);
-    label('+', 1165, 159, '#092736', 29);
-    if (vehicle) {
-      const [u, v] = [x(vehicle[0]), y(vehicle[1])];
-      box(u - 28, v - 25, 56, 50, '#59ffe645', 20);
-      box(u - 18, v - 13, 36, 26, '#f0ffff', 6);
-      box(u - 8, v - 2.5, 16, 5, '#d83856');
-      box(u - 2.5, v - 8, 5, 16, '#d83856');
-    }
+    drawCorridor(c, run, tick, data, tr);
     const state =
       t < ev.depart
         ? tr('Chờ xuất phát', 'Awaiting departure')
@@ -251,9 +204,33 @@ function startDemo(data) {
     playing = false,
     stamp = 0,
     animation = 0;
+  let shownFrame = null;
+  function automaticFrame(index) {
+    if (index < 2) return null;
+    if (index > 2) return 6;
+    // Hold frame 5 at the chapter boundary. Then loop the two-second fixture.
+    if (position < 42) return 5;
+    return Math.floor((position - 42) * camera.fps) % camera.frames.length;
+  }
   function cameraView(index) {
-    const frame = manual ?? (index < 2 ? null : index === 2 ? 5 : 6);
+    const frame = manual ?? automaticFrame(index);
+    shownFrame = frame;
     const sample = camera.samples.find((s) => s.frame === frame);
+    const overlay = $('image').querySelector('svg');
+    overlay.querySelectorAll('rect').forEach(box => box.remove());
+    const detections = frame === null ? [] : detector.frames[frame];
+    for (const {box:[x,y,x2,y2], label, score} of detections) {
+      const rect = document.createElementNS(overlay.namespaceURI, 'rect');
+      for (const [name,value] of Object.entries({x:x*64, y:y*32, width:(x2-x)*64,
+        height:(y2-y)*32, stroke:'#ffca62', 'stroke-width':0.7, fill:'none'})) {
+        rect.setAttribute(name,String(value));
+      }
+      rect.setAttribute('aria-label',label+' '+Math.round(score*100)+'%');
+      overlay.append(rect);
+    }
+    $('yolo').textContent = 'YOLO11s · ' + (frame === null ? tr('Chờ ảnh','Waiting')
+      : detections.length ? detections.length + tr(' khung phát hiện',' detections')
+      : tr('Không phát hiện · Ùn tắc UNKNOWN','No detections · Congestion UNKNOWN'));
     $('frame').disabled = frame === null;
     $('image').classList.toggle('pending', frame === null);
     if (frame !== null) $('image').querySelector('img').src = 'data:image/png;base64,' + camera.frames[frame];
@@ -261,7 +238,7 @@ function startDemo(data) {
       frame === null
         ? tr('Chờ quét camera', 'Awaiting camera scan')
         : sample
-          ? sample.state + ' · ' + sample.count + tr(' xe', ' veh')
+          ? tr('Nhãn tay · ', 'Manual · ') + sample.state + ' · ' + sample.count + tr(' xe', ' veh')
           : tr('UNKNOWN · Chưa có nhãn', 'UNKNOWN · Unlabeled');
     $('sample').textContent =
       frame === null
@@ -307,9 +284,25 @@ function startDemo(data) {
       $('next').disabled = index === chapters.length - 1;
       cameraView(index);
     }
+    if (manual === null && shownFrame !== automaticFrame(index)) cameraView(index);
     if (!refresh && tick === lastTick) return;
     lastTick = tick;
     panels.forEach((panel) => draw(panel, tick, t));
+    const lightNames = {R:tr('đỏ','red'),Y:tr('vàng','yellow'),G:tr('xanh','green')};
+    $('led').replaceChildren(tr('V2 · GIẢ LẬP ESP32  ', 'V2 · ESP32 EMULATOR  '));
+    $('led').dataset.signals = led.frames[tick];
+    for (const [i,light] of [...led.frames[tick]].entries()) {
+      const lamp = document.createElement('span');
+      lamp.className = 'lamp ' + light;
+      lamp.textContent = 'ABCD'[i]+' ●';
+      lamp.title = 'ABCD'[i]+' · '+lightNames[light];
+      lamp.setAttribute('aria-label', lamp.title);
+      $('led').append(lamp);
+    }
+    const packet = t >= advisory.valid_from && t < advisory.expires_at ? advisory : null;
+    $('v2x').textContent = tr('V2X mô phỏng · ', 'Mock V2X · ') + (packet
+      ? 'B · #'+packet.sequence+' · '+packet.from_edge+' → '+packet.to_edge
+      : tr('Không có bản tin hiệu lực','No active packet'));
     $('sim').textContent = tr('Đồng hồ SUMO · ', 'SUMO clock · ') + seconds(t);
     const start = plan.decision_s;
     $('gate').textContent =
@@ -388,6 +381,8 @@ function startDemo(data) {
   });
   function applyLanguage() {
     labels();
+    $('eta').textContent = tr('ETA thông thoáng · ', 'Free-flow ETA · ') +
+      legs.map(l => seconds(l.eta_s)).join(' / ') + ' · ' + tr('đồ thị TP.HCM','HCMC graph');
     $('meta').textContent = tr('SUMO · Tải vừa · Seed ', 'SUMO · Moderate load · Seed ') + data.seed + tr(' · 4 nút giả lập', ' · 4 simulated junctions');
     $('origin').textContent =
       data.source + ' · ' + data.scenario + ' · ' + data.recorded + tr(' · Dữ liệu ', ' · Data ') + data.demand.slice(0, 10);
@@ -395,7 +390,7 @@ function startDemo(data) {
     $('jump').replaceChildren();
     chapters.forEach(([at, , title], i) => $('jump').add(new Option(clock(at) + ' · ' + tr(...title), i)));
     panels.forEach(({ card, ctx }, index) => {
-      const title = index ? tr('V2 · B4 xả và chặn dòng', 'V2 · B4 drain and gate') : tr('B2 · ClearWay cũ', 'B2 · Original ClearWay');
+      const title = index ? tr('V2 · B4 xả và chặn dòng', 'V2 · B4 drain and gate') : tr('V1 · B2 ClearWay cũ', 'V1 · B2 Original ClearWay');
       card.querySelector('h2').textContent = title;
       ctx.canvas.setAttribute('aria-label', title + tr(' · mô phỏng SUMO', ' · SUMO simulation'));
     });
@@ -418,6 +413,6 @@ try {
   labels();
   document.getElementById('meta').textContent = tr('Mô phỏng SUMO · Không điều khiển đèn thật', 'SUMO simulation · No real signal control');
   document.getElementById('error').textContent =
-    tr('Không thể mở bản ghi. Hãy kiểm tra lại bốn tệp của gói demo.', 'Cannot open recording. Check all four demo files.');
+    tr('Không thể mở bản ghi. Hãy kiểm tra lại sáu tệp của gói demo.', 'Cannot open recording. Check all six demo files.');
   console.error(error);
 }

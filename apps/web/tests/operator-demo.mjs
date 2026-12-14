@@ -53,9 +53,13 @@ try {
   assert.match(await page.innerText('#density'), /UNKNOWN/);
   await page.click('#frame');
   assert.match(await page.innerText('#density'), /FREE/);
+  assert.match(await page.innerText('#yolo'), /YOLO11s.*UNKNOWN/);
+  assert.equal(await page.locator('#image svg rect').count(), 0);
+  assert.match(await page.innerText('#eta'), /229,9.*129,4/);
   const position = await page.inputValue('#seek');
   await page.selectOption('#language', 'en');
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.match(await page.innerText('#led'), /ESP32 EMULATOR/);
   assert.equal(await page.innerText('#title'), 'Checking the sample camera');
   assert.match(await page.innerText('#density'), /FREE/);
   assert.equal(await page.inputValue('#seek'), position);
@@ -75,15 +79,23 @@ try {
     await jump(i);
     await layout();
     assert.equal(await page.inputValue('#jump'), String(i));
+    const [left,right] = await page.locator('canvas').evaluateAll(nodes =>
+      nodes.map(n => ({tick:n.dataset.tick, signals:n.dataset.signals})));
+    assert.equal(left.tick, right.tick);
+    assert.equal(await page.getAttribute('#led', 'data-signals'), right.signals.slice(0,4).toUpperCase());
     if (i === 4) assert.match(await page.innerText('#gate'), /Đang hoãn/);
     if (i === 5) assert.match(await page.innerText('#advice'), /Có xe ưu tiên/);
     if (i === 6 || i === 7) assert.match(await page.innerText('#ready'), /READY/);
     if (i === 7) {
+      assert.equal(left.signals[1], 'y');
+      assert.equal(right.signals[1], 'G');
+      assert.match(await page.innerText('#v2x'), /e_3t2_1.*e_3t2_2/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
       await shot('pair');
     }
     if (i === 8) assert.deepEqual(await page.locator('.state').allTextContents(), ['Đang tới B', 'Đã qua B']);
     if (i === 9) {
+      assert.doesNotMatch(await page.innerText('#v2x'), /e_3t2_1/);
       assert.match(await page.innerText('#advice'), /hết hạn/);
       assert.deepEqual(await page.locator('.first').allTextContents(), ['—', '25 s']);
     }

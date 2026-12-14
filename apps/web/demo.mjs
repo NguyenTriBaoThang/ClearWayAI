@@ -7,6 +7,8 @@ const types = new Map([
   ['demo.css', 'text/css'],
   ['player.js', 'text/javascript'],
   ['recording.js', 'text/javascript'],
+  ['integration.js', 'text/javascript'],
+  ['scene.js', 'text/javascript'],
 ]);
 const server = createServer(async (req, res) => {
   const name = req.url === '/' ? 'index.html' : req.url.slice(1);

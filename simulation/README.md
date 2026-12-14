@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Rebuild the [integrated demo](../docs/v2/task-reports/T107.md) from the repository root with `python -m simulation.experiments.export_integrated_demo`. The exporter verifies the pinned SUMO pair and uses the registered local YOLO11s weights on the project-owned clip. Offline viewers need only the six portable demo files.
+
 Run `python -m simulation.experiments.final_benchmark --report-only` to rebuild [T105 tables and error plots](../docs/v2/task-reports/T105.md) from the archived attempts. Run `python -m simulation.experiments.final_benchmark --output .clearway/t105` for a new experiment with SUMO and netconvert 1.29.0 on PATH. Each block checks all seven policies and shares a realization only within the same demand and signal schedule.
 
 T104 enumerates reviewed decision branches with `python -m simulation.experiments.ppo_rollouts --output .clearway/branches.json`. Use SUMO 1.29.0 and netconvert. The [frozen runs](experiments/ppo_rollouts.json) preserve the safety decisions, including real solver timeouts. [Training, held-out network and limitations](../docs/v2/task-reports/T104.md)

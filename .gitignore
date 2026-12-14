@@ -72,6 +72,7 @@ data/processed/*
 !data/processed/clearance/
 !data/processed/clearance/**
 *.mp4
+!docs/v2/task-reports/T107/demo.mp4
 *.avi
 *.mov
 *.mkv

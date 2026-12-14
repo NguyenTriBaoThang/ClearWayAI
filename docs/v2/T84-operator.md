@@ -4,7 +4,7 @@
 
 ## Mở bản trình diễn
 
-- **Từ gói ZIP** — Giải nén toàn bộ thư mục. Mở `demo/index.html` bằng Chrome. Giữ nguyên ba tệp `demo.css`, `player.js` và `recording.js` bên cạnh tệp HTML. Có thể tắt mạng trước khi mở.
+- **Từ gói ZIP** — Giải nén toàn bộ thư mục. Mở `demo/index.html` bằng Chrome. Giữ nguyên các tệp `demo.css`, `player.js`, `scene.js`, `integration.js` và `recording.js` bên cạnh tệp HTML. Xem [hướng dẫn T107](T107-operator.md) cho phiên bản tích hợp.
 - **Từ mã nguồn** — Tại thư mục gốc, chạy `npm run demo` và mở địa chỉ [127.0.0.1:4174](http://127.0.0.1:4174/). Dừng máy chủ bằng Ctrl+C. Nếu cổng đang bận, mở trực tiếp `apps/web/public/demo/index.html`.
 - **Từ trang chủ ClearWay** — Chọn **Offline demo · B2 vs V2**. Khi máy chủ ngừng hoạt động, chuyển sang bản HTML đã lưu trên máy.
 

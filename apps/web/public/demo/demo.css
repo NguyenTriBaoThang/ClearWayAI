@@ -286,6 +286,32 @@ canvas {
 #source {
   font-size: 12px;
 }
+#eta, #v2x, #yolo {
+  font-size: 12px;
+  color: #91d9f5;
+}
+#eta {
+  margin-top: 3px;
+}
+#led {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: #101d2d;
+  border-radius: 6px;
+  color: #c6d6e5;
+  font-size: 12px;
+}
+.lamp { margin-left: 10px; }
+.lamp.G { color: #58f2ac; }
+.lamp.R { color: #ff828b; }
+.lamp.Y { color: #ffd17f; }
+.legend { flex-wrap: wrap; }
+@media (min-width: 1100px) and (max-height: 810px) {
+  .legend { padding-block: 5px; }
+  .lower p { font-size: 12px; }
+  .lower small { margin-bottom: 4px; }
+  .message { padding-top: 4px; margin-top: 4px !important; }
+}
 footer {
   justify-content: space-between;
   padding-top: 10px;

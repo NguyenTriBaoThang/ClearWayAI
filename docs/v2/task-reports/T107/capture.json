@@ -1,0 +1,170 @@
+{
+  "started": "2026-12-14T12:57:52.322Z",
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "offset": 0.6326704999999997,
+  "speed": 1,
+  "samples": [
+    {
+      "elapsed": "00:00 / 05:00",
+      "chapter": "Tiếp nhận nhiệm vụ",
+      "clock": "Đồng hồ SUMO · 40 s",
+      "left": "0",
+      "right": "0",
+      "signals": "rrrrr",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "00:20 / 05:00",
+      "chapter": "Lập tuyến qua bốn nút",
+      "clock": "Đồng hồ SUMO · 40,5 s",
+      "left": "1",
+      "right": "1",
+      "signals": "rrrrr",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "00:40 / 05:00",
+      "chapter": "Quét camera mẫu",
+      "clock": "Đồng hồ SUMO · 41 s",
+      "left": "2",
+      "right": "2",
+      "signals": "rrrrr",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "00:55 / 05:00",
+      "chapter": "Đọc mật độ trong vùng đếm",
+      "clock": "Đồng hồ SUMO · 42 s",
+      "left": "4",
+      "right": "4",
+      "signals": "rrrrr",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "01:10 / 05:00",
+      "chapter": "Điều tiết dòng xe tại A và B",
+      "clock": "Đồng hồ SUMO · 43 s",
+      "left": "6",
+      "right": "6",
+      "signals": "rGrrr",
+      "led": "RGRR",
+      "height": 900
+    },
+    {
+      "elapsed": "01:30 / 05:00",
+      "chapter": "Phát cảnh báo giả lập",
+      "clock": "Đồng hồ SUMO · 43,5 s",
+      "left": "7",
+      "right": "7",
+      "signals": "rGrrr",
+      "led": "RGRR",
+      "height": 900
+    },
+    {
+      "elapsed": "01:50 / 05:00",
+      "chapter": "Kiểm tra mức sẵn sàng",
+      "clock": "Đồng hồ SUMO · 44,5 s",
+      "left": "9",
+      "right": "9",
+      "signals": "rGrrr",
+      "led": "RGRR",
+      "height": 900
+    },
+    {
+      "elapsed": "02:15 / 05:00",
+      "chapter": "Kiểm tra lại gần nút B",
+      "clock": "Đồng hồ SUMO · 54,5 s",
+      "left": "29",
+      "right": "29",
+      "signals": "rGrrG",
+      "led": "RGRR",
+      "height": 900
+    },
+    {
+      "elapsed": "02:36 / 05:00",
+      "chapter": "Xe V2 đi qua B",
+      "clock": "Đồng hồ SUMO · 56,5 s",
+      "left": "33",
+      "right": "33",
+      "signals": "rGrrG",
+      "led": "RGRR",
+      "height": 900
+    },
+    {
+      "elapsed": "03:00 / 05:00",
+      "chapter": "Đến hiện trường",
+      "clock": "Đồng hồ SUMO · 65 s",
+      "left": "50",
+      "right": "50",
+      "signals": "rrrry",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "03:20 / 05:00",
+      "chapter": "Chuyển sang chặng bệnh viện",
+      "clock": "Đồng hồ SUMO · 75 s",
+      "left": "70",
+      "right": "70",
+      "signals": "rrrrr",
+      "led": "RRRR",
+      "height": 900
+    },
+    {
+      "elapsed": "03:55 / 05:00",
+      "chapter": "V2 đến bệnh viện",
+      "clock": "Đồng hồ SUMO · 138,5 s",
+      "left": "197",
+      "right": "197",
+      "signals": "GrGGr",
+      "led": "GRGG",
+      "height": 900
+    },
+    {
+      "elapsed": "04:20 / 05:00",
+      "chapter": "Theo dõi phục hồi",
+      "clock": "Đồng hồ SUMO · 238 s",
+      "left": "396",
+      "right": "396",
+      "signals": "GrGGr",
+      "led": "GRGG",
+      "height": 900
+    },
+    {
+      "elapsed": "04:45 / 05:00",
+      "chapter": "Kết thúc lượt V2",
+      "clock": "Đồng hồ SUMO · 356,5 s",
+      "left": "633",
+      "right": "633",
+      "signals": "GrGGr",
+      "led": "GRGG",
+      "height": 900
+    },
+    {
+      "elapsed": "05:00 / 05:00",
+      "chapter": "Hoàn tất đối chiếu",
+      "clock": "Đồng hồ SUMO · 371 s",
+      "left": "662",
+      "right": "662",
+      "signals": "GrGGr",
+      "led": "GRGG",
+      "height": 900
+    }
+  ],
+  "errors": [],
+  "seconds": 300,
+  "fps": 15,
+  "frames": 4500,
+  "source_seconds": 303.6,
+  "trim_start": 1.45,
+  "bytes": 5409198,
+  "sha256": "129dd02bbf1609cc6beb312cf068998fb055e1f109f79bf497d1fde47ffc27e2"
+}

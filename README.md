@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Trình diễn T107** — [Mở bản phát lại 3D](apps/web/public/demo/index.html) · [Video 5 phút](docs/v2/task-reports/T107/demo.mp4) · [Checklist vận hành](docs/v2/T107-operator.md) · [Báo cáo](docs/v2/task-reports/T107.md). Hệ thống dùng camera tổng hợp và bộ giả lập ESP32. Video dùng Git LFS.
+
 **Kiểm thử hệ thống T106** — [Báo cáo, ảnh và số đo](docs/v2/task-reports/T106.md). Các hành trình mô phỏng trên trình duyệt đã qua. Phát hành **BLOCKED** do còn lỗi P0, hiệu năng 3D dưới ngưỡng và cảnh báo phụ thuộc.
 
 **Đánh giá cuối T105** — [Kết quả so sánh B0–B6](docs/v2/task-reports/T105.md) trên cùng nhu cầu, tuyến và seed SUMO. Báo cáo tách riêng các ca đổi tuyến và giới hạn đối chiếu với dữ liệu thực địa.
@@ -41,7 +43,7 @@ Vào **Dispatch → OBSERVE → Clearance forecast** để đổi kịch bản, 
 
 ## Chạy demo 5 phút
 
-Có thể mở trực tiếp [apps/web/public/demo/index.html](apps/web/public/demo/index.html) sau khi tải đủ bốn tệp trong cùng thư mục. Không cần mạng, API, khóa hay cài SUMO. Nếu đã có Node.js, chạy từ thư mục gốc và mở [trình phát ngoại tuyến](http://127.0.0.1:4174/).
+Có thể mở trực tiếp [apps/web/public/demo/index.html](apps/web/public/demo/index.html) sau khi tải đủ sáu tệp trong cùng thư mục. Không cần mạng, API, khóa hay cài SUMO. Nếu đã có Node.js, chạy từ thư mục gốc và mở [trình phát ngoại tuyến](http://127.0.0.1:4174/).
 
 ```bash
 npm run demo

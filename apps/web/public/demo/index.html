@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="./demo.css" />
     <title>ClearWay AI · Demo điều phối ngoại tuyến</title>
     <script defer src="./recording.js"></script>
+    <script defer src="./integration.js"></script>
+    <script defer src="./scene.js"></script>
     <script defer src="./player.js"></script>
   </head>
   <body>
@@ -27,7 +29,7 @@
         <span id="meta">Mô phỏng SUMO · Không điều khiển đèn thật</span>
       </header>
       <p id="error" role="alert">
-        Đang mở bản ghi… Nếu không tải được, hãy kiểm tra đủ bốn tệp trong thư mục demo.
+        Đang mở bản ghi… Nếu không tải được, hãy kiểm tra đủ sáu tệp trong thư mục demo.
       </p>
       <div id="player" hidden>
         <section class="intro">
@@ -39,6 +41,7 @@
           <div class="route">
             <small><span data-en="HCMC · SIMULATED ROUTE">TP.HCM · TUYẾN GIẢ LẬP</span></small>
             <strong id="route"></strong><span id="coordinates"></span>
+            <div id="eta"></div>
           </div>
         </section>
         <section class="controls" aria-label="Điều khiển bản ghi">
@@ -67,7 +70,8 @@
         <section class="panels" aria-label="So sánh hai phương án"></section>
         <div class="legend">
           <span><b>✚</b> <span data-en="Ambulance">Xe cấp cứu</span></span><span data-en="▰ Civilian vehicles">▰ Xe dân sự</span><span data-en="● Main signals A–D">● Đèn trục chính A–D</span
-          ><span data-en="◆ Scene">◆ Hiện trường</span><span id="sim"></span>
+          ><span data-en="◆ Scene">◆ Hiện trường</span>
+          <strong id="led" role="status"></strong><span id="sim"></span>
         </div>
         <section class="lower">
           <article class="camera">
@@ -88,12 +92,13 @@
                 <button id="frame"><span data-en="Next frame">Khung kế tiếp</span></button>
               </div>
             </div>
-            <p id="source"></p>
+            <p id="yolo"></p><p id="source"></p>
           </article>
           <article>
             <small><span data-en="V2 · SUMO CONTROL">V2 · ĐIỀU PHỐI SUMO</span></small><strong id="gate"></strong>
             <p id="drain"></p>
             <p class="message" id="advice"></p>
+            <p id="v2x"></p>
           </article>
           <article>
             <small><span data-en="V2 · ASSESSMENT AT B">V2 · ĐÁNH GIÁ TẠI B</span></small><strong id="ready"></strong>

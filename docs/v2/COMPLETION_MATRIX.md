@@ -50,4 +50,5 @@
 | **T104** | CONSTRAINED PPO IN SUMO | G | T91, T94, T97, T98 | **PASS** (CPU training, safety masks, resume and held-out comparison), joint optimizer retained | [T104.md](task-reports/T104.md) |
 | **T105** | FINAL PAIRED BENCHMARK & SIM-TO-REAL VALIDATION | G | T83, T90, T91, T94, T95, T97, T104 | **PASS** (paired B0–B6 in SUMO), field comparison **BLOCKED_EXTERNAL** | [T105.md](task-reports/T105.md) |
 | **T106** | FULL SYSTEM QA | G | T98, T100, T101, T102, T103, T105 | **FAIL** · E2E passed, release **BLOCKED** by open P0s, rendering and dependency findings | [T106.md](task-reports/T106.md) |
-| **T107–T110** | Integrated Demo & Final Release | H | See task plan | PENDING | — |
+| **T107** | INTEGRATED 3D, CAMERA & ESP32 DEMO | H | T84, T96, T99, T100, T102, T106 | **PASS** offline replay and emulator · physical ESP32 and live camera **BLOCKED_EXTERNAL** | [T107.md](task-reports/T107.md) |
+| **T108–T110** | Deployment, Documentation & Final Release | H | See task plan | PENDING | — |

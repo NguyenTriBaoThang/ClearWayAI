@@ -100,6 +100,11 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T104-curves.svg",
     "docs/v2/task-reports/T105.md",
     "docs/v2/task-reports/T106.md",
+    "docs/v2/T107-operator.md",
+    "docs/v2/task-reports/T107.md",
+    "docs/v2/task-reports/T107/capture.json",
+    "docs/v2/task-reports/T107/pair.png",
+    "docs/v2/task-reports/T107/finish.png",
     *[
         f"docs/v2/task-reports/T106/{name}"
         for name in (
@@ -147,7 +152,14 @@ CORE_DELIVERABLES = [
     *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 98)],
     *[
         f"apps/web/public/demo/{name}"
-        for name in ("index.html", "demo.css", "player.js", "recording.js")
+        for name in (
+            "index.html",
+            "demo.css",
+            "player.js",
+            "recording.js",
+            "integration.js",
+            "scene.js",
+        )
     ],
 ]
 

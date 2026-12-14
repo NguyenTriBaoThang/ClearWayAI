@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the [T107 integrated demo](docs/v2/task-reports/T107.md) with synchronized 3D SUMO replays, local graph ETAs, independent camera inference, mock VMS/V2X messages and four emulated ESP32 signal heads. Includes a five-minute browser recording and a Vietnamese operator checklist. Physical integration remains unverified.
+
 - Added [T106 system QA](docs/v2/task-reports/T106.md) with local browser scenarios, accessibility results, dependency findings and rendering measurements. Fixed camera decoding, subscription filters, slow WebSocket clients and dashboard contrast. V1 file replay now accepts only JSONL filenames under `.clearway/replays/`. Release remains blocked.
 
 - Added the [T105 paired SUMO benchmark](docs/v2/task-reports/T105.md) with frozen PPO, motorcycle demand, blocked exits, missing camera evidence, multiple EVs and separate compliance and rerouting analyses. Includes per-leg records, paired intervals and effect sizes. Field validation remains blocked.

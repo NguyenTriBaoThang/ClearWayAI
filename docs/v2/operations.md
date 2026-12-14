@@ -4,7 +4,7 @@ The v0.2.0 proposal covers isolated simulation, a synthetic camera and recorded 
 
 ## Five-minute walkthrough
 
-Open apps/web/public/demo/index.html from disk with all four demo files in the same folder. Alternatively, run the following command from the repository root with Node installed.
+Open apps/web/public/demo/index.html from disk with all six demo files in the same folder. See [T107](T107-operator.md) for the integrated run. Alternatively, run the following command from the repository root with Node installed.
 
 ```bash
 npm run demo
@@ -38,7 +38,7 @@ Use a local demo key of at least 32 bytes. Leave it out of source control, shell
 
 | Symptom | Check |
 | --- | --- |
-| The demo opens without its recording | Extract the entire ZIP before opening demo/index.html. Check recording.js, player.js and demo.css. |
+| The demo opens without its recording | Extract the entire ZIP before opening demo/index.html. Check recording.js, integration.js, scene.js, player.js and demo.css. |
 | The API or app fails to start | Verify the active Python environment and free loopback ports 8000 and 3000. Run the command from the root. |
 | Signing unavailable or HTTP 401 | Set the key before starting the API. Check the local clock and reload after a server restart to obtain the new instance ID. |
 | The console says Stale or Denied | Wait for a fresh sequence. Check the key and mission ID for Denied. An API restart clears in-memory missions. |

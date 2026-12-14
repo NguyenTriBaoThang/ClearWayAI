@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [T107 replay](../docs/v2/task-reports/T107.md) uses only VirtualESP32Emulator. The four A–D indicators mirror the B4 arterial movements. Cross-street LEDs stay red. The isolated watchdog check runs after the final frame. No port is opened and physical sign-off is pending.
+
 The [deployment matrix](../docs/v2/safety.md) restricts the optional ESP32 to an isolated LED model. No physical hardware was tested for the [T84 package](../docs/v2/task-reports/T84.md). Offline playback has no serial output.
 
 > **Microcontroller Firmware, Shift Register Multiplexing, Hardware-Level MMU Interlock, and Breadboard Schematics for 4-Intersection Physical Testbench (Task 54 VERIFIED)**

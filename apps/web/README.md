@@ -40,9 +40,9 @@ Select **Dispatch** for OBSERVE, REPLAY or signed SIMULATION. Use [local setup a
 
 Modern React + Vite + TypeScript web application serving as the primary Traffic Operations Center and 3D Digital Twin command viewport.
 
-## Offline operator demo (T84)
+## Offline operator demo (T84, T107)
 
-Run `npm run demo` at the repository root and open the printed loopback address. The [four portable files](public/demo/index.html) also work together from disk without a server. From the main app, use **Offline demo · B2 vs V2** on the home page. The five-minute presentation and the two SUMO panels have different clocks. Both panels read the same simulation tick. The synthetic camera has a separate frame control.
+Run `npm run demo` at the repository root and open the printed loopback address. Keep [all six files](public/demo/index.html) together for offline use. From the home page choose the offline comparison. Both 3D views and emulated V2 LEDs share a SUMO tick. Camera observations use an independent clock. See the [integrated presentation guide](../../docs/v2/T107-operator.md).
 
 With Chrome and Playwright available, run `node apps/web/tests/operator-demo.mjs --play-through`. It checks loopback hosting, offline loading, chapter navigation and playback at 10×. Optional environment variables `DEMO_OFFLINE` and `DEMO_SHOTS` select an extracted index.html and a screenshot directory. [Presenter guide](../../docs/v2/T84-operator.md) · [Evidence](../../docs/v2/task-reports/T84.md)
 
