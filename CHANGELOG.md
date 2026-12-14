@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [T97 multi-vehicle arbitration](docs/v2/task-reports/T97.md). Operators can review bounded windows for two or three requests at node A, approve a single isolated SUMO run and compare vehicle delays. Dispatch now suppresses simultaneous READY handovers on shared nodes.
+
 - Added [T96 scene stops and hospital changes](docs/v2/task-reports/T96.md). Dispatch checks the mock stop before pickup, protects directed access and shows travel and dwell time separately. The operator can replace an unavailable destination at the scene or in transit.
 
 - Added [T95 feeder monitoring and diversion replay](docs/v2/task-reports/T95.md). The mock VMS checks spare capacity along the complete submitted bypass. Experiments compares network delay and side queues at five driver compliance levels.

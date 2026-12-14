@@ -53,6 +53,9 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T95-replay.png",
     "docs/v2/task-reports/T96-scene.png",
     "docs/v2/task-reports/T96-legs.png",
+    "simulation/experiments/mission_arbitration_results.json",
+    "docs/v2/task-reports/T97-arbitration.png",
+    "docs/v2/task-reports/T97-mobile.png",
     *[
         f"models/clearance/plan_v2/{name}"
         for name in (
@@ -101,7 +104,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 97)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 98)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

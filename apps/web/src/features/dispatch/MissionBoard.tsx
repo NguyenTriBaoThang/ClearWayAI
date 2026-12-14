@@ -15,7 +15,7 @@ export function Indicators({ data, stale }: { data: Snapshot | null; stale: bool
       first?.clearance?.model ?? 'Next junction',
     ],
     ['Inflow gate', plan?.inflow_gate.action ?? value, plan?.inflow_gate.reason ?? 'Awaiting plan'],
-    ['Readiness', plan?.readiness.state ?? value, plan?.status ?? 'Awaiting evidence'],
+    ['Readiness', plan?.readiness.state ?? value, plan?.readiness.reason ?? plan?.status ?? 'Awaiting evidence'],
   ];
   return (
     <div className="dc-stats">

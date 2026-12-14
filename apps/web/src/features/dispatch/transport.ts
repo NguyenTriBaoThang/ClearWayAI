@@ -38,14 +38,24 @@ export async function signed(
   payload?: object,
   idempotency = '',
 ): Promise<Snapshot> {
-  const path = base + '/missions' + suffix;
+  return signedDispatch<Snapshot>(key, instance, '/missions' + suffix, payload, idempotency);
+}
+
+export async function signedDispatch<T>(
+  key: CryptoKey,
+  instance: string,
+  suffix: string,
+  payload?: object,
+  idempotency = '',
+): Promise<T> {
+  const path = base + suffix;
   const method = payload ? 'POST' : 'GET';
   const body = payload ? JSON.stringify({ ...payload, mode: 'SIMULATION' }) : '';
   const auth = await proof(key, instance, method, path, body, idempotency);
   const response = await fetch(API_BASE_URL + path, {
     method,
     cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(suffix.startsWith('/arbitration/') ? 35000 : 15000),
     headers: {
       ...auth,
       'Content-Type': 'application/json',

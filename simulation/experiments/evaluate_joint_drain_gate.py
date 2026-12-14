@@ -356,6 +356,7 @@ def isolated_network(netconvert, network=NETWORK):
             ],
             check=True,
             capture_output=True,
+            timeout=15,
         )
         tree = ET.parse(work / "net.xml")
         (work / "log.xml").write_text(

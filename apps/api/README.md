@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+For [T97 arbitration](../../docs/v2/api.md#multi-vehicle-arbitration), make both `sumo` and `netconvert` available via `SUMO_HOME/bin` or PATH. The Windows development environment also checks the local SUMO package in `.venv`. A single worker retains one signed proposal for 30 seconds. Each approved exercise uses temporary files and a separate local process. No live actuator is connected.
+
 The [T96 console commands](../../docs/v2/api.md#mission-transitions) use the existing signed request, revision and route lock. Read `plan.scene_zone` on HTTP and WebSocket snapshots. A hospital marked unavailable stays excluded for that simulation mission. Changing the destination on scene leaves pickup pending. Never enter patient identifiers or clinical notes in a demo.
 
 The signed dispatch plan accepts optional [feeder studies](../../docs/v2/api.md). Read `feeder_review` on the corresponding plan edge and poll `/api/v2/dispatch/advisories?zones=node_b` for locally published notices. No public VMS connection is involved.

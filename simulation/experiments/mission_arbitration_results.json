@@ -1,0 +1,1206 @@
+[
+  {
+    "case": "crossing",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "WEST",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "SOUTH",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "AMB-339"
+        ],
+        "reason": "CROSSING"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-339",
+        "priority": 1,
+        "approach": "SOUTH",
+        "segments": [
+          "edge_sa_to_a",
+          "node_a",
+          "edge_a_to_na"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "AMB-115",
+        "priority": 2,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 19.0,
+        "end_s": 31.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "SOUTH",
+        "green_s": 12
+      },
+      {
+        "approach": "WEST",
+        "green_s": 12
+      },
+      {
+        "approach": "EAST",
+        "green_s": 10
+      },
+      {
+        "approach": "NORTH",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 2,
+    "seed": 97,
+    "phases": [
+      [
+        12,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        12,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215540.1189365,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-339",
+          "entered_s": 2.0,
+          "arrival_s": 6.5,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "AMB-115",
+          "entered_s": 19.5,
+          "arrival_s": 24.0,
+          "staging_s": 0.0,
+          "time_loss_s": 19.8,
+          "delay_s": 19.8
+        }
+      ],
+      "max_delay_s": 19.8,
+      "delay_gap_s": 18.06,
+      "max_wait_scheduled": 19.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 144
+    }
+  },
+  {
+    "case": "opposing",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "WEST",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "EAST",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "AMB-339"
+        ],
+        "reason": "OPPOSING_APPROACHES"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-339",
+        "priority": 1,
+        "approach": "EAST",
+        "segments": [
+          "edge_b_to_a",
+          "node_a",
+          "edge_a_to_west"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "AMB-115",
+        "priority": 2,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 19.0,
+        "end_s": 31.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "EAST",
+        "green_s": 12
+      },
+      {
+        "approach": "WEST",
+        "green_s": 12
+      },
+      {
+        "approach": "SOUTH",
+        "green_s": 10
+      },
+      {
+        "approach": "NORTH",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 2,
+    "seed": 97,
+    "phases": [
+      [
+        12,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        12,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215540.7480264,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-339",
+          "entered_s": 2.0,
+          "arrival_s": 6.0,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "AMB-115",
+          "entered_s": 19.5,
+          "arrival_s": 24.0,
+          "staging_s": 0.0,
+          "time_loss_s": 19.8,
+          "delay_s": 19.8
+        }
+      ],
+      "max_delay_s": 19.8,
+      "delay_gap_s": 18.06,
+      "max_wait_scheduled": 19.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 144
+    }
+  },
+  {
+    "case": "shared",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "WEST",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "WEST",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "FIRE-01",
+        "approach": "SOUTH",
+        "priority": 3,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "AMB-339"
+        ],
+        "reason": "SHARED_SEGMENTS"
+      },
+      {
+        "vehicles": [
+          "AMB-115",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      },
+      {
+        "vehicles": [
+          "AMB-339",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-339",
+        "priority": 1,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "AMB-115",
+        "priority": 2,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 12.0,
+        "end_s": 24.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "FIRE-01",
+        "priority": 3,
+        "approach": "SOUTH",
+        "segments": [
+          "edge_sa_to_a",
+          "node_a",
+          "edge_a_to_na"
+        ],
+        "start_s": 31.0,
+        "end_s": 44.0,
+        "dimensions_m": {
+          "length": 9.0,
+          "width": 2.5,
+          "height": 3.2
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "WEST",
+        "green_s": 24
+      },
+      {
+        "approach": "SOUTH",
+        "green_s": 13
+      },
+      {
+        "approach": "EAST",
+        "green_s": 10
+      },
+      {
+        "approach": "NORTH",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 6,
+    "seed": 97,
+    "phases": [
+      [
+        24,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        13,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215541.3800159,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-339",
+          "entered_s": 2.0,
+          "arrival_s": 6.0,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "AMB-115",
+          "entered_s": 14.0,
+          "arrival_s": 18.0,
+          "staging_s": 12.0,
+          "time_loss_s": 1.74,
+          "delay_s": 13.74
+        },
+        {
+          "vehicle": "FIRE-01",
+          "entered_s": 31.5,
+          "arrival_s": 37.5,
+          "staging_s": 0.0,
+          "time_loss_s": 32.6,
+          "delay_s": 32.6
+        }
+      ],
+      "max_delay_s": 32.6,
+      "delay_gap_s": 30.86,
+      "max_wait_scheduled": 31.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 170
+    }
+  },
+  {
+    "case": "three",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "SOUTH",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "NORTH",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "FIRE-01",
+        "approach": "EAST",
+        "priority": 3,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "AMB-339"
+        ],
+        "reason": "OPPOSING_APPROACHES"
+      },
+      {
+        "vehicles": [
+          "AMB-115",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      },
+      {
+        "vehicles": [
+          "AMB-339",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-339",
+        "priority": 1,
+        "approach": "NORTH",
+        "segments": [
+          "edge_na_to_a",
+          "node_a",
+          "edge_a_to_sa"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "AMB-115",
+        "priority": 2,
+        "approach": "SOUTH",
+        "segments": [
+          "edge_sa_to_a",
+          "node_a",
+          "edge_a_to_na"
+        ],
+        "start_s": 19.0,
+        "end_s": 31.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "FIRE-01",
+        "priority": 3,
+        "approach": "EAST",
+        "segments": [
+          "edge_b_to_a",
+          "node_a",
+          "edge_a_to_west"
+        ],
+        "start_s": 38.0,
+        "end_s": 51.0,
+        "dimensions_m": {
+          "length": 9.0,
+          "width": 2.5,
+          "height": 3.2
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "NORTH",
+        "green_s": 12
+      },
+      {
+        "approach": "SOUTH",
+        "green_s": 12
+      },
+      {
+        "approach": "EAST",
+        "green_s": 13
+      },
+      {
+        "approach": "WEST",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 6,
+    "seed": 97,
+    "phases": [
+      [
+        12,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        12,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        13,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215542.147964,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-339",
+          "entered_s": 2.0,
+          "arrival_s": 6.5,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "AMB-115",
+          "entered_s": 19.5,
+          "arrival_s": 24.5,
+          "staging_s": 0.0,
+          "time_loss_s": 19.8,
+          "delay_s": 19.8
+        },
+        {
+          "vehicle": "FIRE-01",
+          "entered_s": 38.5,
+          "arrival_s": 44.0,
+          "staging_s": 0.0,
+          "time_loss_s": 39.6,
+          "delay_s": 39.6
+        }
+      ],
+      "max_delay_s": 39.6,
+      "delay_gap_s": 37.86,
+      "max_wait_scheduled": 38.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 150
+    }
+  },
+  {
+    "case": "cancelled",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "WEST",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "WEST",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": true,
+        "status": "CANCELLED"
+      },
+      {
+        "vehicle": "FIRE-01",
+        "approach": "EAST",
+        "priority": 3,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "FIRE-01"
+        ],
+        "reason": "OPPOSING_APPROACHES"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-115",
+        "priority": 2,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "FIRE-01",
+        "priority": 3,
+        "approach": "EAST",
+        "segments": [
+          "edge_b_to_a",
+          "node_a",
+          "edge_a_to_west"
+        ],
+        "start_s": 19.0,
+        "end_s": 32.0,
+        "dimensions_m": {
+          "length": 9.0,
+          "width": 2.5,
+          "height": 3.2
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "WEST",
+        "green_s": 12
+      },
+      {
+        "approach": "EAST",
+        "green_s": 13
+      },
+      {
+        "approach": "SOUTH",
+        "green_s": 10
+      },
+      {
+        "approach": "NORTH",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 2,
+    "seed": 97,
+    "phases": [
+      [
+        12,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        13,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215542.8095949,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-115",
+          "entered_s": 2.0,
+          "arrival_s": 6.0,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "FIRE-01",
+          "entered_s": 19.5,
+          "arrival_s": 25.0,
+          "staging_s": 0.0,
+          "time_loss_s": 20.6,
+          "delay_s": 20.6
+        }
+      ],
+      "max_delay_s": 20.6,
+      "delay_gap_s": 18.86,
+      "max_wait_scheduled": 19.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 146
+    }
+  },
+  {
+    "case": "expired",
+    "approval": "OFFLINE_TEST_FIXTURE",
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 60,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "NORTH",
+        "priority": 2,
+        "expires_s": 0,
+        "cancelled": false,
+        "status": "EXPIRED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "SOUTH",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "FIRE-01",
+        "approach": "WEST",
+        "priority": 3,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-339",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      }
+    ],
+    "slots": [
+      {
+        "vehicle": "AMB-339",
+        "priority": 1,
+        "approach": "SOUTH",
+        "segments": [
+          "edge_sa_to_a",
+          "node_a",
+          "edge_a_to_na"
+        ],
+        "start_s": 0.0,
+        "end_s": 12.0,
+        "dimensions_m": {
+          "length": 6.5,
+          "width": 2.2,
+          "height": 2.8
+        }
+      },
+      {
+        "vehicle": "FIRE-01",
+        "priority": 3,
+        "approach": "WEST",
+        "segments": [
+          "edge_west_to_a",
+          "node_a",
+          "edge_a_to_b"
+        ],
+        "start_s": 19.0,
+        "end_s": 32.0,
+        "dimensions_m": {
+          "length": 9.0,
+          "width": 2.5,
+          "height": 3.2
+        }
+      }
+    ],
+    "stages": [
+      {
+        "approach": "SOUTH",
+        "green_s": 12
+      },
+      {
+        "approach": "WEST",
+        "green_s": 13
+      },
+      {
+        "approach": "EAST",
+        "green_s": 10
+      },
+      {
+        "approach": "NORTH",
+        "green_s": 10
+      }
+    ],
+    "real_actuator_permitted": false,
+    "status": "COMPLETED",
+    "reason": "FEASIBLE_PRIORITY_ORDER",
+    "feasible_orders": 2,
+    "seed": 97,
+    "phases": [
+      [
+        12,
+        "rrrrrGGGGrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "rrrrryyyyrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        13,
+        "rrrrrrrrrGGGGGrrrr"
+      ],
+      [
+        4.0,
+        "rrrrrrrrryyyyyrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "GGGGGrrrrrrrrrrrrr"
+      ],
+      [
+        4.0,
+        "yyyyyrrrrrrrrrrrrr"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ],
+      [
+        10,
+        "rrrrrrrrrrrrrrGGGG"
+      ],
+      [
+        4.0,
+        "rrrrrrrrrrrrrryyyy"
+      ],
+      [
+        3.0,
+        "rrrrrrrrrrrrrrrrrr"
+      ]
+    ],
+    "yellow_s": 4.0,
+    "all_red_s": 3.0,
+    "as_of": 1797215543.5255313,
+    "observed": {
+      "trips": [
+        {
+          "vehicle": "AMB-339",
+          "entered_s": 2.0,
+          "arrival_s": 6.5,
+          "staging_s": 0.0,
+          "time_loss_s": 1.74,
+          "delay_s": 1.74
+        },
+        {
+          "vehicle": "FIRE-01",
+          "entered_s": 19.5,
+          "arrival_s": 25.0,
+          "staging_s": 0.0,
+          "time_loss_s": 20.6,
+          "delay_s": 20.6
+        }
+      ],
+      "max_delay_s": 20.6,
+      "delay_gap_s": 18.86,
+      "max_wait_scheduled": 19.0,
+      "collisions": 0,
+      "overlaps": 0,
+      "verified_tls_steps": 146
+    }
+  },
+  {
+    "case": "deadlock",
+    "approval": null,
+    "source": "SUMO_NODE_A",
+    "mode": "SIMULATION",
+    "max_wait_s": 5,
+    "requests": [
+      {
+        "vehicle": "AMB-115",
+        "approach": "WEST",
+        "priority": 2,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "AMB-339",
+        "approach": "EAST",
+        "priority": 1,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      },
+      {
+        "vehicle": "FIRE-01",
+        "approach": "SOUTH",
+        "priority": 3,
+        "expires_s": 90,
+        "cancelled": false,
+        "status": "REQUESTED"
+      }
+    ],
+    "conflicts": [
+      {
+        "vehicles": [
+          "AMB-115",
+          "AMB-339"
+        ],
+        "reason": "OPPOSING_APPROACHES"
+      },
+      {
+        "vehicles": [
+          "AMB-115",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      },
+      {
+        "vehicles": [
+          "AMB-339",
+          "FIRE-01"
+        ],
+        "reason": "CROSSING"
+      }
+    ],
+    "slots": [],
+    "stages": [],
+    "real_actuator_permitted": false,
+    "status": "BLOCKED",
+    "reason": "WAIT_OR_EXPIRY_LIMIT",
+    "as_of": 1797215543.7133183
+  }
+]

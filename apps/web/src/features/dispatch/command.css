@@ -107,6 +107,36 @@
 }
 .dc-access div { display: grid; gap: 3px; align-content: start; }
 .dc-access span { color: #a6bdd6; font: 12px monospace; }
+.dc-batch fieldset {
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr 1fr;
+  border: 1px solid #304766;
+  border-radius: 9px;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+}
+.dc-batch legend { padding: 0 6px; color: #9cdffb; font-weight: 700; }
+.dc-batch fieldset label { min-width: 0; }
+.dc-batch fieldset .dc-check { grid-column: span 2; margin: 0; }
+.dc-batch fieldset :is(input, select) { padding: 6px; }
+.dc-batch .dc-panel { grid-template-columns: minmax(0, 1fr); }
+.arb-timeline {
+  background: #07162a;
+  border-radius: 9px;
+  padding: 14px;
+  display: grid;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.arb-slot { display: grid; gap: 6px; }
+.arb-track {
+  background: repeating-linear-gradient(90deg, #334e70 0 1px, #102643 1px 25%);
+  border-radius: 4px;
+}
+.arb-track span { display: block; height: 16px; border-radius: 4px; background: #5adfff; }
+.arb-slot:nth-child(3) .arb-track span { background: #6deaca; }
+.arb-slot:nth-child(4) .arb-track span { background: #bbadff; }
 .dc-panel,
 .dc-stats > div {
   padding: 18px;

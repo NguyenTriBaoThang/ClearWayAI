@@ -80,6 +80,7 @@ export type Snapshot = {
     inflow_gate: { action: string; reason: string };
     readiness: {
       state: string;
+      reason?: string;
       valid_until: number | null;
       segments: { edge_id: string; state: string; reason: string }[];
     };

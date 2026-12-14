@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Open **Dispatch → SIMULATION → Multi-vehicle arbitration**. Set approaches, priorities and expiry for two or three simultaneous requests. A zero TTL expires that request. Changing any field clears the displayed proposal. Review and approve to compare measured delays at node A. After a production build, run `node apps/web/tests/traffic-routing.mjs --arbitration` from the repository root with Playwright, Chrome and local SUMO available. [T97 evidence](../../docs/v2/task-reports/T97.md)
+
 In **Dispatch → SIMULATION**, start a leg and simulate arrival. The **Scene stop** panel tracks the mock bay, directed access, dwell and both travel times. Choose **Simulate hospital unavailable** to pause transport, select a mock junction and confirm the destination. Refresh a stale stop before pickup. After building, run `node apps/web/tests/traffic-routing.mjs --scene` from the repository root with Playwright and Chrome available. [T96 screenshots](../../docs/v2/task-reports/T96.md)
 
 Open **Experiments → Feeder and diversion replay** to choose one of three matched seeds and a driver response from 0 to 100%. On **Dashboard → 2D Corridor Map & Timeline → HCMC routes**, select the appropriate VMS zone. An active simulated notice colors the feeder amber or red and the permitted bypass green. The map removes expired details locally. [T95 examples](../../docs/v2/task-reports/T95.md)

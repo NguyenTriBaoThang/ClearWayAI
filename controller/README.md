@@ -2,6 +2,12 @@
 
 ## V2 scope
 
+### Multi-vehicle arbitration (T97)
+
+[The scheduler](scheduler/mission_arbitration.py) enumerates complete orders at SUMO node A and books the incoming segment, crossing and exit together. It excludes cancelled and expired requests. Each admitted vehicle must start within the wait cap and finish its window by expiry. Within each operator tier, it minimizes the longest wait first. The local gateway reviews the protected durations, then the simulator checks the generated program against the network conflict matrix. Only the signed approval starts a run.
+
+Independent T72 missions use a separate readiness check under the planner lock. The first valid observation set reserves both endpoints of each ready link until the earliest evidence expiry. A competing request gets `MISSION_CONFLICT` and no handover. Refresh reconciles the entire set on passage, cancellation, expiry and route change. This conservative exclusion also covers opposing directions.
+
 ### Two-leg simulation (T96)
 
 [Scene access](mission/scene_zone.py) filters incoming and outgoing links by direction, closure, dimensions, storage and access evidence. The scheduler keeps the original scene visible when the T64 destination buffer moves to the hospital. It vetoes a gate on a protected movement and suppresses diversion suggestions onto scene links. Existing pedestrian, rescue and minimum service checks remain in force. Stopping releases leases and mock notices. A stationary GPS fix within 50 m and less than 15 seconds old is required for arrival and pickup. The mission audit supplies exercise times. Missing endpoints yield null durations.

@@ -12,6 +12,8 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | POST /dispatch/console/missions | Signed. Create a simulation with an Idempotency-Key and a feasible route |
 | GET /dispatch/console/missions/{mission_id} | Signed. Resume a complete snapshot during this worker session |
 | POST /dispatch/console/missions/{mission_id}/{action} | Signed. Use the latest revision, route_id and route_version |
+| POST /dispatch/console/arbitration/review | Signed SIMULATION. Propose an atomic schedule for two or three requests |
+| POST /dispatch/console/arbitration/approve | Signed SIMULATION. Consume one proposal and run the reviewed SUMO scenario |
 | GET /dispatch/missions | Signed. List demo missions |
 | POST /dispatch/missions | Signed. Lower-level creation with origin, scene and optional hospital |
 | GET /dispatch/missions/{mission_id} | Signed. Mission details |
@@ -130,6 +132,26 @@ For [T96](task-reports/T96.md), keep sending the current revision, route_id, rou
 The console arrive action simulates a stationary fix at the selected target. The lower-level transition endpoint requires separate GPS evidence. Both arrival and pickup require a stationary simulated fix within 50 m and younger than 15 seconds. A stale fix requires a new observation. No timer starts transport.
 
 Read `plan.scene_zone` for the mock stop, source, mode, Unix `as_of`, directed approach and egress links, protected edges, and unavailable nodes. The two `legs` entries expose departure, arrival, elapsed travel seconds and reroute count. Missing travel intervals are null. The `dwell_s` clock runs from ON_SCENE until pickup or exit from that state, capped at mission expiry. These durations measure the exercise. A released plan retains its last path for audit.
+
+## Multi-vehicle arbitration
+
+Use the [console signature](../../scripts/dispatch_request.py) for both calls. The following review body defines simultaneous simulation requests at time zero. Tier 1 is the highest operator tier. Configure tiers according to the rules of the exercise. The API accepts no patient fields.
+
+```json
+{
+  "mode": "SIMULATION",
+  "max_wait_s": 60,
+  "requests": [
+    {"vehicle": "AMB-115", "approach": "WEST", "priority": 2, "expires_s": 90},
+    {"vehicle": "AMB-339", "approach": "WEST", "priority": 1, "expires_s": 90},
+    {"vehicle": "FIRE-01", "approach": "SOUTH", "priority": 3, "expires_s": 90}
+  ]
+}
+```
+
+Use distinct IDs from the example, one of WEST, EAST, SOUTH or NORTH, a priority from 1 to 3 and an expiry from 0 to 300 simulation seconds. A request with `cancelled: true` or zero expiry receives no slot. The service start limit is 0–60 seconds. A review supersedes the previous proposal for that worker, including when the new result is BLOCKED or RELEASED. Cancellation before execution requires a fresh review.
+
+Only AWAITING_APPROVAL returns a `proposal_id`. Submit that ID and `mode` to approve within 30 wall-clock seconds. The server checks the generated schedule again and consumes the token once. A stale proposal or verification failure returns 409. Missing local tools return 503. COMPLETED includes per-vehicle staging and SUMO time loss, delay spread and checked signal steps. This [isolated exercise](task-reports/T97.md) leaves individual dispatch missions unchanged. Their own readiness snapshots can return BLOCKED with `MISSION_CONFLICT` while another handover has a valid claim.
 
 ## Realtime subscription
 

@@ -459,6 +459,34 @@ def test_local_evidence_and_gateway_gates(scene, case, reason):
     assert row["reservation"] is None
 
 
+def test_concurrent_ready_evidence_never_grants_both_handovers(scene):
+    manager, _, scheduler, now = scene
+    node = scheduler.graph.nodes[scheduler.graph.edges["e_3t2_1"].to_node]
+    target = GeoCoordinate(node.lat, node.lon)
+    missions = [manager.create_mission(key, ORIGIN, target)[0] for key in ("AMB-115", "AMB-339")]
+    barrier = Barrier(2)
+
+    def attempt(mission):
+        plan = scheduler.refresh(mission, None, now)
+        scheduler.refresh(mission, None, now, readiness_event(plan, now, 1))
+        barrier.wait(timeout=10)
+        return scheduler.refresh(mission, None, now + 1, readiness_event(plan, now + 1, 2))[
+            "readiness"
+        ]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(attempt, missions))
+    winner = next(r for r in results if r["state"] == "READY")
+    loser = next(r for r in results if r["state"] == "BLOCKED")
+    assert loser["reason"] == "MISSION_CONFLICT" and loser["handover"] is None
+    assert all(r["state"] != "READY" for r in loser["segments"])
+    scheduler.refresh(manager.cancel_mission(winner["mission_id"]), None, now + 2)
+    other = manager.get_mission(loser["mission_id"])
+    assert scheduler.refresh(other, None, now + 2)["readiness"]["state"] == "READY"
+    scheduler.refresh(other, None, other.expires_at)
+    assert not scheduler.handover_nodes
+
+
 def test_contending_missions_can_only_hold_one_lease_and_cancel_releases_it(scene):
     manager, first, scheduler, now = scene
     second, _ = manager.create_mission("AMB-115", ORIGIN, DEST)

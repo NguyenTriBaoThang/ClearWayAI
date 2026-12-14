@@ -39,6 +39,46 @@ try {
   const click = name => page.getByRole('button', { name, exact: true }).click();
   await page.goto('http://127.0.0.1:3000/dispatch');
   await click('SIMULATION');
+  const arbitration = process.argv.includes('--arbitration');
+  if (arbitration) {
+    await click('Multi-vehicle arbitration');
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    const batch = page.locator('.dc-batch');
+    await batch.getByLabel('Tier').nth(1).selectOption('1');
+    await batch.getByLabel('Tier').nth(2).selectOption('3');
+    await batch.getByLabel('Demo operator key').fill(key);
+    await click('Review schedule');
+    await batch.getByText('awaiting approval').waitFor();
+    assert.equal(await batch.locator('.arb-slot').count(), 3);
+    assert.match(await batch.innerText(), /shared segments/);
+    assert.doesNotMatch(await batch.innerText(), /\bREADY\b/i);
+    await click('Approve and run SUMO');
+    await batch.getByText('completed', { exact: true }).waitFor();
+    assert.match(await batch.innerText(), /verified signal steps/);
+    assert.equal(await batch.locator('.arb-slot').filter({hasText:'Delay'}).count(), 3);
+    await batch.screenshot({
+      path: fileURLToPath(new URL('../../../docs/v2/task-reports/T97-arbitration.png',import.meta.url)),
+    });
+    await page.setViewportSize({width:390,height:870});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await page.setViewportSize({width:390,height:1300});
+    await batch.locator('section').last().evaluate(el=>el.scrollIntoView({block:'center'}));
+    await batch.locator('section').last().screenshot({
+      path: fileURLToPath(new URL('../../../docs/v2/task-reports/T97-mobile.png',import.meta.url)),
+    });
+    await batch.getByLabel(/Maximum wait/).fill('5');
+    await click('Review schedule');
+    await batch.getByText('blocked', {exact:true}).waitFor();
+    assert.equal(await batch.getByText('Approve and run SUMO').count(),0);
+    await batch.getByLabel('Cancel request').first().check();
+    await batch.getByLabel('TTL (s)').last().fill('0');
+    await click('Review schedule');
+    await batch.getByText('awaiting approval').waitFor();
+    assert.equal(await batch.locator('.arb-slot').count(),1);
+    await click('Single mission');
+    await page.setViewportSize({width:1440,height:960});
+    console.log('T97 signed approval, SUMO metrics, wait veto, cancellation and expiry passed.');
+  }
   await page.getByLabel('Demo operator key').fill(key);
   await click('Dispatch mission');
   await page.getByText('Review reroute', {exact:true}).click();
@@ -52,7 +92,7 @@ try {
   assert.match(await panel.innerText(), /e_thd_1/);
   assert.match(await panel.innerText(), /Current ETA/);
   const scene = process.argv.includes('--scene');
-  if (!scene) await panel.screenshot({path:fileURLToPath(new URL('../../../docs/v2/task-reports/T93-review.png',import.meta.url))});
+  if (!scene && !arbitration) await panel.screenshot({path:fileURLToPath(new URL('../../../docs/v2/task-reports/T93-review.png',import.meta.url))});
   await click('Approve reroute');
   await page.getByText('Route v2',{exact:true}).waitFor();
   if (scene) {

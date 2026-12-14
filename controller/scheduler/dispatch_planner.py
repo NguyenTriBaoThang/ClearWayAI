@@ -82,6 +82,30 @@ class DispatchPlanner:
         self.lock = RLock()
         self.plans: dict[str, MissionPlan] = {}
         self.claims: dict[str, dict] = {}  # One unexpired tentative owner per SUMO signal.
+        self.handover_nodes: dict[str, tuple[str, float]] = {}
+
+    def _exclusive_readiness(self, mid: str, readiness: dict, now: float) -> dict:
+        """Claim all ready links together under the planner lock, including crossing endpoints."""
+        self.handover_nodes = {
+            node: grant
+            for node, grant in self.handover_nodes.items()
+            if grant[0] != mid and grant[1] > now
+        }
+        ready = [row for row in readiness["segments"] if row["state"] == "READY"]
+        nodes: set[str] = set()
+        for row in ready:
+            edge = self.graph.edges[row["edge_id"]]
+            nodes.update((edge.from_node, edge.to_node))
+        if nodes.intersection(self.handover_nodes):
+            for row in ready:
+                row.update(state="BLOCKED", reason="MISSION_CONFLICT", valid_until=None)
+            readiness.update(
+                state="BLOCKED", reason="MISSION_CONFLICT", handover=None, valid_until=None
+            )
+        elif ready:
+            expiry = min(row["valid_until"] for row in ready)
+            self.handover_nodes.update(dict.fromkeys(nodes, (mid, expiry)))
+        return readiness
 
     def _release(self, mission_id: str) -> None:
         self.claims = {k: v for k, v in self.claims.items() if v["mission_id"] != mission_id}
@@ -504,8 +528,12 @@ class DispatchPlanner:
                 "reason": stopped or "GPS_CONFIRMED_PASSAGE",
             },
             "previous_route": state.previous_route,
-            "readiness": corridor_readiness(
-                mission, state, self.graph, forecasts, rows, gate, current, stopped, now
+            "readiness": self._exclusive_readiness(
+                mid,
+                corridor_readiness(
+                    mission, state, self.graph, forecasts, rows, gate, current, stopped, now
+                ),
+                now,
             ),
             "inflow_gate": gate,
             "gate_history": list(self.inflow_gate.history.get(mid, ())),

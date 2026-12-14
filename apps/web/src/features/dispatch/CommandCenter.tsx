@@ -7,6 +7,7 @@ import { requestJSON } from '../../services/api';
 import { DispatchMap, pair } from './DispatchMap';
 import { Indicators, MissionBoard } from './MissionBoard';
 import { SceneSummary } from './SceneSummary';
+import { MissionArbitration } from './MissionArbitration';
 import { ClearanceWindow } from './ClearanceWindow';
 import { coordinates, newest, type Catalog, type Mode, type Snapshot } from './protocol';
 import { base, operatorKey, signed, useDispatchStream } from './transport';
@@ -128,6 +129,7 @@ function CameraPanel({ replay = false }: { replay?: boolean }) {
 }
 
 function Simulation({ config }: { config: Catalog }) {
+  const [batch, setBatch] = useState(false);
   const [points, setPoints] = useState(() =>
     endpoints.map((id) => {
       const node = config.nodes.find((n) => n.id === id);
@@ -244,8 +246,18 @@ function Simulation({ config }: { config: Catalog }) {
       {label}
     </button>
   );
+  const views = (
+    <div className="dc-line">
+      <div className="dc-modes">
+        <button disabled={busy} aria-pressed={!batch} onClick={() => setBatch(false)}>Single mission</button>
+        <button disabled={busy} aria-pressed={batch} onClick={() => setBatch(true)}>Multi-vehicle arbitration</button>
+      </div>
+    </div>
+  );
+  if (batch) return <>{views}<MissionArbitration config={config} /></>;
   return (
     <>
+      {!m && views}
       <div className="dc-grid">
         <section className="dc-panel dc-form">
           <div className="dc-line">
