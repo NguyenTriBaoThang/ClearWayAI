@@ -192,3 +192,155 @@ def test_readonly_and_validation(operator_client, monkeypatch):
         act(client, state, "cancel", 403, reason="denied")
     with TestClient(app) as anonymous:
         assert anonymous.post(CREATE, json=PAYLOAD).status_code == 401
+
+
+def test_scene_detour_dwell_and_hospital_replacement(operator_client, monkeypatch):
+    now = time.time()
+    monkeypatch.setattr(time, "time", lambda: now)
+    with operator_client() as client:
+        first = create(client)
+        mid = first["mission"]["mission_id"]
+        moving = act(client, first, "depart")
+        check = act(
+            client,
+            moving,
+            "check",
+            node_id="n_benthanh",
+            traffic={"e_ltk_1": {"observed_at": now, "scene_access": False}},
+        )
+        assert check["plan"]["status"] == "ROUTE_BLOCKED"
+        act(client, check, "arrive", 409)
+        diversion = act(client, check, "approve")
+        zone = diversion["plan"]["scene_zone"]
+        assert zone["approach"] == ["e_ltk_2_rev"]
+        assert zone["route_access"] == ["e_ltk_2_rev"]
+        assert set(zone["egress"]) == {"e_ltk_1_rev", "e_ltk_2"}
+        now += 24
+        scene = act(client, diversion, "arrive")
+        assert scene["lock_until"] is None
+        assert scene["plan"]["scene_zone"]["legs"][1]["travel_s"] is None
+        for status in ("PLANNED", "PREPARING", "RECOVERY", "CLOSED"):
+            assert (
+                client.post(
+                    f"/api/v2/dispatch/missions/{mid}/transition", json={"target_status": status}
+                ).status_code
+                == 409
+            )
+        waiting = act(client, scene, "unavailable")
+        act(client, waiting, "pickup", 409)
+        act(client, waiting, "destination", 422, node_id="n_alley_mid")
+        changed = act(client, waiting, "destination", node_id="n_3t2_ltk")
+        act(client, changed, "destination", 409, node_id="n_choray")
+        now += 19
+        resumed = client.get(f"{CREATE}/{mid}").json()
+        assert resumed["mission"]["status"] == "ON_SCENE"
+        assert not resumed["mission"]["patient_picked_up"]
+        assert resumed["plan"]["scene_zone"]["dwell_s"] == 19
+        act(client, resumed, "pickup", 409)
+        away = act(client, resumed, "locate", node_id="n_choray")
+        assert away["plan"]["scene_zone"]["fix"] == "OUTSIDE"
+        act(client, away, "pickup", 409)
+        stop = act(client, away, "locate", node_id="n_ltk_scene")
+        second = act(client, stop, "pickup")
+        act(client, stop, "pickup", 409)
+        assert second["plan"]["route_edges"] == ["e_ltk_1_rev"]
+        assert second["plan"]["route_version"] == 3
+        assert second["plan"]["scene_zone"]["route_access"] == ["e_ltk_1_rev"]
+        restricted = act(
+            client,
+            second,
+            "check",
+            node_id="n_ltk_scene",
+            traffic={
+                "e_ltk_1_rev": {"observed_at": now, "scene_access": False},
+                "e_ltk_2": {"observed_at": now, "scene_access": False},
+            },
+        )
+        assert restricted["plan"]["status"] == "NO_FEASIBLE_ROUTE"
+        act(client, restricted, "depart", 409)
+        second = act(client, restricted, "check", node_id="n_ltk_scene", traffic={})
+        trip = act(client, second, "depart")
+        now += 11
+        done = act(client, act(client, trip, "arrive"), "close")
+        zone = done["plan"]["scene_zone"]
+        assert zone["dwell_s"] == 19 and zone["pickup_at"] == now - 11
+        assert [leg["travel_s"] for leg in zone["legs"]] == [24, 11]
+        assert [leg["reroutes"] for leg in zone["legs"]] == [1, 0]
+        assert done["mission"]["status"] == "CLOSED" and done["lock_until"] is None
+
+
+def test_transport_hold_redirect_and_cancel(operator_client):
+    with operator_client() as client:
+        scene = act(client, act(client, create(client), "depart"), "arrive")
+        trip = act(client, act(client, scene, "pickup"), "depart")
+        mid = trip["mission"]["mission_id"]
+        old = reservation_manager.get_reservation(mid)
+        act(client, trip, "destination", 422, node_id="n_alley_mid")
+        assert old.soft_locked
+        hold = act(client, trip, "unavailable")
+        assert hold["plan"]["status"] == "HOSPITAL_UNAVAILABLE" and not old.soft_locked
+        act(client, hold, "arrive", 409)
+        act(client, hold, "destination", 422, node_id="n_ltk_scene")
+        fix = act(client, hold, "locate", node_id="n_3t2_ltk")
+        active = act(client, fix, "destination", node_id="n_3t2_caothang")
+        assert active["plan"]["route_edges"] == ["e_3t2_2_rev"]
+        assert active["plan"]["status"] == "TRACKING"
+        act(client, active, "cancel", 422, patient_name="forbidden")
+        cancelled = act(client, active, "cancel", reason="not-for-audit")
+        assert "not-for-audit" not in str(cancelled)
+        assert cancelled["lock_until"] is None
+        leg = cancelled["plan"]["scene_zone"]["legs"][1]
+        assert leg["travel_s"] is None and leg["reroutes"] == 1
+        act(client, cancelled, "destination", 409, node_id="n_3t2_ltk")
+
+
+def test_stop_rejects_motion_and_closed_egress(operator_client):
+    with operator_client() as client:
+        moving = act(client, create(client), "depart")
+        mid = moving["mission"]["mission_id"]
+        base = f"/api/v2/dispatch/missions/{mid}"
+        client.post(base + "/gps", json=PAYLOAD["scene"] | {"speed_kmh": 25}).raise_for_status()
+        assert (
+            client.post(base + "/transition", json={"target_status": "ON_SCENE"}).status_code == 409
+        )
+        act(client, client.get(f"{CREATE}/{mid}").json(), "cancel", reason="Moving")
+        state = act(client, create(client), "depart")
+        mid = state["mission"]["mission_id"]
+        base = f"/api/v2/dispatch/missions/{mid}"
+        state = act(
+            client,
+            state,
+            "check",
+            node_id="n_benthanh",
+            traffic=dict.fromkeys(
+                ["e_ltk_1_rev", "e_ltk_2"], {"observed_at": state["as_of"], "closed": True}
+            ),
+        )
+        scene = act(client, state, "arrive")
+        assert not scene["plan"]["scene_zone"]["egress"]
+        act(client, scene, "pickup", 422)
+        assert (
+            client.post(base + "/confirm-patient-pickup", json={"operator_id": "op"}).status_code
+            == 422
+        )
+        assert not dispatch_manager_v2.get_mission(mid).patient_picked_up
+        act(client, scene, "cancel", reason="No egress")
+
+
+def test_signed_transition_cannot_skip_blocked_scene_approach(operator_client):
+    with operator_client() as client:
+        moving = act(client, create(client), "depart")
+        mid = moving["mission"]["mission_id"]
+        base = f"/api/v2/dispatch/missions/{mid}"
+        blocked = act(
+            client,
+            moving,
+            "check",
+            node_id="n_benthanh",
+            traffic={"e_ltk_1": {"observed_at": moving["as_of"], "scene_access": False}},
+        )
+        assert blocked["plan"]["status"] == "ROUTE_BLOCKED"
+        client.post(base + "/gps", json=PAYLOAD["scene"]).raise_for_status()
+        denied = client.post(base + "/transition", json={"target_status": "ON_SCENE"})
+        assert denied.status_code == 409 and "directed access" in denied.text
+        client.post(base + "/cancel", json={}).raise_for_status()

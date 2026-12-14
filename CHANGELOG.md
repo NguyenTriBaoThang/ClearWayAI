@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [T96 scene stops and hospital changes](docs/v2/task-reports/T96.md). Dispatch checks the mock stop before pickup, protects directed access and shows travel and dwell time separately. The operator can replace an unavailable destination at the scene or in transit.
+
 - Added [T95 feeder monitoring and diversion replay](docs/v2/task-reports/T95.md). The mock VMS checks spare capacity along the complete submitted bypass. Experiments compares network delay and side queues at five driver compliance levels.
 
 - Added [T94 rolling gate and drain optimization](docs/v2/task-reports/T94.md) with bounded SUMO forecasts, safety checks, paired baselines and a read-only decision log in Experiments.

@@ -29,6 +29,7 @@ from controller.mission.dispatch_mission import (
     DispatchValidationError,
     GeoCoordinate,
 )
+from controller.mission.scene_zone import require_scene_access, transport_path
 from controller.routing.gis_router import RouteUnavailableError
 from controller.scheduler.dispatch_planner import PlanEvent
 from controller.scheduler.uncertainty import PlanWindow, advisory
@@ -182,6 +183,8 @@ def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> di
     """Transition a V2 mission through its validated state machine."""
     try:
         with planner.lock:
+            if req.target_status == DispatchMissionStatus.ON_SCENE:
+                require_scene_access(refresh_plan(dispatch_manager_v2.get_mission(mission_id)))
             mission = dispatch_manager_v2.transition_status(
                 mission_id=mission_id,
                 target_status=req.target_status,
@@ -205,12 +208,25 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
             else None
         )
         with planner.lock:
+            current = dispatch_manager_v2.get_mission(mission_id)
+            target = hospital or current.hospital
+            if current.status == DispatchMissionStatus.ON_SCENE and target:
+                path = transport_path(current, hcmc_graph, current.scene, target, time.time())
+            else:
+                path = []
             mission = dispatch_manager_v2.confirm_patient_pickup(
                 mission_id=mission_id,
                 operator_id="demo-operator",
                 hospital=hospital,
             )
+            # A T62 client without a traffic review acquires its first lock via T63.
+            if path and mission.traffic:
+                reservation_manager.reserve_transport(
+                    mission_id, mission.route_version, path, mission.traffic
+                )
             return mission.to_dict() | {"plan": refresh_plan(mission)}
+    except RouteUnavailableError as exc:
+        raise HTTPException(422, "No feasible route to hospital") from exc
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 

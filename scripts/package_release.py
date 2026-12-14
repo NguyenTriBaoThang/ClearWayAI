@@ -51,6 +51,8 @@ CORE_DELIVERABLES = [
     "simulation/experiments/diversion_results.json",
     "docs/v2/task-reports/T95-map.png",
     "docs/v2/task-reports/T95-replay.png",
+    "docs/v2/task-reports/T96-scene.png",
+    "docs/v2/task-reports/T96-legs.png",
     *[
         f"models/clearance/plan_v2/{name}"
         for name in (
@@ -99,7 +101,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 96)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 97)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

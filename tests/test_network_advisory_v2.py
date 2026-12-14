@@ -133,3 +133,19 @@ def test_concurrent_diversions_do_not_share_a_single_capacity_estimate(feed):
     publish()
     (survivor,) = read()["events"]
     assert survivor["alternative_link"]["edge_id"] == ALT
+
+
+def test_keep_scene_access_open_during_dwell_and_release_on_cancel(feed):
+    _, plan, _, publish, read = feed
+    plan["scene_zone"] = {"protected_edges": [ALT]}
+    publish()
+    assert read()["events"][0]["alternative_link"] is None
+    plan["status"] = "ON_SCENE"
+    publish()
+    assert not read()["events"]
+    plan.update(mission_id="disp-second", status="TRACKING", scene_zone={})
+    publish()
+    assert read()["events"][0]["alternative_link"] is None
+    plan.update(mission_id="disp-example", status="CANCELLED")
+    publish()
+    assert read()["events"][0]["alternative_link"]["edge_id"] == ALT

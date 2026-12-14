@@ -15,6 +15,7 @@ from controller.mission.dispatch_mission import (
     DispatchMissionV2,
     DispatchValidationError,
 )
+from controller.mission.scene_zone import scene_zone
 from controller.routing.corridor_graph import SUMO_NETWORK, build_corridor_for_path
 from controller.routing.gis_router import (
     OSM_ODBL_ATTRIBUTION,
@@ -115,11 +116,19 @@ class DispatchPlanner:
                 "edge_ids": list(state.roles),
             }
         self._release(mission.mission_id)
+        roles = {eid: edge["roles"] for eid, edge in edges.items()}
+        # The T64 buffer follows the destination. Keep the original scene on leg two.
+        if mission.patient_picked_up:
+            zone = scene_zone(mission, self.graph, path, now)
+            for role in ("approach", "egress"):
+                for eid in zone[role]:
+                    if role not in roles.setdefault(eid, []):
+                        roles[eid].append(role)
         plan = MissionPlan(
             route_id=route_id,
             version=version,
             path=list(path),
-            roles={eid: edge["roles"] for eid, edge in edges.items()},
+            roles=roles,
             controllable={
                 a
                 for a, b in zip(path, path[1:], strict=False)
@@ -420,6 +429,8 @@ class DispatchPlanner:
                 if row["reservation"]:
                     row.update(state="MONITORING", reason="STREAM_LOST", reservation=None)
         gps = mission.current_gps
+        zone = scene_zone(mission, self.graph, state.path, now)
+        protected = set(zone["protected_edges"])
         gate_gps = gps and gps.source == "SIMULATED_GPS" and 0 <= now - gps.timestamp < 15
         if (
             current
@@ -428,7 +439,7 @@ class DispatchPlanner:
             and not stream_lost
             and gate_gps
         ):
-            blocked = blocked_edges(self.graph, reservation, state.route_id, now)
+            blocked = blocked_edges(self.graph, reservation, state.route_id, now) | protected
             for eid, study in current.feeder_studies.items():
                 if eid not in state.passed:
                     rows[eid]["feeder_review"] = review(
@@ -451,6 +462,12 @@ class DispatchPlanner:
         turn = gate_row.get("downstream") or {}
         branch = gate_row.get("feeder_review")
         branch_block = branch["reason"] if branch and not branch["gate_safe"] else None
+        if (
+            current
+            and current.inflow_gate
+            and (gate_row.get("edge_id") in protected or turn.get("to_edge") in protected)
+        ):
+            branch_block = "SCENE_ACCESS_PROTECTED"
         gate = self.inflow_gate.evaluate(
             mid,
             state.route_id,
@@ -477,6 +494,7 @@ class DispatchPlanner:
             "source": "DISPATCH_ROLLING_PLANNER",
             "as_of": now,
             "graph_version": self.graph.graph_version,
+            "scene_zone": zone,
             "route_id": state.route_id,
             "route_version": state.version or mission.route_version,
             "route_edges": list(state.path),

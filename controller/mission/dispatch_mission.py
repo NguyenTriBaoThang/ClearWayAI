@@ -15,7 +15,12 @@ import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from controller.routing.traffic_route import EdgeTraffic
+
+STOP_RADIUS_M = 50
 
 if sys.version_info >= (3, 11):
     from enum import StrEnum
@@ -247,6 +252,19 @@ class DispatchMissionV2:
     payload_hash: str = ""
     current_gps: SimulatedGPSPoint | None = None
     audit_trail: list[MissionAuditEvent] = field(default_factory=list)
+    hospital_unavailable: bool = False
+    unavailable_nodes: set[str] = field(default_factory=set)
+    traffic: dict[str, EdgeTraffic] = field(default_factory=dict)
+
+    def stop_check(self, target: GeoCoordinate, now: float) -> str:
+        from controller.routing.gis_router import haversine_meters
+
+        gps = self.current_gps
+        if not gps or gps.source != "SIMULATED_GPS" or not 0 <= now - gps.timestamp < 15:
+            return "GPS_STALE"
+        if haversine_meters(gps.lat, gps.lon, target.lat, target.lon) > STOP_RADIUS_M:
+            return "OUTSIDE"
+        return "STOPPED" if gps.speed_kmh == 0 else "MOVING"
 
     def inactive_leg_reason(self, now: float) -> str | None:
         if self.expires_at <= now:
@@ -259,6 +277,8 @@ class DispatchMissionV2:
             DispatchMissionStatus.ON_SCENE,
         }:
             return self.status.value
+        if self.hospital_unavailable and self.current_leg == MissionLeg.SCENE_TO_HOSPITAL:
+            return "HOSPITAL_UNAVAILABLE"
         return None
 
     @property
@@ -285,6 +305,7 @@ class DispatchMissionV2:
             "expires_at": self.expires_at,
             "is_expired": self.is_expired,
             "patient_picked_up": self.patient_picked_up,
+            "hospital_unavailable": self.hospital_unavailable,
             "real_actuator_permitted": False,
             "idempotency_key": self.idempotency_key,
             "current_gps": self.current_gps.to_dict() if self.current_gps else None,
@@ -450,25 +471,30 @@ class DispatchMissionManagerV2:
 
         now = time.time()
         prev = str(mission.status)
+        if mission.status == DispatchMissionStatus.ON_SCENE and (
+            target_status in {DispatchMissionStatus.PLANNED, DispatchMissionStatus.PREPARING}
+            or (
+                mission.hospital
+                and target_status in {DispatchMissionStatus.RECOVERY, DispatchMissionStatus.CLOSED}
+            )
+        ):
+            raise DispatchConflictError("Confirm pickup or cancel the transport mission")
+        if mission.hospital_unavailable and target_status != DispatchMissionStatus.CANCELLED:
+            raise DispatchConflictError("Select a replacement hospital first")
         if mission.status == DispatchMissionStatus.PASSING and target_status in {
             DispatchMissionStatus.ON_SCENE,
             DispatchMissionStatus.RECOVERY,
         }:
-            from controller.routing.gis_router import haversine_meters
-
+            if (target_status == DispatchMissionStatus.ON_SCENE) != (
+                mission.current_leg == MissionLeg.DISPATCH_TO_SCENE
+            ):
+                raise DispatchConflictError("Arrival does not match the current leg")
             target = (
                 mission.scene
                 if mission.current_leg == MissionLeg.DISPATCH_TO_SCENE
                 else mission.hospital
             )
-            gps = mission.current_gps
-            if (
-                not target
-                or not gps
-                or gps.source != "SIMULATED_GPS"
-                or not 0 <= now - gps.timestamp < 15
-                or haversine_meters(gps.lat, gps.lon, target.lat, target.lon) > 50
-            ):
+            if not target or mission.stop_check(target, now) != "STOPPED":
                 raise DispatchConflictError(
                     "A fresh arrival fix is required to release the remaining leg"
                 )
@@ -512,6 +538,10 @@ class DispatchMissionManagerV2:
             )
 
         now = time.time()
+        if mission.hospital_unavailable or mission.stop_check(mission.scene, now) != "STOPPED":
+            raise DispatchConflictError(
+                "Check hospital availability and a fresh stationary scene fix"
+            )
         mission.hospital = target_hospital
         mission.patient_picked_up = True
         mission.current_leg = MissionLeg.SCENE_TO_HOSPITAL

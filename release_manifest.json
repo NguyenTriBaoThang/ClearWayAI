@@ -6,15 +6,15 @@
   "field_access": "BLOCKED_EXTERNAL",
   "operator_signoff": "PENDING",
   "hash_basis": "SHA-256 of archive entries with LF text",
-  "deliverables_count": 117,
+  "deliverables_count": 120,
   "files": {
     "README.md": {
-      "size_bytes": 9928,
-      "sha256": "d4ab61c09af4f89d9b69fc6c98a181998ca3a6d6837e10a1ea1c018c680085c9"
+      "size_bytes": 10494,
+      "sha256": "c09ab93f2ab0711d9f3669c1f02f8c062ca2b5496c3e7efa030e3339e031810d"
     },
     "CHANGELOG.md": {
-      "size_bytes": 3781,
-      "sha256": "1fb98880edffc71fbb6f9ec9c8c92be41bbe91ea46696b32c95f7442d847f84f"
+      "size_bytes": 4053,
+      "sha256": "0058a5ae6ad7573d3cf5acb0a1c8de3ca29cb17b244014dff8f9f94c32a5bb45"
     },
     "LICENSE": {
       "size_bytes": 1082,
@@ -29,16 +29,16 @@
       "sha256": "38f74fc557f6c32767557f260576884a84335023a6b0777daba44aca504f6d2e"
     },
     "apps/api/README.md": {
-      "size_bytes": 15000,
-      "sha256": "925282ffae178d3768546af747a2de21ae511147fad2d181a0759d87afc2bef0"
+      "size_bytes": 15376,
+      "sha256": "7f9f994c03b16a115c05f74dc56fa08fe2caba738f3c6863e1f56c0951ef292e"
     },
     "apps/web/README.md": {
-      "size_bytes": 10312,
-      "sha256": "fce208641e29a832a18a3c24f2d3d8e13ca54b8f278c4c57a2c8e699240f5752"
+      "size_bytes": 10806,
+      "sha256": "22ffdd3e3a9cf0dbba1a12ee4025d44b5319fd33feba0b90707d027d6ef2c982"
     },
     "controller/README.md": {
-      "size_bytes": 33970,
-      "sha256": "b66ab05d2d3740c7dfc9447b34bb7579ad2f3907a2ec89f464e3dd481901645a"
+      "size_bytes": 34633,
+      "sha256": "97b93f819b6df23386fa76d02ab06fc14d37c2ad648ed1992cd08331fcf625e3"
     },
     "simulation/README.md": {
       "size_bytes": 13412,
@@ -61,8 +61,8 @@
       "sha256": "f0a4419befc111ff157464c964c363812859f0ef4a24b7107c5c601cf0207648"
     },
     "docs/v2/COMPLETION_MATRIX.md": {
-      "size_bytes": 6746,
-      "sha256": "e1696dc7b103b45956b76193fbaf9445722115667ae46f03de708bfc868db572"
+      "size_bytes": 6964,
+      "sha256": "ab087478079007a4fdfa65e1d05adee2643c282b9b2488d7f09fd442970a1d39"
     },
     "docs/v2/completion-matrix.md": {
       "size_bytes": 24364,
@@ -147,6 +147,14 @@
     "docs/v2/task-reports/T95-replay.png": {
       "size_bytes": 57919,
       "sha256": "5aa6ec3e8240fb82cdfb8e9a7ba025bb296ea995952364c2bc070975d3ef3701"
+    },
+    "docs/v2/task-reports/T96-scene.png": {
+      "size_bytes": 102459,
+      "sha256": "8d0f13653236d73a596562f83248cb7c3765c62e751402bd236e7c34d5f405a4"
+    },
+    "docs/v2/task-reports/T96-legs.png": {
+      "size_bytes": 16255,
+      "sha256": "1d365d593833fac6cc19c8529a2c100108cb376630d900aa990eff27a5cf65ea"
     },
     "models/clearance/plan_v2/MODEL_CARD.md": {
       "size_bytes": 7129,
@@ -257,8 +265,8 @@
       "sha256": "3af845ef38becc1633e5c7b61818c28e15315807c3a0306abdeac8795f79b7e6"
     },
     "docs/v2/api.md": {
-      "size_bytes": 12327,
-      "sha256": "faaf06b8571c172c1a89aceab176f323157e1491417979d9b2af64f74832e998"
+      "size_bytes": 14102,
+      "sha256": "7eee7190e816d6dd37a6c03fb51f734893e3359ed5ff73d6f7471e797ddefe8b"
     },
     "docs/v2/validation.md": {
       "size_bytes": 6814,
@@ -460,6 +468,10 @@
       "size_bytes": 8877,
       "sha256": "e9cace85111fbc55d12dcfa1622ee3ed03d2dc05e9d06c3bda34254f557a9c30"
     },
+    "docs/v2/task-reports/T96.md": {
+      "size_bytes": 6110,
+      "sha256": "feeb2cd0cb6e657fd02a3c38a370b9a4385faa9d33b212f815870a0da4f67424"
+    },
     "apps/web/public/demo/index.html": {
       "size_bytes": 4773,
       "sha256": "3f3a7558ab01a2de58f2aa344a520a39ccf200d14fb731becd29691458049ec8"
@@ -477,5 +489,5 @@
       "sha256": "639461ea9f265f32ce21bfc2ad01839f853c04cad0cfb13b53b5c537e0f74532"
     }
   },
-  "generated_at_utc": "2026-12-14T01:57:57.365884+00:00"
+  "generated_at_utc": "2026-12-14T02:21:57.190222+00:00"
 }

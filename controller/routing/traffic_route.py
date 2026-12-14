@@ -101,6 +101,7 @@ def compare(
     width: float = 2.1,
     height: float = 2.8,
     current: list[str] | None = None,
+    scene_node: str | None = None,
 ):
     if start not in graph.nodes or end not in graph.nodes or set(traffic) - graph.edges.keys():
         raise DispatchValidationError("Unknown directed link or node")
@@ -114,7 +115,13 @@ def compare(
         or graph.edges[k].max_height_m < height
         or e["eta_s"] is None
         or e["storage_free"] == 0
-        or (graph.edges[k].to_node == end and not e["scene_access"])
+        or (
+            not e["scene_access"]
+            and (
+                graph.edges[k].to_node == end
+                or scene_node in (graph.edges[k].from_node, graph.edges[k].to_node)
+            )
+        )
     )
 
     def components(prev, edge):
@@ -193,12 +200,15 @@ def review_route(
     traffic: dict[str, EdgeTraffic],
     now: float,
     threshold: int,
+    scene_node: str | None = None,
 ) -> dict:
     """Evaluate a simulated junction fix without committing a new path."""
     node = graph.nodes[start]
     match = graph.map_match_gps(node.lat, node.lon, lock.active_edges)
     try:
-        routes = compare(graph, start, end, traffic, now, current=lock.active_edges)
+        routes = compare(
+            graph, start, end, traffic, now, current=lock.active_edges, scene_node=scene_node
+        )
     except RouteUnavailableError:
         return {
             "reason": "NO_FEASIBLE_ROUTE",

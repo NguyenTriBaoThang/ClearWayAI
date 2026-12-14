@@ -34,7 +34,7 @@ export function DispatchMap({
     225 / (north - Math.min(...nodes.map((n) => n.lat))),
   );
   const project = (lon: number, lat: number) => [65 + (lon - west) * scale, 46 + (north - lat) * scale];
-  const route = snapshot?.plan.route_edges ?? [];
+  const route = snapshot?.plan.status === 'TRACKING' ? snapshot.plan.route_edges : [];
   const gps = snapshot?.mission.current_gps;
   const selected = points.map((point) => point.split(',').map(Number));
   const roads = (ids: string[], active: boolean) =>
@@ -95,7 +95,8 @@ export function DispatchMap({
                 <circle r={index >= 0 ? 10 : 6} fill="#0d2036" stroke={tone} strokeWidth="2" />
                 {index >= 0 && (
                   <text fill={tone} y="4" fontSize="11">
-                    {['A', 'B', 'H'][index]}
+                    {index === 0 && selected[2] && Math.hypot(n.lat - selected[2][0], n.lon - selected[2][1]) < 0.00046
+                      ? 'A/H' : ['A', 'B', 'H'][index]}
                   </text>
                 )}
                 <text fill={tone} y={labelY} x={n.id === 'n_alley_mid' ? 54 : 0} className="dc-name">

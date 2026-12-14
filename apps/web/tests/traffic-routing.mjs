@@ -51,9 +51,47 @@ try {
   await panel.getByText('Approve reroute').waitFor();
   assert.match(await panel.innerText(), /e_thd_1/);
   assert.match(await panel.innerText(), /Current ETA/);
-  await panel.screenshot({path:fileURLToPath(new URL('../../../docs/v2/task-reports/T93-review.png',import.meta.url))});
+  const scene = process.argv.includes('--scene');
+  if (!scene) await panel.screenshot({path:fileURLToPath(new URL('../../../docs/v2/task-reports/T93-review.png',import.meta.url))});
   await click('Approve reroute');
   await page.getByText('Route v2',{exact:true}).waitFor();
+  if (scene) {
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    await click('Start simulated leg');
+    await click('Simulate scene arrival');
+    await click('Simulate hospital unavailable');
+    await page.getByText(/Unavailable. Select a replacement/).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Confirm pickup' }).isDisabled(), true);
+    await page.setViewportSize({width:390,height:870});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    await page.getByLabel('Mock hospital location').selectOption('n_3t2_ltk');
+    await page.locator('.dc-grid').first().screenshot({
+      path: fileURLToPath(new URL('../../../docs/v2/task-reports/T96-scene.png',import.meta.url)),
+    });
+    await click('Confirm destination');
+    await click('Confirm pickup');
+    await page.getByText('Route v3',{exact:true}).waitFor();
+    await click('Start simulated leg');
+    await click('Simulate hospital arrival');
+    await click('Close mission');
+    await page.getByText('New session').waitFor();
+    const summary = page.locator('.dc-scene');
+    assert.match(await summary.innerText(), /Pickup ·/);
+    assert.match(await summary.innerText(), /Reroutes · 1/);
+    await summary.screenshot({
+      path: fileURLToPath(new URL('../../../docs/v2/task-reports/T96-legs.png',import.meta.url)),
+    });
+    await click('New session');
+    await page.getByLabel('Demo operator key').fill(key);
+    await click('Dispatch mission');
+    await click('Start simulated leg');
+    await click('Cancel mission');
+    await page.getByLabel(/Cancellation reason/).fill('End exercise');
+    await click('Confirm cancellation');
+    await page.getByText('New session').waitFor();
+    console.log('T96 hospital hold, replacement, two legs, closure and cancellation passed.');
+  }
   await page.setViewportSize({width:390,height:870});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors, []);

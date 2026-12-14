@@ -800,6 +800,20 @@ class RouteReservationManager:
         self._swap(res)
         return res
 
+    def reserve_transport(
+        self, mission_id: str, version: int, path: list[str], traffic: dict[str, EdgeTraffic]
+    ) -> None:
+        self._swap(
+            SoftRouteReservation(
+                mission_id,
+                f"rt-{uuid.uuid4().hex[:8]}",
+                version,
+                list(path),
+                time.time(),
+                traffic=traffic.copy(),
+            )
+        )
+
     def _swap(self, new: SoftRouteReservation) -> None:
         """Publish the complete replacement under the dispatch planner lock."""
         previous = self._reservations.get(new.mission_id)

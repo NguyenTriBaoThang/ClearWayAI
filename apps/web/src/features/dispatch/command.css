@@ -92,6 +92,21 @@
 .dc-window-values > div + div b { color: #5fe9bb; }
 .dc-window [aria-live] { display: grid; gap: 9px; }
 .dc-window summary { color: #7bdefc; }
+.dc-scene .dc-window-values > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.dc-scene .dc-window-values > div:nth-child(2) { border-color: #ffbc6a; }
+.dc-scene .dc-window-values > div:nth-child(2) b { color: #ffbc6a; }
+.dc-access {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+}
+.dc-access div { display: grid; gap: 3px; align-content: start; }
+.dc-access span { color: #a6bdd6; font: 12px monospace; }
 .dc-panel,
 .dc-stats > div {
   padding: 18px;

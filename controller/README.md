@@ -2,6 +2,10 @@
 
 ## V2 scope
 
+### Two-leg simulation (T96)
+
+[Scene access](mission/scene_zone.py) filters incoming and outgoing links by direction, closure, dimensions, storage and access evidence. The scheduler keeps the original scene visible when the T64 destination buffer moves to the hospital. It vetoes a gate on a protected movement and suppresses diversion suggestions onto scene links. Existing pedestrian, rescue and minimum service checks remain in force. Stopping releases leases and mock notices. A stationary GPS fix within 50 m and less than 15 seconds old is required for arrival and pickup. The mission audit supplies exercise times. Missing endpoints yield null durations.
+
 ### Feeder monitoring and diversion (T95)
 
 [Feeder review](vms/feeder.py) indexes directed forks that can reach the next priority link. The gate check budgets for zero diversion, including the six-second hold, observation age and service time. The parallel path must accommodate all eligible arrivals with at least one place left on every link. Missing evidence, a prohibited turn or an exit that could block priority access suppresses the suggestion. [The publisher](vms/network_advisory.py) also checks shared links across simultaneous notices. [Inputs and expiry](../docs/v2/api.md)

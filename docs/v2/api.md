@@ -116,7 +116,20 @@ RECEIVED -> PLANNED -> PREPARING -> PARTIAL -> PASSING
 PASSING on leg 2 -- arrive -----------------> RECOVERY -> CLOSED
 ```
 
-Commands are depart, arrive, pickup, recover, close, cancel, check and approve. A hospital pickup creates a new route lock. Use check to submit the simulated node and approve to confirm the proposed reroute. Cancellation needs a reason. The [domain transition table](../../controller/mission/dispatch_mission.py) also allows READY, transitions between READY and PARTIAL, and BLOCKED recovery paths. CLOSED and CANCELLED are terminal. Expiry prevents further commands.
+Use depart and arrive for each simulated leg. Use check to submit the simulated node and approve to confirm a reroute. A scene-only exercise uses recover. A transport requires pickup before the second leg, then close after recovery. The cancel command needs a reason. The console stores a fixed cancellation event and discards free text. Never submit personal or clinical information. The [domain transition table](../../controller/mission/dispatch_mission.py) also allows READY, transitions between READY and PARTIAL, and BLOCKED recovery paths. CLOSED and CANCELLED are terminal. Expiry prevents further commands.
+
+For [T96](task-reports/T96.md), keep sending the current revision, route_id, route_version and SIMULATION mode. These commands use the same signed console endpoint.
+
+| Action | Effect |
+|---|---|
+| unavailable | Mark the current receiving node unavailable for this mission. At the scene this prevents pickup. During transport it withdraws the route, gate and notices. |
+| destination | Supply a different demo `node_id`. At the scene this checks the path without starting transport. During transport it replaces the path from a recent simulated fix and increments the route version. |
+| locate | Supply `node_id` for a simulated stop while on scene or held for a replacement. This updates GPS only. |
+| pickup | Confirm explicitly from ON_SCENE after rechecking the stationary fix, availability and directed route. The console creates a new lock. |
+
+The console arrive action simulates a stationary fix at the selected target. The lower-level transition endpoint requires separate GPS evidence. Both arrival and pickup require a stationary simulated fix within 50 m and younger than 15 seconds. A stale fix requires a new observation. No timer starts transport.
+
+Read `plan.scene_zone` for the mock stop, source, mode, Unix `as_of`, directed approach and egress links, protected edges, and unavailable nodes. The two `legs` entries expose departure, arrival, elapsed travel seconds and reroute count. Missing travel intervals are null. The `dwell_s` clock runs from ON_SCENE until pickup or exit from that state, capped at mission expiry. These durations measure the exercise. A released plan retains its last path for audit.
 
 ## Realtime subscription
 

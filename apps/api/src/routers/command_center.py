@@ -50,6 +50,7 @@ from controller.mission.dispatch_mission import (
 from controller.mission.dispatch_mission import (
     DispatchMissionStatus as Status,
 )
+from controller.mission.scene_zone import require_scene_access, transport_path
 from controller.routing.gis_router import (
     OSM_ODBL_ATTRIBUTION,
     RouteUnavailableError,
@@ -179,6 +180,7 @@ def _reroute(m: DispatchMissionV2, target, cmd: Command, approve: bool):
         raise HTTPException(409, "No matching route lock")
     now = time.time()
     end = graph.nearest_node(target.lat, target.lon).node_id
+    scene = graph.nearest_node(m.scene.lat, m.scene.lon).node_id
     released = []
     if approve:
         previous = lock.review
@@ -196,7 +198,14 @@ def _reroute(m: DispatchMissionV2, target, cmd: Command, approve: bool):
             raise HTTPException(409, "Recheck the simulated position before approval")
         start = graph.nearest_node(fix.lat, fix.lon).node_id
         review = review_route(
-            graph, lock, start, end, lock.traffic, now, reservations.hysteresis_ticks
+            graph,
+            lock,
+            start,
+            end,
+            lock.traffic,
+            now,
+            reservations.hysteresis_ticks,
+            scene_node=scene,
         )
         if (
             start != previous["start"]
@@ -216,10 +225,18 @@ def _reroute(m: DispatchMissionV2, target, cmd: Command, approve: bool):
             raise HTTPException(422, "Select a demo position before the destination")
         traffic = lock.traffic if cmd.traffic is None else cmd.traffic
         review = review_route(
-            graph, lock, node.node_id, end, traffic, now, reservations.hysteresis_ticks
+            graph,
+            lock,
+            node.node_id,
+            end,
+            traffic,
+            now,
+            reservations.hysteresis_ticks,
+            scene_node=scene,
         )
         manager.update_gps(mid, node.lat, node.lon)
         lock.review, lock.traffic = review, traffic
+        m.traffic = traffic.copy()
         action = "AWAITING_OPERATOR_CONFIRMATION" if review["pending"] else "HOLD_SOFT_RESERVATION"
     m.updated_at = time.time()
     m.audit_trail.append(
@@ -239,7 +256,69 @@ def _reroute(m: DispatchMissionV2, target, cmd: Command, approve: bool):
     )
 
 
-Action = Literal["depart", "arrive", "pickup", "recover", "close", "cancel", "check", "approve"]
+Action = Literal[
+    "depart",
+    "arrive",
+    "pickup",
+    "recover",
+    "close",
+    "cancel",
+    "check",
+    "approve",
+    "unavailable",
+    "destination",
+    "locate",
+]
+
+
+def _hospital(m: DispatchMissionV2, action: Action, cmd: Command, version: int):
+    moving = m.current_leg == MissionLeg.SCENE_TO_HOSPITAL and m.status in {
+        Status.PLANNED,
+        Status.PASSING,
+    }
+    if not m.hospital or (m.status != Status.ON_SCENE and not moving):
+        raise HTTPException(409, "Hospital changes require a scene stop or an active transport")
+    previous = graph.nearest_node(m.hospital.lat, m.hospital.lon)
+    now = time.time()
+    if action == "unavailable":
+        if m.hospital_unavailable:
+            raise HTTPException(409, "Already unavailable")
+        m.unavailable_nodes.add(previous.node_id)
+        m.hospital_unavailable = True
+        kind = "HOSPITAL_UNAVAILABLE"
+        reason = f"{previous.name} unavailable in simulation. Select a replacement."
+    else:
+        node = graph.nodes.get(cmd.node_id or "")
+        if not node or node == previous:
+            raise HTTPException(422, "Select a different demo destination")
+        target = GeoCoordinate(node.lat, node.lon, node.name)
+        start = m.scene
+        if moving:
+            gps = m.current_gps
+            if not gps or gps.source != "SIMULATED_GPS" or not 0 <= now - gps.timestamp < 15:
+                raise HTTPException(409, "Refresh the simulated position first")
+            start = _point(GeoPointSchema(lat=gps.lat, lon=gps.lon))
+        path = transport_path(m, graph, start, target, now)
+        if moving:
+            m.route_version = max(version, m.route_version) + 1
+            reservations.reserve_transport(m.mission_id, m.route_version, path, m.traffic)
+        m.hospital = target
+        m.hospital_unavailable = False
+        kind = "TRANSPORT_REDIRECTED" if moving else "DESTINATION_CHANGED"
+        reason = f"{previous.name} → {node.name} · {kind}"
+    m.updated_at = now
+    m.audit_trail.append(
+        MissionAuditEvent(
+            timestamp=now,
+            actor=OPERATOR,
+            event_type=kind,
+            from_status=m.status.value,
+            to_status=m.status.value,
+            leg=m.current_leg.value,
+            reason=reason,
+            metadata={"previous_node": previous.node_id, "route_version": m.route_version},
+        )
+    )
 
 
 def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
@@ -257,6 +336,8 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
     target = m.scene if m.current_leg == MissionLeg.DISPATCH_TO_SCENE else m.hospital
     if action != "check" and cmd.traffic is not None:
         raise HTTPException(422, "Traffic snapshots are accepted only on position checks")
+    if cmd.node_id is not None and action not in {"check", "destination", "locate"}:
+        raise HTTPException(422, "Unexpected junction")
     review = snapshot["route_review"]
     if (
         action in {"depart", "arrive"}
@@ -267,7 +348,18 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
     if action == "cancel":
         if not cmd.reason.strip():
             raise HTTPException(422, "A cancellation reason is required")
-        manager.cancel_mission(mid, OPERATOR, cmd.reason.strip())
+        # Never persist the free-text operator input in the mission timeline.
+        manager.cancel_mission(mid, OPERATOR, "Exercise cancelled by operator")
+    elif action in {"unavailable", "destination"}:
+        _hospital(m, action, cmd, plan["route_version"])
+    elif action == "locate" and (
+        m.status == Status.ON_SCENE
+        or (m.hospital_unavailable and m.status in {Status.PLANNED, Status.PASSING})
+    ):
+        node = graph.nodes.get(cmd.node_id or "")
+        if not node:
+            raise HTTPException(422, "Select a simulated position")
+        manager.update_gps(mid, node.lat, node.lon)
     elif action in {"check", "approve"} and target and m.status in {Status.PLANNED, Status.PASSING}:
         _reroute(m, target, cmd, action == "approve")
     elif action == "depart" and m.status == Status.PLANNED and plan["status"] == "TRACKING":
@@ -285,15 +377,17 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
         and target
         and plan["status"] == "TRACKING"
     ):
+        if m.current_leg == MissionLeg.DISPATCH_TO_SCENE:
+            require_scene_access(plan)
         manager.update_gps(mid, target.lat, target.lon)
         following = (
             Status.ON_SCENE if m.current_leg == MissionLeg.DISPATCH_TO_SCENE else Status.RECOVERY
         )
         manager.transition_status(mid, following, OPERATOR, "Simulated arrival confirmed")
     elif action == "pickup" and m.status == Status.ON_SCENE and m.hospital:
-        route = _route(m.scene, m.hospital, m.route_version + 1)
+        path = transport_path(m, graph, m.scene, m.hospital, time.time())
         manager.confirm_patient_pickup(mid, OPERATOR)
-        reservations.create_soft_reservation(mid, route)
+        reservations.reserve_transport(mid, m.route_version, path, m.traffic)
     elif action == "recover" and m.status == Status.ON_SCENE and not m.hospital:
         manager.transition_status(mid, Status.RECOVERY, OPERATOR, "Scene-only exercise finished")
     elif action == "close" and m.status == Status.RECOVERY:

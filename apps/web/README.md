@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+In **Dispatch → SIMULATION**, start a leg and simulate arrival. The **Scene stop** panel tracks the mock bay, directed access, dwell and both travel times. Choose **Simulate hospital unavailable** to pause transport, select a mock junction and confirm the destination. Refresh a stale stop before pickup. After building, run `node apps/web/tests/traffic-routing.mjs --scene` from the repository root with Playwright and Chrome available. [T96 screenshots](../../docs/v2/task-reports/T96.md)
+
 Open **Experiments → Feeder and diversion replay** to choose one of three matched seeds and a driver response from 0 to 100%. On **Dashboard → 2D Corridor Map & Timeline → HCMC routes**, select the appropriate VMS zone. An active simulated notice colors the feeder amber or red and the permitted bypass green. The map removes expired details locally. [T95 examples](../../docs/v2/task-reports/T95.md)
 
 Open **Experiments → Gate and drain replay** to compare the three policies on a matched SUMO seed. Select a profile and arrival range, then expand **Candidate scores and safety checks** to inspect the proposals and vetoes. The table reads the [T94 artifact](../../simulation/experiments/rolling_gate_drain_results.json) packaged by Vite. Rebuild after regenerating the file. This view sends no commands.

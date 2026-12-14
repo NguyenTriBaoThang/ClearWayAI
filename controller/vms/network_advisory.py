@@ -70,8 +70,11 @@ class AdvisoryPublisher:
     def publish(self, plan, graph: HCMCRoadGraph, alternatives, mission_expiry, zones):
         mid, now = plan["mission_id"], plan["as_of"]
         wanted = {}
+        protected = set(plan.get("scene_zone", {}).get("protected_edges", []))
         if plan["status"] == "TRACKING":
-            self.routes[mid] = (mission_expiry, set(plan["route_edges"]))
+            self.routes[mid] = (mission_expiry, set(plan["route_edges"]) | protected)
+        elif plan["status"] in {"ON_SCENE", "HOSPITAL_UNAVAILABLE"}:
+            self.routes[mid] = (mission_expiry, protected)
         else:
             self.routes.pop(mid, None)
         if (
@@ -108,6 +111,10 @@ class AdvisoryPublisher:
                             "name": " → ".join(graph.edges[k].name for k in path),
                             "expires_at": min(expiry, review["expires_at"]),
                         }
+                if alt and protected.intersection(alt.get("edge_ids", [alt["edge_id"]])):
+                    alt = None
+                    if review:
+                        review = review | {"allowed": False, "reason": "PRIORITY_ACCESS"}
                 gate = plan["inflow_gate"]
                 gated_turn = None
                 if (

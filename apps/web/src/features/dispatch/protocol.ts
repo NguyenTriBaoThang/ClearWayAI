@@ -31,6 +31,7 @@ export type Mission = {
   origin: Point;
   scene: Point;
   hospital: Point | null;
+  hospital_unavailable: boolean;
   source: string;
   current_gps: (Point & { source: string; timestamp: number }) | null;
   audit_trail: { event_type: string; timestamp: number; to_status: string; actor: string; reason: string }[];
@@ -52,6 +53,24 @@ export type Snapshot = {
   source: string;
   lock_until: number | null;
   plan: {
+    scene_zone: {
+      node_id: string;
+      hospital_node: string | null;
+      unavailable_nodes: string[];
+      stop: Point & { radius_m: number; mock_permitted: boolean };
+      fix: string;
+      approach: string[];
+      egress: string[];
+      route_access: string[];
+      dwell_s: number | null;
+      pickup_at: number | null;
+      legs: {
+        departed_at: number | null;
+        arrived_at: number | null;
+        travel_s: number | null;
+        reroutes: number | null;
+      }[];
+    };
     route_id: string;
     route_version: number;
     route_edges: string[];

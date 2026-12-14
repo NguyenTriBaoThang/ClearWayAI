@@ -6,6 +6,7 @@ import { HcmcTwin } from '../digital-twin/HcmcTwin';
 import { requestJSON } from '../../services/api';
 import { DispatchMap, pair } from './DispatchMap';
 import { Indicators, MissionBoard } from './MissionBoard';
+import { SceneSummary } from './SceneSummary';
 import { ClearanceWindow } from './ClearanceWindow';
 import { coordinates, newest, type Catalog, type Mode, type Snapshot } from './protocol';
 import { base, operatorKey, signed, useDispatchStream } from './transport';
@@ -145,6 +146,7 @@ function Simulation({ config }: { config: Catalog }) {
   const [resumeId, restore] = useState('');
   const [cancel, confirmCancel] = useState(false);
   const [fix, setFix] = useState(config.nodes[0].id);
+  const [destination, setDestination] = useState('');
   const [condition, setCondition] = useState('normal');
   const [checkedRevision, setCheckedRevision] = useState<number | null>(null);
   const link = data?.plan.link_recovery.remaining_edges[0];
@@ -159,6 +161,10 @@ function Simulation({ config }: { config: Catalog }) {
   const pendingApproval =
     review?.pending && m?.audit_trail[m.audit_trail.length - 1]?.event_type === 'AWAITING_OPERATOR_CONFIRMATION';
   const leg = m?.status === 'PLANNED' || m?.status === 'PASSING';
+  const zone = data?.plan.scene_zone;
+  const atScene = m?.status === 'ON_SCENE';
+  const canChange = m?.hospital && (atScene || (leg && m.current_leg === 'SCENE_TO_HOSPITAL'));
+  const disabled = busy || stale || data?.plan.status === 'MISSION_EXPIRED';
   const current = m
     ? [m.origin, m.scene, ...(m.hospital ? [m.hospital] : [])].map(pair)
     : points.slice(0, hospital ? 3 : 2);
@@ -199,6 +205,8 @@ function Simulation({ config }: { config: Catalog }) {
           route_version: data.plan.route_version,
           route_id: data.plan.route_id,
           ...(action === 'check' ? { node_id: fix, traffic } : {}),
+          ...(action === 'locate' ? { node_id: fix } : {}),
+          ...(action === 'destination' ? { node_id: destination } : {}),
           ...(action === 'cancel' ? { reason } : {}),
         };
       } else return;
@@ -206,6 +214,7 @@ function Simulation({ config }: { config: Catalog }) {
       if (secret.current) secret.current.value = '';
       authorize(signing);
       accept(result);
+      if (action !== 'locate') setDestination('');
       setCheckedRevision(action === 'check' ? result.revision : null);
       if (action !== 'check') setCondition('normal');
       confirmCancel(false);
@@ -227,6 +236,7 @@ function Simulation({ config }: { config: Catalog }) {
         busy ||
         stale ||
         data?.plan.status === 'MISSION_EXPIRED' ||
+        (action === 'pickup' && (m?.hospital_unavailable || zone?.fix !== 'STOPPED' || !zone.egress.length)) ||
         (leg && action !== 'approve' && (Boolean(blocked) || data?.plan.status !== 'TRACKING'))
       }
       onClick={() => void run(action)}
@@ -353,12 +363,52 @@ function Simulation({ config }: { config: Catalog }) {
               {m.status === 'ON_SCENE' &&
                 (m.hospital ? primary('pickup', 'Confirm pickup') : primary('recover', 'Start recovery'))}
               {m.status === 'RECOVERY' && primary('close', 'Close mission')}
-              {leg && data.plan.status !== 'TRACKING' && (
+              {canChange && zone && (
+                <div className="dc-review">
+                  <b>Receiving hospital · simulation</b>
+                  {atScene && !zone.egress.length && <p className="dc-warn">No usable scene exit. Transport is on hold.</p>}
+                  <span className={m.hospital_unavailable ? 'dc-warn' : 'dc-ok'}>
+                    {config.nodes.find((n) => n.id === zone.hospital_node)?.label}
+                    {m.hospital_unavailable && ' · Unavailable. Select a replacement.'}
+                  </span>
+                  {!m.hospital_unavailable && (
+                    <button disabled={disabled} onClick={() => void run('unavailable')}>
+                      Simulate hospital unavailable
+                    </button>
+                  )}
+                  <label>
+                    Mock hospital location
+                    <select value={destination} onChange={(e) => setDestination(e.target.value)}>
+                      <option value="">Select a junction</option>
+                      {config.nodes.filter((n) => n.id !== zone.node_id && n.id !== zone.hospital_node &&
+                        !zone.unavailable_nodes.includes(n.id) && n.id !== 'n_alley_mid').map((n) => (
+                        <option key={n.id} value={n.id}>{n.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button disabled={disabled || !destination} onClick={() => void run('destination')}>
+                    Confirm destination
+                  </button>
+                </div>
+              )}
+              {((atScene && zone?.fix !== 'STOPPED') || (leg && m.hospital_unavailable)) && (
+                <div className="dc-review">
+                  {atScene && <p className="dc-warn">Confirm a stationary position inside the scene zone to continue.</p>}
+                  <label>
+                    Simulated stop
+                    <select value={fix} onChange={(e) => setFix(e.target.value)}>
+                      {config.nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+                    </select>
+                  </label>
+                  <button disabled={disabled} onClick={() => void run('locate')}>Refresh stop position</button>
+                </div>
+              )}
+              {leg && !m.hospital_unavailable && data.plan.status !== 'TRACKING' && (
                 <p className="dc-warn">
                   {data.plan.status}. Review the position and route before continuing.
                 </p>
               )}
-              {leg && (
+              {leg && !m.hospital_unavailable && (
                 <details className="dc-reroute" open={Boolean(review)}>
                   <summary>Review reroute</summary>
                   <label>
@@ -418,7 +468,7 @@ function Simulation({ config }: { config: Catalog }) {
               {cancel && !terminal && (
                 <>
                   <label>
-                    Cancellation reason
+                    Cancellation reason (no personal details)
                     <input maxLength={180} value={reason} onChange={(e) => explain(e.target.value)} />
                   </label>
                   <div className="dc-line">
@@ -468,6 +518,7 @@ function Simulation({ config }: { config: Catalog }) {
             }
           />
           <Indicators data={data} stale={!!m && stale} />
+          {data && <SceneSummary data={data} stale={stale} />}
         </div>
       </div>
       <div className="dc-grid">

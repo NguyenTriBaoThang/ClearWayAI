@@ -39,4 +39,5 @@
 | **T93** | DYNAMIC ETA & TRAFFIC-AWARE ROUTING | F | T63, T71, T92 | **PASS** (offline route replay, signed detour review, SUMO probe evaluation), field validation **BLOCKED_EXTERNAL** | [T93.md](task-reports/T93.md) |
 | **T94** | ROLLING GATE–DRAIN OPTIMIZATION & SAFETY SHIELD | F | T75, T78, T92, T93 | **PASS** (54 paired SUMO runs, safety checks and decision replay), field validation **BLOCKED_EXTERNAL** | [T94.md](task-reports/T94.md) |
 | **T95** | FEEDER MONITORING & DIVERSION IMPACT | F | T76, T93, T94 | **PASS** (15 SUMO runs, advisory expiry and web replay), field validation **BLOCKED_EXTERNAL** | [T95.md](task-reports/T95.md) |
-| **T96–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T62, T64, T93, T94 | PENDING | — |
+| **T96** | SCENE ZONE & TWO-LEG DISPATCH | F | T62, T64, T93, T94 | **PASS** (signed simulation, protected access, hospital changes and browser E2E), field validation **BLOCKED_EXTERNAL** | [T96.md](task-reports/T96.md) |
+| **T97–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T78, T94, T96 | PENDING | — |

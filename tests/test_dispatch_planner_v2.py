@@ -646,7 +646,7 @@ def test_api_advisory_replaces_overloaded_link_and_rejects_older_evidence(scene,
         client.post(url + "/cancel", json={}).raise_for_status()
 
 
-@pytest.mark.parametrize("fault", ["cancel", "stream", "gps"])
+@pytest.mark.parametrize("fault", ["cancel", "stream", "gps", "console_cancel", "scene_exit"])
 def test_api_gate_is_released_and_auditable_after_fault(scene, operator_client, fault, monkeypatch):
     from apps.api.src.dispatch_runtime import planner
     from controller.scheduler.inflow_gating import InflowGate
@@ -655,9 +655,27 @@ def test_api_gate_is_released_and_auditable_after_fault(scene, operator_client, 
     _, _, scheduler, now = scene
     with operator_client() as client:
         base = "/api/v2/dispatch/missions"
-        mission = client.post(
-            base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
-        ).json()
+        if fault == "scene_exit":
+            mission = client.post(
+                base,
+                json={
+                    "origin": {"lat": 10.7648, "lon": 106.6885},
+                    "scene": ORIGIN.to_dict(),
+                    "hospital": DEST.to_dict(),
+                },
+            ).json()
+            url = f"{base}/{mission['mission_id']}"
+            client.post(url + "/gps", json=ORIGIN.to_dict()).raise_for_status()
+            for stage in ("PLANNED", "READY", "PASSING", "ON_SCENE"):
+                client.post(url + "/transition", json={"target_status": stage}).raise_for_status()
+            mission = client.post(
+                url + "/confirm-patient-pickup", json={"operator_id": "op"}
+            ).json()
+            assert EDGE in mission["plan"]["scene_zone"]["egress"]
+        else:
+            mission = client.post(
+                base, json={"origin": ORIGIN.to_dict(), "scene": DEST.to_dict()}
+            ).json()
         url = f"{base}/{mission['mission_id']}"
         client.post(url + "/gps", json=position(scheduler.graph, 0.82)).raise_for_status()
         body = evidence(mission["plan"], now).model_dump()
@@ -683,6 +701,11 @@ def test_api_gate_is_released_and_auditable_after_fault(scene, operator_client, 
             "egress_open": True,
         }
         accepted = client.post(url + "/plan", json=body).json()["inflow_gate"]
+        if fault == "scene_exit":
+            assert accepted["reason"] == "SCENE_ACCESS_PROTECTED"
+            assert planner.inflow_gate.owner is None
+            client.post(url + "/cancel", json={}).raise_for_status()
+            return
         assert accepted["action"] == "DEFER_TURN" and accepted["ends_at"] == now + 6
         feed = "/api/v2/dispatch/advisories?zones=node_a"
         publication = client.get(feed)
@@ -706,12 +729,32 @@ def test_api_gate_is_released_and_auditable_after_fault(scene, operator_client, 
             data = position(scheduler.graph, 0.82) | {"source": "GPS_UNAVAILABLE"}
             release = client.post(url + "/gps", json=data).json()["plan"]["inflow_gate"]
             assert release["reason"] == "GPS_LOST"
+        elif fault == "console_cancel":
+            console = "/api/v2/dispatch/console/missions/" + mission["mission_id"]
+            snapshot = client.get(console).json()
+            result = client.post(
+                console + "/cancel",
+                json={
+                    "mode": "SIMULATION",
+                    "reason": "End exercise",
+                    "revision": snapshot["revision"],
+                    "route_version": snapshot["plan"]["route_version"],
+                    "route_id": snapshot["plan"]["route_id"],
+                },
+            ).json()
+            release = result["plan"]["inflow_gate"]
+            assert release["reason"] == "CANCELLED"
+            assert planner.inflow_gate.owner is None
+            assert not any(
+                e["mission_id"] == mission["mission_id"] for e in client.get(feed).json()["events"]
+            )
+            assert all(e["state"] == "RELEASE" for e in result["plan"]["edges"])
         else:
             release = client.post(url + "/cancel", json={}).json()["plan"]["inflow_gate"]
             assert release["reason"] == "CANCELLED"
         assert release["action"] == "RELEASE"
         assert client.get(url + "/plan").json()["gate_history"][:2] == [accepted, release]
-        if fault != "cancel":
+        if fault not in {"cancel", "console_cancel"}:
             client.post(url + "/cancel", json={}).raise_for_status()
         assert client.post(url + "/plan", json=body).status_code == 409
         assert all(
