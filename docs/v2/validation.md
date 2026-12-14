@@ -33,6 +33,8 @@ The [weight manifest](../../models/weights_manifest.json) describes model proven
 
 ## Model card · dispatch clearance
 
+[T92](task-reports/T92.md) calibrated the T91 discharge formula separately for each gate and drain combination on a new set of seeds. Of 80 evaluation episodes, 54 received an interval and 26 were declined. At a 90% target the interval covered 53 of the 54 issued forecasts with a mean width of 3.80 seconds. [Coverage and error by load and motorcycle share](../../models/clearance/plan_v2/uncertainty/evaluation.json). These observations share one simulated movement. The coverage figure does not apply to field traffic, ETA or the joint probability of meeting a deadline.
+
 [T91](task-reports/T91.md) evaluates a separate decision-to-threshold endpoint on three successive gate and drain pairs in the T79 network. The [offline models](../../models/clearance/plan_v2/MODEL_CARD.md) use five pre-decision samples. Four episodes did not reach the threshold within 32 seconds. Reported errors are conditional on observed clearance. Field validation remains unavailable.
 
 The [frozen registry](../../models/clearance/model_registry_manifest.json) and [residual calibration](../../models/clearance/dispatch_residuals.json) cover the eastbound through movement at SUMO node_a under NODE_A_EB_THROUGH_90S. The label measures green onset to the last queued vehicle's rear clearing the junction. The [40 simulated episodes](../../simulation/experiments/dispatch_clearance_episodes.json) use seeds 101–124 for calibration and 125–140 for evaluation. Existing weights were reused. These results cover this program and demand distribution.

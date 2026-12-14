@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m ai.clearance.calibrate_plan` to rebuild the [T92 calibration](../models/clearance/plan_v2/uncertainty/calibration.json) and [evaluation](../models/clearance/plan_v2/uncertainty/evaluation.json) from frozen SUMO data. [Prediction checks](clearance/uncertainty.py) enforce the model and feature hashes, time grid, supported movement, training ranges and per-plan censoring rule.
+
 With the `clearance` extra installed, `python -m ai.clearance.plan_models` fits a discharge formula, XGBoost and the existing NumPy GRU from the frozen T91 scenarios. The [offline registry](../models/clearance/plan_v2/registry.json) is separate from T71. See the [feature contract and evaluation](../models/clearance/plan_v2/MODEL_CARD.md).
 
 The [T89 CLI](detection/traffic_yolo.py) audits the [four-class dataset](detection/traffic_dataset.py) before training, evaluation or export. See [metrics](detection/traffic_metrics.py) and [commands](../models/T89-model-card.md). The legacy `train_yolo` command only prepares a plan.

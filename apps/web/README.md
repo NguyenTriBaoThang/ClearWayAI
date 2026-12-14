@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+**Dispatch → OBSERVE → Clearance forecast** compares ETA assumptions and 80%, 90% or 95% coverage targets on the T92 SUMO replay. Select **Why this interval?** for the discharge terms. Changing the scenario clears previous values while the next response loads. [Browser evidence](../../docs/v2/task-reports/T92.md)
+
 [T90](../../docs/v2/task-reports/T90.md) adds the reason for a load decision, confidence, distance to the next threshold and ROI overlays. Stale frames hide the previous preview and readings. A detector count of zero can still mean missed vehicles.
 
 **Dispatch → OBSERVE** and **Dashboard → Camera sources & frame preview** share the [T88 health panel](../../docs/v2/camera-source-report.md). Check status reads metadata only. Selecting a permitted source or refreshing an observation can sample a frame under the server's grant limits. The replay has a separate media clock.

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+With SUMO 1.29.0 and netconvert on PATH, `python -m ai.clearance.calibrate_plan --generate` regenerates [T92 paired scenarios](experiments/uncertainty_episodes.json), calibrates and scores the frozen T91 discharge model. The single simulated movement is link 408246393#5. Keep seeds 92001–92030 for calibration and 92031–92050 for evaluation.
+
 Run `python -m simulation.experiments.plan_clearance` with SUMO and netconvert on PATH to regenerate [224 paired episodes](experiments/plan_clearance_episodes.json) on the T79 network. Each seed shares demand and pre-decision history across four gateway-reviewed schedules. [T91 timing and censoring rules](../models/clearance/plan_v2/MODEL_CARD.md)
 
 [T86](../docs/v2/research-plan.md) proposes a paired SUMO evaluation against B5 across the signal cycle. Its [design file](../docs/v2/T86-design.json) describes future experiments. The current T83 runner supports B0–B5 at fixed dispatch timing.

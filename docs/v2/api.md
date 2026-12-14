@@ -20,6 +20,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | POST /dispatch/missions/{mission_id}/cancel | Signed. Cancel and release |
 | POST /dispatch/missions/{mission_id}/gps | Signed. Submit a simulated fix |
 | POST /dispatch/missions/{mission_id}/forecast | Advisory ETA and clearance windows |
+| POST /dispatch/clearance-window | T92 read-only SUMO interval, uncertainty checks, feature contributions and preparation deadline |
 | GET /dispatch/missions/{mission_id}/plan | Read the current planner view |
 | POST /dispatch/missions/{mission_id}/plan | Signed. Submit a versioned PlanEvent |
 | GET /corridor/readiness/{mission_id} | Segment evidence, expiry and handover proposal |
@@ -33,6 +34,24 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /cameras/{source_id}/health | Latest check, coverage, freshness, error, retry delay and last successful frame metadata. No frame requests |
 | GET /cameras/{source_id}/observation | Latest eligible sample. Optional include_preview requires preview permission |
 | POST /cameras/{source_id}/shadow | Simulation capability. One local paired SUMO job at a time |
+
+## SUMO clearance forecast
+
+POST `/api/v2/dispatch/clearance-window` accepts the following replay request. Times are in simulation seconds. This endpoint is read-only.
+
+```json
+{
+  "source": "SUMO", "link": "408246393#5", "as_of_s": 8,
+  "replay_seed": 92031, "gate_hold_s": 24, "drain_green_s": 34,
+  "coverage_pct": 90, "eta_lower_s": 25, "eta_upper_s": 35, "buffer_s": 3
+}
+```
+
+Choose an evaluation seed from 92031 through 92050, a gate hold of 0 or 24 seconds, a drain green of 16 or 34 seconds and coverage of 80, 90 or 95 percent. For a custom SUMO observation omit `replay_seed` and provide `drain_delay_s` (0, 4 or 8) and five `history` rows with the T91 fields `t`, `upstream_count`, `vehicles`, `stopped`, `storage`, `downstream_storage`, `motorcycles`. Timestamps must be 3.5, 4.5, 5.5, 6.5 and 7.5. The model only supports the 8 s decision. The request supplies the ETA range.
+
+For seed 92031 above, the 90% interval is 14.23–18.01 s. The signed `trigger_in_s` is 3.99 s, so `deadline_s` is 11.99 on the simulation clock. The phase delay is already included. `latest_estimate_s` shows sensitivity to the opposite interval endpoints. Only the earlier deadline is used. `clearance.explanation` includes the phase, startup and service contributions and the conformal radius. `confidence.level` is a marginal coverage target across comparable runs. It cannot certify an individual outcome.
+
+Stale, missing or out-of-range observations, a historically censored plan or incompatible model artifacts return UNKNOWN with a reason and null deadline. Malformed requests return 422 and a missing or unverifiable replay returns 503. [T92 results](task-reports/T92.md)
 
 ## Signed console example
 

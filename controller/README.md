@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+The [deadline calculation](scheduler/uncertainty.py) subtracts the upper clearance bound, transition and buffer from the earliest ETA. The T91 target starts at the decision and already includes the phase delay, so the T92 replay uses zero additional transition. Missing bounds suppress the deadline. The [T92 advisory](../docs/v2/task-reports/T92.md) cannot reserve a signal.
+
 The [mission reference](../docs/v2/api.md) distinguishes PARTIAL travel in a demo from a verified approach. See [the gateway and deployment limits](../docs/v2/safety.md) for receiving space, the A turn grant, the B service increment and recovery.
 
 Contains the core moving-horizon multi-intersection corridor coordinator and the mathematically verified **Signal Safety Gateway**.

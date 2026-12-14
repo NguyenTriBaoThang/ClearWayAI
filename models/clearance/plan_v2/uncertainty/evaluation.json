@@ -1,0 +1,421 @@
+{
+  "source": "T79_DBP_SUMO",
+  "mode": "SIMULATION",
+  "generated_utc": "2026-12-13T15:39:42.049195+00:00",
+  "episodes_sha256": "051053fb14baa8f73c2c8c1d25ebb105d15e1b4ba742d152a24e1f8fd05ca4f0",
+  "calibration_sha256": "824dc90a08ad68d68b49a934de1e028205b810147f3272fff0df49ed2c4cdf91",
+  "evaluation_seeds": [
+    92031,
+    92032,
+    92033,
+    92034,
+    92035,
+    92036,
+    92037,
+    92038,
+    92039,
+    92040,
+    92041,
+    92042,
+    92043,
+    92044,
+    92045,
+    92046,
+    92047,
+    92048,
+    92049,
+    92050
+  ],
+  "by_target": {
+    "80": {
+      "overall": {
+        "episodes": 80,
+        "issued": 54,
+        "censored": 4,
+        "coverage": 0.7962962962962963,
+        "width_s": 2.745175823510214,
+        "point_under_rate": 0.14814814814814814,
+        "upper_miss_rate": 0.037037037037037035,
+        "mae_s": 0.7358220862445639,
+        "abstentions": {
+          "CENSORED_PLAN": 18,
+          "OUT_OF_DOMAIN": 8
+        }
+      },
+      "load": {
+        "higher": {
+          "episodes": 52,
+          "issued": 36,
+          "censored": 4,
+          "coverage": 0.8055555555555556,
+          "width_s": 2.7451758235102135,
+          "point_under_rate": 0.1388888888888889,
+          "upper_miss_rate": 0.05555555555555555,
+          "mae_s": 0.7148009754729402,
+          "abstentions": {
+            "CENSORED_PLAN": 12,
+            "OUT_OF_DOMAIN": 4
+          }
+        },
+        "lower": {
+          "episodes": 28,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 0.7777777777777778,
+          "width_s": 2.7451758235102144,
+          "point_under_rate": 0.16666666666666666,
+          "upper_miss_rate": 0,
+          "mae_s": 0.7778643077878112,
+          "abstentions": {
+            "CENSORED_PLAN": 6,
+            "OUT_OF_DOMAIN": 4
+          }
+        }
+      },
+      "motorcycle_share": {
+        "below_half": {
+          "episodes": 36,
+          "issued": 21,
+          "censored": 4,
+          "coverage": 0.6190476190476191,
+          "width_s": 2.7451758235102135,
+          "point_under_rate": 0.14285714285714285,
+          "upper_miss_rate": 0.09523809523809523,
+          "mae_s": 1.0700640928323661,
+          "abstentions": {
+            "CENSORED_PLAN": 7,
+            "OUT_OF_DOMAIN": 8
+          }
+        },
+        "half_or_more": {
+          "episodes": 44,
+          "issued": 33,
+          "censored": 0,
+          "coverage": 0.9090909090909091,
+          "width_s": 2.745175823510214,
+          "point_under_rate": 0.15151515151515152,
+          "upper_miss_rate": 0,
+          "mae_s": 0.5231226275068716,
+          "abstentions": {
+            "CENSORED_PLAN": 11
+          }
+        }
+      },
+      "plan": {
+        "0/0": {
+          "episodes": 20,
+          "issued": 0,
+          "censored": 4,
+          "coverage": null,
+          "width_s": null,
+          "point_under_rate": null,
+          "upper_miss_rate": null,
+          "mae_s": null,
+          "abstentions": {
+            "CENSORED_PLAN": 18,
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "0/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 0.8333333333333334,
+          "width_s": 2.987038352452309,
+          "point_under_rate": 0.2222222222222222,
+          "upper_miss_rate": 0.1111111111111111,
+          "mae_s": 0.8133103134185055,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/0": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 0.7777777777777778,
+          "width_s": 2.624244559039166,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 0.7777777777777778,
+          "width_s": 2.624244559039166,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        }
+      }
+    },
+    "90": {
+      "overall": {
+        "episodes": 80,
+        "issued": 54,
+        "censored": 4,
+        "coverage": 0.9814814814814815,
+        "width_s": 3.7957161028517823,
+        "point_under_rate": 0.14814814814814814,
+        "upper_miss_rate": 0.018518518518518517,
+        "mae_s": 0.7358220862445639,
+        "abstentions": {
+          "CENSORED_PLAN": 18,
+          "OUT_OF_DOMAIN": 8
+        }
+      },
+      "load": {
+        "higher": {
+          "episodes": 52,
+          "issued": 36,
+          "censored": 4,
+          "coverage": 0.9722222222222222,
+          "width_s": 3.7957161028517823,
+          "point_under_rate": 0.1388888888888889,
+          "upper_miss_rate": 0.027777777777777776,
+          "mae_s": 0.7148009754729402,
+          "abstentions": {
+            "CENSORED_PLAN": 12,
+            "OUT_OF_DOMAIN": 4
+          }
+        },
+        "lower": {
+          "episodes": 28,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 3.7957161028517823,
+          "point_under_rate": 0.16666666666666666,
+          "upper_miss_rate": 0,
+          "mae_s": 0.7778643077878112,
+          "abstentions": {
+            "CENSORED_PLAN": 6,
+            "OUT_OF_DOMAIN": 4
+          }
+        }
+      },
+      "motorcycle_share": {
+        "below_half": {
+          "episodes": 36,
+          "issued": 21,
+          "censored": 4,
+          "coverage": 0.9523809523809523,
+          "width_s": 3.7957161028517823,
+          "point_under_rate": 0.14285714285714285,
+          "upper_miss_rate": 0.047619047619047616,
+          "mae_s": 1.0700640928323661,
+          "abstentions": {
+            "CENSORED_PLAN": 7,
+            "OUT_OF_DOMAIN": 8
+          }
+        },
+        "half_or_more": {
+          "episodes": 44,
+          "issued": 33,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 3.7957161028517823,
+          "point_under_rate": 0.15151515151515152,
+          "upper_miss_rate": 0,
+          "mae_s": 0.5231226275068716,
+          "abstentions": {
+            "CENSORED_PLAN": 11
+          }
+        }
+      },
+      "plan": {
+        "0/0": {
+          "episodes": 20,
+          "issued": 0,
+          "censored": 4,
+          "coverage": null,
+          "width_s": null,
+          "point_under_rate": null,
+          "upper_miss_rate": null,
+          "mae_s": null,
+          "abstentions": {
+            "CENSORED_PLAN": 18,
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "0/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 0.9444444444444444,
+          "width_s": 3.842540239046862,
+          "point_under_rate": 0.2222222222222222,
+          "upper_miss_rate": 0.05555555555555555,
+          "mae_s": 0.8133103134185055,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/0": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 3.7723040347542423,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 3.7723040347542423,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        }
+      }
+    },
+    "95": {
+      "overall": {
+        "episodes": 80,
+        "issued": 54,
+        "censored": 4,
+        "coverage": 1,
+        "width_s": 5.792226672576267,
+        "point_under_rate": 0.14814814814814814,
+        "upper_miss_rate": 0,
+        "mae_s": 0.7358220862445639,
+        "abstentions": {
+          "CENSORED_PLAN": 18,
+          "OUT_OF_DOMAIN": 8
+        }
+      },
+      "load": {
+        "higher": {
+          "episodes": 52,
+          "issued": 36,
+          "censored": 4,
+          "coverage": 1,
+          "width_s": 5.792226672576267,
+          "point_under_rate": 0.1388888888888889,
+          "upper_miss_rate": 0,
+          "mae_s": 0.7148009754729402,
+          "abstentions": {
+            "CENSORED_PLAN": 12,
+            "OUT_OF_DOMAIN": 4
+          }
+        },
+        "lower": {
+          "episodes": 28,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 5.792226672576267,
+          "point_under_rate": 0.16666666666666666,
+          "upper_miss_rate": 0,
+          "mae_s": 0.7778643077878112,
+          "abstentions": {
+            "CENSORED_PLAN": 6,
+            "OUT_OF_DOMAIN": 4
+          }
+        }
+      },
+      "motorcycle_share": {
+        "below_half": {
+          "episodes": 36,
+          "issued": 21,
+          "censored": 4,
+          "coverage": 1,
+          "width_s": 5.792226672576267,
+          "point_under_rate": 0.14285714285714285,
+          "upper_miss_rate": 0,
+          "mae_s": 1.0700640928323661,
+          "abstentions": {
+            "CENSORED_PLAN": 7,
+            "OUT_OF_DOMAIN": 8
+          }
+        },
+        "half_or_more": {
+          "episodes": 44,
+          "issued": 33,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 5.792226672576267,
+          "point_under_rate": 0.15151515151515152,
+          "upper_miss_rate": 0,
+          "mae_s": 0.5231226275068716,
+          "abstentions": {
+            "CENSORED_PLAN": 11
+          }
+        }
+      },
+      "plan": {
+        "0/0": {
+          "episodes": 20,
+          "issued": 0,
+          "censored": 4,
+          "coverage": null,
+          "width_s": null,
+          "point_under_rate": null,
+          "upper_miss_rate": null,
+          "mae_s": null,
+          "abstentions": {
+            "CENSORED_PLAN": 18,
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "0/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 7.691599539635078,
+          "point_under_rate": 0.2222222222222222,
+          "upper_miss_rate": 0,
+          "mae_s": 0.8133103134185055,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/0": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 4.842540239046862,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        },
+        "24/18": {
+          "episodes": 20,
+          "issued": 18,
+          "censored": 0,
+          "coverage": 1,
+          "width_s": 4.842540239046862,
+          "point_under_rate": 0.1111111111111111,
+          "upper_miss_rate": 0,
+          "mae_s": 0.6970779726575931,
+          "abstentions": {
+            "OUT_OF_DOMAIN": 2
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,6 +36,12 @@ CORE_DELIVERABLES = [
     "models/T89-model-card.md",
     "models/T90-model-card.md",
     "simulation/experiments/plan_clearance_episodes.json",
+    "simulation/experiments/uncertainty_episodes.json",
+    "models/clearance/plan_v2/uncertainty/calibration.json",
+    "models/clearance/plan_v2/uncertainty/calibration.sha256",
+    "models/clearance/plan_v2/uncertainty/evaluation.json",
+    "docs/v2/task-reports/T92-1440.png",
+    "docs/v2/task-reports/T92-390.png",
     *[
         f"models/clearance/plan_v2/{name}"
         for name in (
@@ -84,7 +90,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 92)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 93)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

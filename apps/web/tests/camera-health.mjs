@@ -81,6 +81,36 @@ try {
     assert.ok(reads.length > before);
   };
   await open('dispatch', 1440);
+  const forecast = page.getByRole('region', { name: 'Clearance forecast' });
+  async function checkWindow(width) {
+    await page.setViewportSize({ width, height: 960 });
+    const values = forecast.locator('.dc-window-values b');
+    await forecast.getByLabel('Target coverage').selectOption('90');
+    await forecast.getByLabel('Gate hold / drain green').selectOption('24/34');
+    await forecast.getByLabel('Scenario seed').selectOption('92031');
+    await forecast.getByLabel('Scenario ETA').selectOption('5');
+    await forecast.getByText('In 3.99 s', { exact: true }).waitFor();
+    assert.match(await values.first().innerText(), /14.23–18.01 s/);
+    await forecast.locator('summary').click();
+    await forecast.getByText(/33 vehicles including 12 motorcycles/).waitFor();
+    assert.ok(await forecast.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    if (process.env.WINDOW_SHOTS) {
+      await forecast.screenshot({ path: process.env.WINDOW_SHOTS + '/T92-' + width + '.png' });
+    }
+    await forecast.locator('summary').click();
+    await forecast.getByLabel('Target coverage').selectOption('95');
+    await forecast.getByText('In 3.46 s', { exact: true }).waitFor();
+    await forecast.getByLabel('Scenario ETA').selectOption('15');
+    await forecast.getByText('Due now', { exact: true }).waitFor();
+    await forecast.getByLabel('Gate hold / drain green').selectOption('0/16');
+    await forecast.getByText(/exceeded 32 s/).waitFor();
+    assert.equal(await values.count(), 0);
+    await forecast.getByLabel('Scenario seed').selectOption('92036');
+    await forecast.getByText(/outside the training range/).waitFor();
+    assert.equal(await values.count(), 0);
+  }
+  await checkWindow(1440);
+  await checkWindow(390);
   await open('dashboard', 390);
   // A stale response must hide even a previously usable preview and its metrics.
   await page.route('**/clearway-road-replay/observation?*', async route => {

@@ -71,6 +71,27 @@
 .dc-observe {
   grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
 }
+.dc-window-inputs, .dc-window-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 10px;
+}
+.dc-window-values > div {
+  background: #0a1b30;
+  border-left: 3px solid #56d7fa;
+  border-radius: 6px;
+  padding: 9px 13px;
+}
+.dc-window-values b {
+  display: block;
+  color: #91e8ff;
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+}
+.dc-window-values > div + div { border-color: #5fe9bb; }
+.dc-window-values > div + div b { color: #5fe9bb; }
+.dc-window [aria-live] { display: grid; gap: 9px; }
+.dc-window summary { color: #7bdefc; }
 .dc-panel,
 .dc-stats > div {
   padding: 18px;

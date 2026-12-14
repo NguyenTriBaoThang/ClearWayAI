@@ -31,6 +31,7 @@ from controller.mission.dispatch_mission import (
 )
 from controller.routing.gis_router import RouteUnavailableError
 from controller.scheduler.dispatch_planner import PlanEvent
+from controller.scheduler.uncertainty import PlanWindow, advisory
 from controller.vms.vms_manager import vms_manager
 
 router = APIRouter(prefix="/api/v2/dispatch", tags=["Dispatch V2"])
@@ -246,6 +247,16 @@ def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, A
             return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
+
+
+@router.post("/clearance-window")
+def clearance_window(req: PlanWindow, response: Response) -> dict:
+    """Read-only SUMO advice for a T91 plan. No mission mutation or actuator access."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return advisory(req)
+    except (OSError, KeyError, ValueError, StopIteration) as exc:
+        raise HTTPException(503, "SUMO replay unavailable") from exc
 
 
 @router.post("/missions/{mission_id}/forecast")

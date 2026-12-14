@@ -8,6 +8,7 @@ import math
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 
@@ -38,8 +39,21 @@ XGB = {
     "tree_method": "hist",
     "objective": "reg:squarederror",
 }
-GRU = {"hidden_dim": 16, "learning_rate": 0.005, "seed": SEED}
-FIT = {"epochs": 65, "batch_size": 16}
+
+
+class GruConfig(TypedDict):
+    hidden_dim: int
+    learning_rate: float
+    seed: int
+
+
+class TrainingConfig(TypedDict):
+    epochs: int
+    batch_size: int
+
+
+GRU: GruConfig = {"hidden_dim": 16, "learning_rate": 0.005, "seed": SEED}
+FIT: TrainingConfig = {"epochs": 65, "batch_size": 16}
 FILES = ("gru.npz", "xgboost.ubj", "scaler.json", "schema.json", "discharge.json")
 
 
@@ -92,8 +106,8 @@ def split_rows(data):
         or data["horizon_s"] != HORIZON
     ):
         raise ValueError("Unexpected SUMO contract")
-    groups = {key: [] for key in SPLITS}
-    owners = {}
+    groups: dict[str, list[tuple[int, np.ndarray, float | None]]] = {key: [] for key in SPLITS}
+    owners: dict[tuple[str, str | int], str] = {}
     spec = json.loads((SOURCE / "manifest.json").read_bytes())
     nodes = list(spec["signals"])
     for s in data["scenarios"]:

@@ -6,6 +6,7 @@ import { HcmcTwin } from '../digital-twin/HcmcTwin';
 import { requestJSON } from '../../services/api';
 import { DispatchMap, pair } from './DispatchMap';
 import { Indicators, MissionBoard } from './MissionBoard';
+import { ClearanceWindow } from './ClearanceWindow';
 import { coordinates, newest, type Catalog, type Mode, type Snapshot } from './protocol';
 import { base, operatorKey, signed, useDispatchStream } from './transport';
 import './command.css';
@@ -85,6 +86,7 @@ export function CommandCenter() {
         <div className="dc-grid dc-observe">
           <div className="dc-stack">
             <DispatchMap config={ready} points={[]} snapshot={null} />
+            <ClearanceWindow />
             <section className="dc-panel">
               <h2>Monitoring coverage</h2>
               <p>

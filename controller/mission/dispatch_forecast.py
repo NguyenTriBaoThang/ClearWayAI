@@ -27,6 +27,7 @@ from controller.routing.gis_router import (
     _point_to_segment_distance_m,
     haversine_meters,
 )
+from controller.scheduler.uncertainty import deadline_window
 
 
 class TravelTime(Record):
@@ -311,6 +312,8 @@ def forecast(
                     ):
                         upper += startup
                         row.update(eta_upper_s=upper, eta_startup_margin_s=startup)
-                trigger = lower - pred["upper_s"] - req.transition_s - req.buffer_s
-                row.update(trigger_in_s=trigger, deadline_at=now + trigger)
+                window = deadline_window(lower, upper, pred, req.transition_s, req.buffer_s)
+                trigger = window["trigger_in_s"]
+                if trigger is not None:
+                    row.update(trigger_in_s=trigger, deadline_at=now + trigger)
     return result

@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [T92 conformal clearance estimates](docs/v2/task-reports/T92.md), signed advisory deadlines and explanations in Dispatch. The replay declines unsupported, stale and historically censored plans. Mission control and camera permissions remain unchanged.
+
 - Added [224 paired SUMO clearance episodes and offline training](docs/v2/task-reports/T91.md) for the discharge formula, XGBoost and GRU. Preserved censored outcomes and exported model checkpoints, preprocessing and validation/test residuals. The T71 dispatch predictor is unchanged.
 
 - Added [T90 congestion evaluation and camera overlays](docs/v2/task-reports/T90.md). The inspector hides stale readings, explains abstention and shows sensitivity to threshold changes. Flow now requires calibrated video. Four-class field validation remains BLOCKED_EXTERNAL.

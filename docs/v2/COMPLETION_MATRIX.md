@@ -35,4 +35,5 @@
 | **T89** | MIXED TRAFFIC DATASET & YOLO11s | F | T70, T88 | **PASS** (offline checks, pretrained inference and export), field data and fine-tuning **BLOCKED_EXTERNAL** | [T89.md](task-reports/T89.md) |
 | **T90** | DENSITY CALIBRATION & CONGESTION CLASSIFICATION | F | T69, T89 | **PASS** (offline comparison, abstention and UI), field calibration and four-class human labels **BLOCKED_EXTERNAL** | [T90.md](task-reports/T90.md) |
 | **T91** | PLAN-CONDITIONED CLEARANCE DATASET & TRAINING | F | T71, T79, T90 | **PASS** (paired SUMO episodes, training and held-out evaluation), field validation **BLOCKED_EXTERNAL** | [T91.md](task-reports/T91.md) |
-| **T92–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T91 | PENDING | — |
+| **T92** | CONFORMAL CLEARANCE & UNCERTAINTY GATE | F | T91 | **PASS** (independent SUMO calibration, advisory deadlines, API and UI), field validation **BLOCKED_EXTERNAL** | [T92.md](task-reports/T92.md) |
+| **T93–T110** | AI Training, Multi-EV, QA & Final Release | F–H | T63, T71, T92 | PENDING | — |
