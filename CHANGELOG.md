@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [T108 local deployment](docs/v2/local-deployment.md) with pinned CPU dependencies, loopback-only OBSERVE, SIMULATION and REPLAY profiles, versioned synthetic SQLite fixtures, backup and restore, health probes, JSON logs and HTTP metrics. Added a reproducible standalone replay ZIP and restart checks.
+
 - Added the [T107 integrated demo](docs/v2/task-reports/T107.md) with synchronized 3D SUMO replays, local graph ETAs, independent camera inference, mock VMS/V2X messages and four emulated ESP32 signal heads. Includes a five-minute browser recording and a Vietnamese operator checklist. Physical integration remains unverified.
 
 - Added [T106 system QA](docs/v2/task-reports/T106.md) with local browser scenarios, accessibility results, dependency findings and rendering measurements. Fixed camera decoding, subscription filters, slow WebSocket clients and dashboard contrast. V1 file replay now accepts only JSONL filenames under `.clearway/replays/`. Release remains blocked.

@@ -208,13 +208,16 @@ async def dispatch_lifespan(app):
                 while True:
                     await asyncio.sleep(0.25)
                     await asyncio.to_thread(watchdog_tick, time.time())
+                    app.state.monitor_at = time.monotonic()
 
+            app.state.monitor_at = time.monotonic()
             task = asyncio.create_task(monitor())
             try:
                 yield
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
+                app.state.monitor_at = None
         finally:
             journal = None
 

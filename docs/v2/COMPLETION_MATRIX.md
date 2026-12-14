@@ -51,4 +51,5 @@
 | **T105** | FINAL PAIRED BENCHMARK & SIM-TO-REAL VALIDATION | G | T83, T90, T91, T94, T95, T97, T104 | **PASS** (paired B0–B6 in SUMO), field comparison **BLOCKED_EXTERNAL** | [T105.md](task-reports/T105.md) |
 | **T106** | FULL SYSTEM QA | G | T98, T100, T101, T102, T103, T105 | **FAIL** · E2E passed, release **BLOCKED** by open P0s, rendering and dependency findings | [T106.md](task-reports/T106.md) |
 | **T107** | INTEGRATED 3D, CAMERA & ESP32 DEMO | H | T84, T96, T99, T100, T102, T106 | **PASS** offline replay and emulator · physical ESP32 and live camera **BLOCKED_EXTERNAL** | [T107.md](task-reports/T107.md) |
-| **T108–T110** | Deployment, Documentation & Final Release | H | See task plan | PENDING | — |
+| **T108** | DEPLOYMENT, INSTALLER & OBSERVABILITY | H | T103, T106, T107 | **PASS** local Windows CPU profiles and portable replay · Linux runtime unverified, release **BLOCKED** | [T108.md](task-reports/T108.md) |
+| **T109–T110** | Documentation & Final Release | H | See task plan | PENDING | — |

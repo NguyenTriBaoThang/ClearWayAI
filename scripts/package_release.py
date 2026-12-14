@@ -15,6 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 RELEASE_VERSION = "v0.2.0"
 RELEASE_STATUS = "PROPOSED"
+DEMO_FILES = ("index.html", "demo.css", "player.js", "recording.js", "integration.js", "scene.js")
+OFFLINE_ARCHIVE = REPO_ROOT / "dist" / f"ClearWayAI-{RELEASE_VERSION}-offline.zip"
 CORE_DELIVERABLES = [
     "README.md",
     "CHANGELOG.md",
@@ -105,6 +107,10 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T107/capture.json",
     "docs/v2/task-reports/T107/pair.png",
     "docs/v2/task-reports/T107/finish.png",
+    "docs/v2/task-reports/T108.md",
+    "docs/v2/task-reports/T108/smoke.jsonl",
+    "docs/v2/local-deployment.md",
+    "requirements-runtime.lock",
     *[
         f"docs/v2/task-reports/T106/{name}"
         for name in (
@@ -150,17 +156,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
     *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 98)],
-    *[
-        f"apps/web/public/demo/{name}"
-        for name in (
-            "index.html",
-            "demo.css",
-            "player.js",
-            "recording.js",
-            "integration.js",
-            "scene.js",
-        )
-    ],
+    *[f"apps/web/public/demo/{name}" for name in DEMO_FILES],
 ]
 
 
@@ -240,6 +236,52 @@ def create_distribution_zip(
     print(f"📦 Created release archive: {output_zip} ({output_zip.stat().st_size / 1024:.1f} KB)")
 
 
+def offline_demo(path: Path, verify_only: bool = False) -> str:
+    """Portable, byte-reproducible T107 player. No workspace traversal or secrets."""
+    assets = {
+        name: deliverable_bytes(REPO_ROOT / "apps/web/public/demo" / name) for name in DEMO_FILES
+    }
+    integration = json.loads(
+        assets["integration.js"]
+        .decode()
+        .removeprefix("window.clearwayIntegration = ")
+        .strip()
+        .removesuffix(";")
+    )
+    if (
+        integration["mode"] != "ISOLATED_SUMO"
+        or integration["led"]["mode"] != "EMULATOR"
+        or hashlib.sha256(assets["recording.js"].strip()).hexdigest()
+        != integration["recording_sha256"]
+    ):
+        raise ValueError("Mismatched offline demo inputs")
+    assets["LICENSE"] = deliverable_bytes(REPO_ROOT / "LICENSE")
+    assets["README.txt"] = (
+        "ClearWay AI · " + RELEASE_VERSION + " · REPLAY\n"
+        "Giải nén toàn bộ, mở index.html trong Chrome và bấm Phát ở tốc độ 1×.\n"
+        "Camera tổng hợp và ESP32 giả lập. Không điều khiển giao thông thật.\n"
+        "Extract all files, open index.html in Chrome and select Play at 1×.\n"
+        "Synthetic camera and emulated ESP32. No real traffic control.\n"
+    ).encode()
+    assets["SHA256SUMS"] = "".join(
+        f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in assets.items()
+    ).encode()
+    if not verify_only:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, body in assets.items():
+                entry = zipfile.ZipInfo(name)
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry, body)
+    with zipfile.ZipFile(path) as archive:
+        if archive.namelist() != list(assets) or any(
+            archive.read(k) != v for k, v in assets.items()
+        ):
+            raise ValueError("Offline archive verification failed")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Review ClearWayAI v0.2.0 proposed deliverables.")
     parser.add_argument(
@@ -265,7 +307,17 @@ def main() -> None:
         help="Verify deliverables without writing files.",
     )
 
+    parser.add_argument(
+        "--offline-demo",
+        action="store_true",
+        help="Build only the portable T107 player under dist/",
+    )
     args = parser.parse_args()
+    if args.offline_demo:
+        if args.create_archive:
+            parser.error("Choose either the review archive or the offline demo")
+        print(offline_demo(OFFLINE_ARCHIVE, args.verify_only), OFFLINE_ARCHIVE)
+        return
 
     print(f"🔍 Validating ClearWayAI {RELEASE_VERSION} release deliverables...")
     manifest_entries = verify_deliverables()

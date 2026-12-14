@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Use the [local profile launcher](../../docs/v2/local-deployment.md) for the locked CPU runtime. Check `/health` for liveness and `/ready` for the journal, monitor, safety checks and synthetic database. `/metrics` exposes aggregate HTTP counters and timing. The local launcher writes JSON request logs without raw URLs or payloads.
+
 [T106](../../docs/v2/task-reports/T106.md) limits each WebSocket send to two seconds. Reconnect after close code 1013 to get current data. Use `node_id` and `vehicle_id` for telemetry filters. For V1 file replay, place a trusted JSONL file in `.clearway/replays/` at the repository root and send its filename alone as `log_path`. Database snapshots still take precedence.
 
 The [T103 shadow pilot](../../docs/v2/shadow-pilot.md) exposes GET-only aggregate feeds. Inspect `/api/v2/shadow/status` locally without contacting a provider. Observation requires server mode OBSERVE, separate signed access, an approved session and scoped provider credentials. The default pilot is BLOCKED_EXTERNAL. Run `python -m pytest tests/test_shadow_pilot_v2.py` from the repository root for the offline exercise.

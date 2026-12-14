@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Cài đặt cục bộ T108** — [Hướng dẫn Windows và Linux](docs/v2/local-deployment.md) · [Kết quả kiểm tra](docs/v2/task-reports/T108.md). Chạy `npm run demo` để xem trực tiếp trên máy hoặc `python scripts/package_release.py --offline-demo` để tạo ZIP chạy không cần mạng.
+
 **Trình diễn T107** — [Mở bản phát lại 3D](apps/web/public/demo/index.html) · [Video 5 phút](docs/v2/task-reports/T107/demo.mp4) · [Checklist vận hành](docs/v2/T107-operator.md) · [Báo cáo](docs/v2/task-reports/T107.md). Hệ thống dùng camera tổng hợp và bộ giả lập ESP32. Video dùng Git LFS.
 
 **Kiểm thử hệ thống T106** — [Báo cáo, ảnh và số đo](docs/v2/task-reports/T106.md). Các hành trình mô phỏng trên trình duyệt đã qua. Phát hành **BLOCKED** do còn lỗi P0, hiệu năng 3D dưới ngưỡng và cảnh báo phụ thuộc.

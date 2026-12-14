@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 env_path = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), ".env"
 )
-if os.path.exists(env_path):
+if not os.getenv("CLEARWAY_LOCAL_PROFILE") and os.path.exists(env_path):
     with open(env_path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()

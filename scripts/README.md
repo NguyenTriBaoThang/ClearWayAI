@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+For a fresh installation, run `python -m scripts.local_stack install` using CPython 3.13. Use the new environment to run `python -m scripts.smoke_local_stack`. The [T108 guide](../docs/v2/local-deployment.md) explains the profile switches, model verification, database maintenance and `--offline-demo` archive.
+
 Run `node apps/web/tests/record-integrated-demo.mjs` to capture the full offline session, then `python scripts/finish_demo_video.py --ffmpeg <executable>` to encode and validate the [five-minute presentation](../docs/v2/task-reports/T107.md).
 
 Run `python scripts/system_qa.py --secrets` to check Git worktree text files without printing matching values. Follow [T106](../docs/v2/task-reports/T106.md) to collect test XML, browser screenshots and package audits. Run `python scripts/system_qa.py` to combine these into `.clearway/t106/results.json`. Review the failed checks before release.

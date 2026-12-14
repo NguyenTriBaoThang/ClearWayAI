@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from apps.api.src.config import settings
 from apps.api.src.dispatch_access import require_simulation
 from apps.api.src.dispatch_runtime import dispatch_lifespan
+from apps.api.src.observability import RequestMetrics
+from apps.api.src.observability import router as operations_router
 from apps.api.src.routers import (
     audit_router,
     clearance_router,
@@ -44,6 +46,8 @@ app.add_middleware(
 )
 
 # Mount REST API Routers
+app.add_middleware(RequestMetrics)
+app.include_router(operations_router)
 app.include_router(simulations_router)
 app.include_router(missions_router)
 app.include_router(clearance_router)
@@ -100,6 +104,8 @@ def root():
         "version": settings.APP_VERSION,
         "docs": "/docs",
         "health": "/health",
+        "readiness": "/ready",
+        "metrics": "/metrics",
         "system_status": "/api/v1/system/status",
         "websocket_telemetry": "/ws/telemetry",
         "websocket_simulations": "/ws/simulations/{id}",

@@ -1,0 +1,6 @@
+{"event": "smoke_pass", "timestamp": "2026-12-14T13:25:27.779079+00:00", "mode": "OBSERVE", "source": "DEMO_FIXTURE"}
+{"event": "smoke_pass", "timestamp": "2026-12-14T13:25:41.400206+00:00", "mode": "SIMULATION", "source": "DEMO_FIXTURE"}
+{"event": "smoke_pass", "timestamp": "2026-12-14T13:25:50.689556+00:00", "mode": "REPLAY", "source": "DEMO_FIXTURE"}
+{"event": "backup", "timestamp": "2026-12-14T13:26:03.993283+00:00", "mode": "SIMULATION", "source": "DEMO_FIXTURE"}
+{"event": "restore", "timestamp": "2026-12-14T13:26:05.729665+00:00", "mode": "SIMULATION", "source": "DEMO_FIXTURE"}
+{"event": "restart_restore_startup_error_pass", "timestamp": "2026-12-14T13:26:22.313805+00:00", "source": "DEMO_FIXTURE"}

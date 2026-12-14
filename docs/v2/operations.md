@@ -1,5 +1,7 @@
 # Start ClearWay V2 locally
 
+For a new installation, use the [T108 local deployment guide](local-deployment.md). It provides the locked CPU environment, three isolated API profiles, backup and restore commands, and the small offline package. The developer setup below uses the broader training and test environment.
+
 The v0.2.0 proposal covers isolated simulation, a synthetic camera and recorded comparisons. The HCMC field feed is BLOCKED_EXTERNAL. Start with the recorded demo to see the entire mission without installing a model or running the API.
 
 ## Five-minute walkthrough

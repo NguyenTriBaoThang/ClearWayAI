@@ -10,8 +10,12 @@ Provides persistence for:
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import tempfile
 import threading
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -166,12 +170,15 @@ class DatabaseManager:
             self._memory_conn.row_factory = sqlite3.Row
         self._init_db()
 
-    def _get_connection(self) -> sqlite3.Connection:
+    @contextmanager
+    def _get_connection(self) -> Iterator[sqlite3.Connection]:
         if self._memory_conn is not None:
-            return self._memory_conn
-        conn = sqlite3.connect(self.db_path, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        return conn
+            with self._memory_conn as conn:
+                yield conn
+            return
+        with closing(sqlite3.connect(self.db_path, check_same_thread=False)) as conn, conn:
+            conn.row_factory = sqlite3.Row
+            yield conn
 
     def _init_db(self) -> None:
         with self._lock, self._get_connection() as conn:
@@ -751,4 +758,28 @@ class DatabaseManager:
 
 
 # Default global database instance
-db = DatabaseManager()
+def open_database() -> DatabaseManager:
+    """Keep the legacy in-memory default unless the isolated launcher is active."""
+    profile = os.getenv("CLEARWAY_LOCAL_PROFILE")
+    if not profile:
+        return DatabaseManager()
+    from apps.api.src.local_state import PROFILES, migrate, validate
+
+    if profile not in PROFILES or profile != os.environ["SAFETY_MODE"]:
+        raise ValueError("Inconsistent local profile")
+    path = Path(os.environ["CLEARWAY_LOCAL_STATE"]) / profile / "synthetic.sqlite3"
+    if not path.exists():
+        # Publish only a fully migrated file and never replace another worker's DB.
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=path.parent) as scratch:
+            seed = Path(scratch) / path.name
+            DatabaseManager(str(seed))
+            with closing(sqlite3.connect(seed)) as conn:
+                migrate(conn, profile)
+            os.link(seed, path)
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        validate(conn, profile)
+    return DatabaseManager(str(path))
+
+
+db = open_database()
