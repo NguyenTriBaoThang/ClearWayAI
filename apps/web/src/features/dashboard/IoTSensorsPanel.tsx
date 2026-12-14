@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useState } from 'react';
 import {
   Camera,
@@ -86,6 +87,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const [layers, setLayers] = useState({
     trafficFlow: true,
     sensorCoverage: true,
@@ -104,7 +106,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
 
   return (
     <PanelFrame
-      title="IoT Sensor Network & City Map Overview"
+      title={tr('IoT Sensor Network & City Map Overview')}
       icon={<Radio size={15} color="#00e5ff" />}
       badge={
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -120,14 +122,14 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
               border: '1px solid #1b2f5b',
             }}
           >
-            DEMO_FIXTURE
+            {tr('DEMO_FIXTURE')}
           </span>
         </div>
       }
       headerActions={
         <div style={{ fontSize: '0.62rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Activity size={11} color="#06d6a0" />
-          <span style={{ color: '#06d6a0', fontWeight: 600 }}>306/306 Online</span>
+          <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('306/306 Online')}</span>
         </div>
       }
       className={className}
@@ -164,7 +166,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 marginBottom: '1px',
               }}
             >
-              Sensor Inventory
+              {tr('Sensor Inventory')}
             </div>
 
             {/* 1. Traffic Cameras */}
@@ -179,10 +181,10 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 backgroundColor: activeFilter === 'camera' ? 'rgba(239, 71, 111, 0.15)' : 'transparent',
                 cursor: 'pointer',
               }}
-              title="Click to filter camera coverage"
+              title={tr('Click to filter camera coverage')}
             >
               <Camera size={12} color="#ef476f" />
-              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>Traffic Cameras</div>
+              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>{tr('Traffic Cameras')}</div>
               <div style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>112 / 112</div>
             </div>
 
@@ -198,10 +200,10 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 backgroundColor: activeFilter === 'lidar' ? 'rgba(0, 229, 255, 0.15)' : 'transparent',
                 cursor: 'pointer',
               }}
-              title="Click to filter LiDAR coverage"
+              title={tr('Click to filter LiDAR coverage')}
             >
               <Radio size={12} color="#00e5ff" />
-              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>LiDAR Sensors</div>
+              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>{tr('LiDAR Sensors')}</div>
               <div style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>48 / 48</div>
             </div>
 
@@ -217,10 +219,10 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 backgroundColor: activeFilter === 'loop' ? 'rgba(56, 189, 248, 0.15)' : 'transparent',
                 cursor: 'pointer',
               }}
-              title="Click to filter inductive loops"
+              title={tr('Click to filter inductive loops')}
             >
               <Disc size={12} color="#38bdf8" />
-              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>Loop Detectors</div>
+              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>{tr('Loop Detectors')}</div>
               <div style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>96 / 96</div>
             </div>
 
@@ -236,10 +238,10 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 backgroundColor: activeFilter === 'rsu' ? 'rgba(255, 209, 102, 0.15)' : 'transparent',
                 cursor: 'pointer',
               }}
-              title="Click to filter V2I RSUs"
+              title={tr('Click to filter V2I RSUs')}
             >
               <Radio size={12} color="#ffd166" />
-              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>RSUs (V2I)</div>
+              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>{tr('RSUs (V2I)')}</div>
               <div style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>42 / 42</div>
             </div>
 
@@ -255,10 +257,10 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 backgroundColor: activeFilter === 'controller' ? 'rgba(6, 214, 160, 0.15)' : 'transparent',
                 cursor: 'pointer',
               }}
-              title="Click to filter signal controllers"
+              title={tr('Click to filter signal controllers')}
             >
               <Cpu size={12} color="#06d6a0" />
-              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>Signal Controllers</div>
+              <div style={{ flex: 1, color: '#e2e8f0', fontSize: '0.68rem' }}>{tr('Signal Controllers')}</div>
               <div style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>8 / 8</div>
             </div>
           </div>
@@ -268,37 +270,37 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
           {/* Data Layers Checkboxes (6 layers) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
             <span style={{ fontSize: '0.62rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Data Layers (City)
+              {tr('Data Layers (City)')}
             </span>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#cbd5e1', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.trafficFlow} onChange={() => toggleLayer('trafficFlow')} />
-              <span>Traffic Flow</span>
+              <span>{tr('Traffic Flow')}</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#cbd5e1', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.sensorCoverage} onChange={() => toggleLayer('sensorCoverage')} />
-              <span>Sensor Coverage</span>
+              <span>{tr('Sensor Coverage')}</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#cbd5e1', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.v2xNetwork} onChange={() => toggleLayer('v2xNetwork')} />
-              <span>V2X Network</span>
+              <span>{tr('V2X Network')}</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#cbd5e1', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.incidentEvent} onChange={() => toggleLayer('incidentEvent')} />
-              <span>Incident / Event</span>
+              <span>{tr('Incident / Event')}</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#cbd5e1', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.emergencyCorridor} onChange={() => toggleLayer('emergencyCorridor')} />
-              <span style={{ color: '#00f5d4', fontWeight: 600 }}>Emergency Corridor</span>
+              <span style={{ color: '#00f5d4', fontWeight: 600 }}>{tr('Emergency Corridor')}</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: '#94a3b8', fontSize: '0.66rem' }}>
               <input type="checkbox" checked={layers.parkingOccupancy} onChange={() => toggleLayer('parkingOccupancy')} />
-              <span>Parking Occupancy</span>
+              <span>{tr('Parking Occupancy')}</span>
             </label>
           </div>
         </div>
@@ -331,8 +333,8 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
             <path d="M 215 0 L 215 185" stroke="#12203e" strokeWidth="4" />
 
             {/* Street Names */}
-            <text x="6" y="96" fill="#475569" fontSize="6.5" fontFamily="monospace">5th Ave (Corridor)</text>
-            <text x="140" y="16" fill="#475569" fontSize="6.5" fontFamily="monospace">Oak St</text>
+            <text x="6" y="96" fill="#475569" fontSize="6.5" fontFamily="monospace">{tr('5th Ave (Corridor)')}</text>
+            <text x="140" y="16" fill="#475569" fontSize="6.5" fontFamily="monospace">{tr('Oak St')}</text>
 
             {/* Layer: Traffic Flow Heatlines */}
             {layers.trafficFlow && (
@@ -455,7 +457,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
             <g>
               <rect x="235" y="28" width="22" height="20" rx="3" fill="#0c2340" stroke="#00e5ff" strokeWidth="1.5" />
               <text x="242" y="42" fill="#00e5ff" fontSize="11" fontWeight="bold">H</text>
-              <text x="220" y="24" fill="#38bdf8" fontSize="5.8" fontWeight="bold">Metro Hospital</text>
+              <text x="220" y="24" fill="#38bdf8" fontSize="5.8" fontWeight="bold">{tr('Metro Hospital')}</text>
             </g>
 
             {/* Metric Scale Bar: 0 250 500 1,000 m */}
@@ -511,7 +513,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <MapPin size={11} color="#00e5ff" />
                 <span style={{ color: '#f1f5f9', fontWeight: 700 }}>{selectedNode.id}</span>
-                <span style={{ color: '#64748b' }}>({selectedNode.name})</span>
+                <span style={{ color: '#64748b' }}>({tr(selectedNode.name)})</span>
                 <span
                   style={{
                     backgroundColor: selectedNode.status === 'PREEMPTED' ? 'rgba(239, 71, 111, 0.2)' : 'rgba(6, 214, 160, 0.2)',
@@ -523,17 +525,17 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                     fontWeight: 600,
                   }}
                 >
-                  {selectedNode.status}
+                  {tr(selectedNode.status)}
                 </span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>Phase: <strong style={{ color: '#00f5d4' }}>{selectedNode.activePhase}</strong></span>
-                <span>Queue: <strong style={{ color: '#ffd166' }}>{selectedNode.queueM}m</strong></span>
+                <span>{tr('Phase:')} <strong style={{ color: '#00f5d4' }}>{tr(selectedNode.activePhase)}</strong></span>
+                <span>{tr('Queue:')} <strong style={{ color: '#ffd166' }}>{selectedNode.queueM}m</strong></span>
                 <button
                   type="button"
                   onClick={() => setSelectedNode(null)}
                   style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
-                  title="Close Inspector"
+                  title={tr('Close Inspector')}
                 >
                   <X size={11} />
                 </button>

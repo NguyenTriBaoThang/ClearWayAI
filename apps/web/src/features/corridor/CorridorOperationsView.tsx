@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 /**
  * Unified Corridor Operations View (`apps/web/src/features/corridor/CorridorOperationsView.tsx`)
  *
@@ -25,6 +26,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const [activeTab, setActiveTab] = useState<CorridorViewTab>('all');
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
@@ -57,7 +59,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Route size={14} color="#00e5ff" />
           <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.02em' }}>
-            CORRIDOR SURVEILLANCE & TIMELINE DECK
+            {tr('CORRIDOR SURVEILLANCE & TIMELINE DECK')}
           </span>
         </div>
 
@@ -79,7 +81,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
               border: activeTab === 'all' ? '1px solid #00e5ff' : '1px solid transparent',
             }}
           >
-            <span>Dual Deck</span>
+            <span>{tr('Dual Deck')}</span>
           </button>
 
           <button
@@ -99,7 +101,7 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
             }}
           >
             <MapPin size={11} />
-            <span>2D Map</span>
+            <span>{tr('2D Map')}</span>
           </button>
 
           <button
@@ -119,11 +121,11 @@ export const CorridorOperationsView: React.FC<CorridorOperationsViewProps> = ({
             }}
           >
             <Clock size={11} />
-            <span>Timeline</span>
+            <span>{tr('Timeline')}</span>
           </button>
 
           <button className="corridor-route-button" aria-pressed={activeTab === 'graph'} onClick={() => setActiveTab('graph')}>
-            HCMC routes
+            {tr('HCMC routes')}
           </button>
           {onClose && (
             <button

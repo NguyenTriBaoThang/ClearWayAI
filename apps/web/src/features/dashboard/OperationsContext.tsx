@@ -1,3 +1,4 @@
+import { readPreference } from '@/services/preferences';
 /**
  * Operations Center Real-Time Context & State Manager
  *
@@ -60,7 +61,7 @@ export const OperationsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [simTimeSec, setSimTimeSec] = useState(9);
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState(() => {
-    const saved = Number(localStorage.getItem('clearway.speed'));
+    const saved = Number(readPreference('clearway.speed'));
     return [0.5, 1, 2, 5].includes(saved) ? saved : 1;
   });
   const [scenario, changeScenario] = useState<DemoScenario>('amb_emergency');

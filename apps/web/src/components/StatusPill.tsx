@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 
 export type StatusPillVariant = 'cyan' | 'green' | 'amber' | 'red' | 'purple' | 'neutral';
@@ -24,6 +25,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const getVariantStyles = () => {
     switch (variant) {
       case 'green':
@@ -95,7 +97,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({
 
   return (
     <span
-      title={title}
+      title={tr(title)}
       className={className}
       style={{
         display: 'inline-flex',
@@ -127,8 +129,8 @@ export const StatusPill: React.FC<StatusPillProps> = ({
           }}
         />
       )}
-      {prefix}
-      <span>{label}</span>
+      {tr(prefix)}
+      <span>{tr(label)}</span>
     </span>
   );
 };

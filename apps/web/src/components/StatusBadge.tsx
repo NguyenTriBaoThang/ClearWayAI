@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 
 interface StatusBadgeProps {
@@ -6,6 +7,7 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, variant = 'cyan' }) => {
+  const tr = useTranslation();
   const getColors = () => {
     switch (variant) {
       case 'green':
@@ -36,7 +38,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, variant = 'cya
       }}
       className={getColors()}
     >
-      {status}
+      {tr(status)}
     </span>
   );
 };

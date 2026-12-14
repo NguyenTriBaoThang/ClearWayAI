@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { Flame, X, AlertTriangle, Hospital } from 'lucide-react';
 import { CORRIDOR_NODES } from '../corridor/CorridorRouteMap2D';
@@ -16,6 +17,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
   onClose,
   onTogglePreemption,
 }) => {
+  const tr = useTranslation();
   const {priority,trip,blocked:simulatedObstacle,setBlocked:setSimulatedObstacle}=useOperations();
   const missionStatus=priority?(trip.progress>=1?'COMPLETED':'ACTIVE'):'STANDBY';
   const etaSeconds=Math.ceil(trip.eta??0);
@@ -87,10 +89,10 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           </div>
           <div>
             <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#f1f5f9' }}>
-              Mission Control: {missionData.mission_id}
+              {tr('Mission Control:')} {missionData.mission_id}
             </div>
             <div style={{ fontSize: '0.62rem', color: '#94a3b8' }}>
-              Priority Vehicle Emergency Corridor
+              {tr('Priority Vehicle Emergency Corridor')}
             </div>
           </div>
         </div>
@@ -106,7 +108,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
             padding: '4px',
             borderRadius: '4px',
           }}
-          title="Close Mission Drawer [ESC]"
+          title={tr('Close Mission Drawer [ESC]')}
         >
           <X size={18} />
         </button>
@@ -124,7 +126,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>Corridor Pre-emption Status</span>
+            <span style={{ fontSize: '0.68rem', color: '#94a3b8' }}>{tr('Corridor Pre-emption Status')}</span>
             <StatusPill
               label={simulatedObstacle ? 'BLOCKED' : missionStatus === 'ACTIVE' ? 'CORRIDOR ACTIVE' : missionStatus}
               variant={missionStatus === 'ACTIVE' ? 'red' : 'neutral'}
@@ -136,19 +138,19 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           {/* Large ETA and Speed Readout */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', textAlign: 'center' }}>
             <div style={{ backgroundColor: '#070d1e', padding: '8px', borderRadius: '4px', border: '1px solid #162547' }}>
-              <div style={{ fontSize: '0.62rem', color: '#64748b' }}>Time to Hospital</div>
+              <div style={{ fontSize: '0.62rem', color: '#64748b' }}>{tr('Time to Hospital')}</div>
               <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#00f5d4', fontFamily: 'monospace' }}>
-                {trip.eta==null?'Unknown':etaSeconds+'s'}
+                {trip.eta==null?tr('Unknown'):etaSeconds+'s'}
               </div>
-              <div style={{ fontSize: '0.58rem', color: '#06d6a0' }}>1.8 km Remaining</div>
+              <div style={{ fontSize: '0.58rem', color: '#06d6a0' }}>{tr('1.8 km Remaining')}</div>
             </div>
 
             <div style={{ backgroundColor: '#070d1e', padding: '8px', borderRadius: '4px', border: '1px solid #162547' }}>
-              <div style={{ fontSize: '0.62rem', color: '#64748b' }}>Vehicle Speed</div>
+              <div style={{ fontSize: '0.62rem', color: '#64748b' }}>{tr('Vehicle Speed')}</div>
               <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#ef476f', fontFamily: 'monospace' }}>
                 {speedKmh} <span style={{ fontSize: '0.65rem' }}>km/h</span>
               </div>
-              <div style={{ fontSize: '0.58rem', color: '#94a3b8' }}>Unit: {missionData.vehicle_id}</div>
+              <div style={{ fontSize: '0.58rem', color: '#94a3b8' }}>{tr('Unit:')} {missionData.vehicle_id}</div>
             </div>
           </div>
         </div>
@@ -166,16 +168,16 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
             <Hospital size={14} color="#00e5ff" />
-            <strong style={{ color: '#f1f5f9' }}>Destination Facility</strong>
+            <strong style={{ color: '#f1f5f9' }}>{tr('Destination Facility')}</strong>
           </div>
           <div style={{ color: '#00f5d4', fontWeight: 600, marginBottom: '6px' }}>
-            {missionData.target_facility}
+            {tr(missionData.target_facility)}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.62rem', color: '#94a3b8' }}>
-            <div>Unit Type: <strong style={{ color: '#f1f5f9' }}>ALS Ambulance</strong></div>
-            <div>Call Sign: <strong style={{ color: '#f1f5f9' }}>AMB-339</strong></div>
-            <div>Corridor: <strong style={{ color: '#00e5ff' }}>5th Avenue E-W</strong></div>
-            <div>Dispatched: <strong style={{ color: '#f1f5f9' }}>Station 04 (02m 14s)</strong></div>
+            <div>{tr('Unit Type:')} <strong style={{ color: '#f1f5f9' }}>{tr('ALS Ambulance')}</strong></div>
+            <div>{tr('Call Sign:')} <strong style={{ color: '#f1f5f9' }}>AMB-339</strong></div>
+            <div>{tr('Corridor:')} <strong style={{ color: '#00e5ff' }}>{tr('5th Avenue E-W')}</strong></div>
+            <div>{tr('Dispatched:')} <strong style={{ color: '#f1f5f9' }}>{tr('Station 04 (02m 14s)')}</strong></div>
           </div>
         </div>
 
@@ -189,7 +191,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           }}
         >
           <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8', marginBottom: '8px' }}>
-            Corridor Nodes Green Wave Chain
+            {tr('Corridor Nodes Green Wave Chain')}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -199,8 +201,8 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
               const state = !priority ? 'STANDBY' : cleared ? 'CLEARED' : simulatedObstacle ? 'BLOCKED'
                 : 'ETA ' + Math.ceil(remaining / trip.speed) + ' s';
               return <div key={id} style={{display:'flex',justifyContent:'space-between',fontSize:'0.7rem'}}>
-                <span>{label} / {crossStreet}</span>
-                <strong style={{color:cleared?'#06d6a0':'#00e5ff'}}>{state}</strong>
+                <span>{tr(label)} / {crossStreet}</span>
+                <strong style={{color:cleared?'#06d6a0':'#00e5ff'}}>{tr(state)}</strong>
               </div>;
             })}
           </div>
@@ -222,7 +224,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
               cursor: 'pointer',
             }}
           >
-            {priority ? 'DISENGAGE CORRIDOR PRE-EMPTION' : 'ENGAGE CORRIDOR PRE-EMPTION'}
+            {priority ? tr('DISENGAGE CORRIDOR PRE-EMPTION') : tr('ENGAGE CORRIDOR PRE-EMPTION')}
           </button>
 
           <button
@@ -243,7 +245,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
             }}
           >
             <AlertTriangle size={12} />
-            <span>{simulatedObstacle ? 'Remove Spillback Obstacle' : 'Inject Simulated Spillback (INC-092)'}</span>
+            <span>{simulatedObstacle ? tr('Remove Spillback Obstacle') : tr('Inject Simulated Spillback (INC-092)')}</span>
           </button>
         </div>
 
@@ -259,7 +261,7 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
               color: '#ffd166',
             }}
           >
-            <strong>Incident Active:</strong> Stalled delivery truck on 5th Ave EB lane 2. AI route advisor recommendation: dynamic green wave extension on Oak St.
+            <strong>{tr('Incident Active:')}</strong> {tr('Stalled delivery truck on 5th Ave EB lane 2. AI route advisor recommendation: dynamic green wave extension on Oak St.')}
           </div>
         )}
 
@@ -276,10 +278,10 @@ export const MissionDrawer: React.FC<MissionDrawerProps> = ({
           }}
         >
           <div style={{ color: '#00f5d4', fontWeight: 600, marginBottom: '2px' }}>
-            SAFETY INTERLOCK ACTIVE — DEMO_FIXTURE
+            {tr('SAFETY INTERLOCK ACTIVE — DEMO_FIXTURE')}
           </div>
           <div>
-            All corridor signal timing adjustments are computed in software simulation mode. No direct physical actuator commands are permitted on live public roadways.
+            {tr('All corridor signal timing adjustments are computed in software simulation mode. No direct physical actuator commands are permitted on live public roadways.')}
           </div>
         </div>
       </div>

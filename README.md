@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Ngôn ngữ giao diện** — ClearWay AI mặc định dùng tiếng Việt. Chọn **EN** trên thanh đầu trang để xem giao diện tiếng Anh theo các hướng dẫn bên dưới. Chọn **VI** để quay lại tiếng Việt. Bạn cũng có thể đổi trong **Cài đặt và chẩn đoán** hoặc ngay khi xem demo ngoại tuyến. Trình duyệt ghi nhớ lựa chọn khi cho phép lưu dữ liệu.
+
 Thử [điều phối 2–3 xe T97](docs/v2/task-reports/T97.md) tại **Dispatch → SIMULATION → Multi-vehicle arbitration**. Chọn hướng, mức ưu tiên và giới hạn chờ. Nhấn **Review schedule** để xem các đoạn đường dùng chung và thứ tự đề xuất. Chọn **Approve and run SUMO** trong 30 giây để xem độ trễ từng xe. Máy chạy API cần có `sumo` và `netconvert`. Kịch bản này dùng riêng nút A của mạng mô phỏng.
 
 Thử [nhiệm vụ hai chặng T96](docs/v2/task-reports/T96.md) trong **Dispatch → SIMULATION**. Tạo nhiệm vụ mặc định, bắt đầu chặng một và chọn **Simulate scene arrival**. Thử **Simulate hospital unavailable**, chọn điểm tiếp nhận mô phỏng khác rồi nhấn **Confirm destination**. Nếu GPS đã cũ, chọn vị trí hiện trường và nhấn **Refresh stop position**. Chỉ **Confirm pickup** mới mở chặng hai. Bảng **Scene stop** hiển thị thời gian từng chặng và thời gian chờ xác nhận.

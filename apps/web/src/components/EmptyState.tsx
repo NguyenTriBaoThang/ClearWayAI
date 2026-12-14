@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onRetry,
   style,
 }) => {
+  const tr = useTranslation();
   return (
     <div
       style={{
@@ -34,10 +36,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         {icon || <AlertCircle size={24} />}
       </div>
       <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#f1f5f9' }}>
-        {title}
+        {tr(title)}
       </div>
       <div style={{ fontSize: '0.68rem', color: '#64748b', maxWidth: '240px' }}>
-        {description}
+        {tr(description)}
       </div>
       {onRetry && (
         <button
@@ -56,7 +58,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             cursor: 'pointer',
           }}
         >
-          <RefreshCw size={11} /> Refresh
+          <RefreshCw size={11} /> {tr('Refresh')}
         </button>
       )}
     </div>

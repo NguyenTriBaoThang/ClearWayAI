@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useState } from 'react';
 import {
   Search,
@@ -30,6 +31,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
   onClose,
   onTrackEntity,
 }) => {
+  const tr = useTranslation();
   const [activeTab, setActiveTab] = useState<InspectorTab>('vehicles');
   const [selectedEntityId, setSelectedEntityId] = useState<string>('AMB-339');
   const [pingResult, setPingResult] = useState<string | null>(null);
@@ -118,10 +120,10 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
           </div>
           <div>
             <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#f1f5f9' }}>
-              Unified Object Inspector
+              {tr('Unified Object Inspector')}
             </div>
             <div style={{ fontSize: '0.62rem', color: '#94a3b8' }}>
-              Real-time Entity Diagnostics & Telemetry
+              {tr('Real-time Entity Diagnostics & Telemetry')}
             </div>
           </div>
         </div>
@@ -130,7 +132,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
           type="button"
           onClick={onClose}
           style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
-          title="Close Inspector [ESC]"
+          title={tr('Close Inspector [ESC]')}
         >
           <X size={18} />
         </button>
@@ -159,7 +161,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             cursor: 'pointer',
           }}
         >
-          Vehicles
+          {tr('Vehicles')}
         </button>
 
         <button
@@ -176,7 +178,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             cursor: 'pointer',
           }}
         >
-          Signals
+          {tr('Signals')}
         </button>
 
         <button
@@ -193,7 +195,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             cursor: 'pointer',
           }}
         >
-          Sensors
+          {tr('Sensors')}
         </button>
 
         <button
@@ -210,7 +212,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             cursor: 'pointer',
           }}
         >
-          Node
+          {tr('Node')}
         </button>
       </div>
 
@@ -219,7 +221,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
         {/* Entity Selector Dropdown */}
         <div>
           <label style={{ fontSize: '0.64rem', color: '#64748b', display: 'block', marginBottom: '3px' }}>
-            Select Target Entity
+            {tr('Select Target Entity')}
           </label>
           <select
             value={selectedEntityId}
@@ -238,30 +240,30 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
           >
             {activeTab === 'vehicles' && (
               <>
-                <option value="AMB-339">AMB-339 (Class 1 Ambulance - Priority)</option>
-                <option value="CAR-04">CAR-04 (Sedan - 5th Ave EB)</option>
-                <option value="MOTO-02">MOTO-02 (Motorcycle Scooter - Oak St NB)</option>
-                <option value="BUS-104">BUS-104 (Transit Bus)</option>
+                <option value="AMB-339">{tr('AMB-339 (Class 1 Ambulance - Priority)')}</option>
+                <option value="CAR-04">{tr('CAR-04 (Sedan - 5th Ave EB)')}</option>
+                <option value="MOTO-02">{tr('MOTO-02 (Motorcycle Scooter - Oak St NB)')}</option>
+                <option value="BUS-104">{tr('BUS-104 (Transit Bus)')}</option>
               </>
             )}
             {activeTab === 'signals' && (
               <>
-                <option value="POLE-SW">POLE-SW (Master Controller Mast - Phase 2 & 4)</option>
-                <option value="POLE-NE">POLE-NE (Secondary Dual-Head Mast - Phase 6 & 8)</option>
-                <option value="POLE-SE">POLE-SE (Eastbound Pedestrian Mast)</option>
+                <option value="POLE-SW">{tr('POLE-SW (Master Controller Mast - Phase 2 & 4)')}</option>
+                <option value="POLE-NE">{tr('POLE-NE (Secondary Dual-Head Mast - Phase 6 & 8)')}</option>
+                <option value="POLE-SE">{tr('POLE-SE (Eastbound Pedestrian Mast)')}</option>
               </>
             )}
             {activeTab === 'sensors' && (
               <>
                 <option value="RSU-0457-A">RSU-0457-A (5.9 GHz DSRC / C-V2X)</option>
-                <option value="CAM-457-4K">CAM-457-4K (Northbound Video Detector)</option>
-                <option value="LOOP-D2-EB">LOOP-D2-EB (Inductive Loop Stopline 5th Ave)</option>
+                <option value="CAM-457-4K">{tr('CAM-457-4K (Northbound Video Detector)')}</option>
+                <option value="LOOP-D2-EB">{tr('LOOP-D2-EB (Inductive Loop Stopline 5th Ave)')}</option>
               </>
             )}
             {activeTab === 'intersection' && (
               <>
-                <option value="INT-0457">INT-0457 (Oak St & 5th Ave - Core Digital Twin)</option>
-                <option value="INT-0456">INT-0456 (Maple St & 5th Ave - Pre-clearance Wave)</option>
+                <option value="INT-0457">{tr('INT-0457 (Oak St & 5th Ave - Core Digital Twin)')}</option>
+                <option value="INT-0456">{tr('INT-0456 (Maple St & 5th Ave - Pre-clearance Wave)')}</option>
               </>
             )}
           </select>
@@ -278,7 +280,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f1f5f9' }}>
-              {selectedEntityId} Telemetry Profile
+              {selectedEntityId} {tr('Telemetry Profile')}
             </span>
             <StatusPill label="DEMO FIXTURE" variant="amber" size="xs" />
           </div>
@@ -292,16 +294,16 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
               color: '#94a3b8',
             }}
           >
-            <div>Type: <strong style={{ color: '#00f5d4' }}>{activeTab.toUpperCase()}</strong></div>
-            <div>Clock <strong>{simTimeSec.toFixed(1)} s</strong></div>
+            <div>{tr('Type:')} <strong style={{ color: '#00f5d4' }}>{tr(activeTab.toUpperCase())}</strong></div>
+            <div>{tr('Clock')} <strong>{simTimeSec.toFixed(1)} s</strong></div>
             {vehicle && <>
-              <div>State <strong>{vehicle.status}</strong></div>
-              <div>Position (x, z) <strong>{vehicle.x.toFixed(1)}, {vehicle.z.toFixed(1)} m</strong></div>
-              <div>Speed <strong>{vehicle.speed_kmh.toFixed(1)} km/h</strong></div>
-              <div>Heading <strong>{Math.round(vehicle.heading)} deg</strong></div>
-              <div>Lane <strong>{vehicle.current_lane_id}</strong></div>
+              <div>{tr('State')} <strong>{tr(vehicle.status)}</strong></div>
+              <div>{tr('Position (x, z)')} <strong>{vehicle.x.toFixed(1)}, {vehicle.z.toFixed(1)} m</strong></div>
+              <div>{tr('Speed')} <strong>{vehicle.speed_kmh.toFixed(1)} km/h</strong></div>
+              <div>{tr('Heading')} <strong>{Math.round(vehicle.heading)} {tr('deg')}</strong></div>
+              <div>{tr('Lane')} <strong>{vehicle.current_lane_id}</strong></div>
             </>}
-            <div>WebSocket <strong>{connectionStatus} {latencyMs > 0 ? latencyMs + ' ms' : ''}</strong></div>
+            <div>WebSocket <strong>{tr(connectionStatus)} {latencyMs > 0 ? latencyMs + ' ms' : ''}</strong></div>
           </div>
         </div>
 
@@ -327,7 +329,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             }}
           >
             <Crosshair size={12} />
-            <span>{vehicle ? 'Track Camera' : 'Open camera view'}</span>
+            <span>{vehicle ? tr('Track Camera') : tr('Open camera view')}</span>
           </button>
 
           <button
@@ -350,7 +352,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             }}
           >
             <RefreshCw size={12} />
-            <span>Ping API</span>
+            <span>{tr('Ping API')}</span>
           </button>
 
           <button
@@ -365,7 +367,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
               fontSize: '0.66rem',
               cursor: 'pointer',
             }}
-            title="Export Telemetry to JSON"
+            title={tr('Export Telemetry to JSON')}
           >
             <Download size={12} />
           </button>
@@ -384,7 +386,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
               color: '#06d6a0',
             }}
           >
-            {pingResult}
+            {tr(pingResult)}
           </div>
         )}
 
@@ -400,7 +402,7 @@ export const UnifiedInspector: React.FC<UnifiedInspectorProps> = ({
             color: '#64748b',
           }}
         >
-          <strong style={{ color: '#00f5d4' }}>PROVENANCE: DEMO_FIXTURE</strong> — All telemetry reflects synchronized digital twin state machine.
+          <strong style={{ color: '#00f5d4' }}>{tr('PROVENANCE: DEMO_FIXTURE')}</strong> {tr('— All telemetry reflects synchronized digital twin state machine.')}
         </div>
       </div>
     </div>

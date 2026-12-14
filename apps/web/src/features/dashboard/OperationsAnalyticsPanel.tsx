@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useState } from 'react';
 import {
   BarChart3,
@@ -91,6 +92,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const [selectedApproach, setSelectedApproach] = useState<VolumeApproachData | null>(null);
   const [alerts, setAlerts] = useState<AnomalyAlert[]>(INITIAL_ALERTS);
   const [alertFilter, setAlertFilter] = useState<'all' | 'critical' | 'warning'>('all');
@@ -116,7 +118,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
 
   return (
     <PanelFrame
-      title="Traffic & Operations Analytics"
+      title={tr('Traffic & Operations Analytics')}
       icon={<BarChart3 size={15} color="#00e5ff" />}
       badge={
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -132,13 +134,13 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
               border: '1px solid #1b2f5b',
             }}
           >
-            DEMO_FIXTURE
+            {tr('DEMO_FIXTURE')}
           </span>
         </div>
       }
       headerActions={
         <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.60rem' }}>
-          <span style={{ color: '#64748b' }}>Index:</span>
+          <span style={{ color: '#64748b' }}>{tr('Index:')}</span>
           <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>82/100</span>
         </div>
       }
@@ -169,10 +171,10 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', marginBottom: '2px' }}>
-            <span style={{ color: '#94a3b8', fontWeight: 500 }}>Real-time Volume (veh/h)</span>
+            <span style={{ color: '#94a3b8', fontWeight: 500 }}>{tr('Real-time Volume (veh/h)')}</span>
             <div style={{ display: 'flex', gap: '6px', fontSize: '0.58rem' }}>
-              <span style={{ color: '#00e5ff' }}>■ Current</span>
-              <span style={{ color: '#64748b' }}>■ 15-min Avg</span>
+              <span style={{ color: '#00e5ff' }}>{tr('■ Current')}</span>
+              <span style={{ color: '#64748b' }}>{tr('■ 15-min Avg')}</span>
             </div>
           </div>
 
@@ -202,7 +204,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                     borderRadius: '3px',
                     backgroundColor: isSelected ? 'rgba(0, 229, 255, 0.15)' : 'transparent',
                   }}
-                  title={`Click to inspect ${v.name} vehicle split`}
+                  title={`${tr('Click to inspect')} ${v.name} ${tr('vehicle split')}`}
                 >
                   <span style={{ fontSize: '0.55rem', color: isSelected ? '#00f5d4' : '#cbd5e1', fontFamily: 'monospace' }}>
                     {v.volumeVehH.toLocaleString()}
@@ -229,7 +231,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: '0.60rem', color: '#64748b', fontWeight: 600 }}>{v.approach}</span>
+                  <span style={{ fontSize: '0.60rem', color: '#64748b', fontWeight: 600 }}>{tr(v.approach)}</span>
                 </div>
               );
             })}
@@ -250,8 +252,8 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
           }}
         >
           <div style={{ color: '#94a3b8', fontSize: '0.62rem', marginBottom: '2px', display: 'flex', justifyContent: 'space-between' }}>
-            <span>Avg Travel Time (zone)</span>
-            <span style={{ color: '#64748b', fontSize: '0.58rem' }}>vs Baseline</span>
+            <span>{tr('Avg Travel Time (zone)')}</span>
+            <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{tr('vs Baseline')}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -356,15 +358,15 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
           {/* Key KPI Deltas: Throughput, Avg Delay, Stops */}
           <div style={{ flex: 1, fontSize: '0.62rem', display: 'flex', flexDirection: 'column', gap: '2px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#94a3b8' }}>Throughput:</span>
+              <span style={{ color: '#94a3b8' }}>{tr('Throughput:')}</span>
               <span style={{ color: '#06d6a0', fontWeight: 600 }}>+15%</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#94a3b8' }}>Avg. Delay:</span>
+              <span style={{ color: '#94a3b8' }}>{tr('Avg. Delay:')}</span>
               <span style={{ color: '#06d6a0', fontWeight: 600 }}>-19%</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#94a3b8' }}>Stops / Veh:</span>
+              <span style={{ color: '#94a3b8' }}>{tr('Stops / Veh:')}</span>
               <span style={{ color: '#06d6a0', fontWeight: 600 }}>-22%</span>
             </div>
           </div>
@@ -385,7 +387,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #162547', paddingBottom: '2px' }}>
-            <span style={{ color: '#94a3b8', fontWeight: 600 }}>Live Anomaly Feed</span>
+            <span style={{ color: '#94a3b8', fontWeight: 600 }}>{tr('Live Anomaly Feed')}</span>
             <div style={{ display: 'flex', gap: '3px' }}>
               <button
                 type="button"
@@ -400,7 +402,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                   borderRadius: '2px',
                 }}
               >
-                All
+                {tr('All')}
               </button>
               <button
                 type="button"
@@ -415,7 +417,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                   borderRadius: '2px',
                 }}
               >
-                Crit
+                {tr('Crit')}
               </button>
             </div>
           </div>
@@ -423,7 +425,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '2px' }}>
             {filteredAlerts.length === 0 ? (
               <div style={{ color: '#64748b', fontStyle: 'italic', textAlign: 'center', padding: '4px' }}>
-                Zero active anomalies
+                {tr('Zero active anomalies')}
               </div>
             ) : (
               filteredAlerts.map((alert) => (
@@ -452,15 +454,15 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                         fontWeight: 700,
                       }}
                     >
-                      {alert.title}:{' '}
+                      {tr(alert.title)}:{' '}
                     </span>
-                    <span style={{ color: '#cbd5e1' }}>{alert.message}</span>
+                    <span style={{ color: '#cbd5e1' }}>{tr(alert.message)}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => dismissAlert(alert.id)}
                     style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
-                    title="Dismiss alert"
+                    title={tr('Dismiss alert')}
                   >
                     <X size={10} />
                   </button>
@@ -486,9 +488,9 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
             }}
           >
             <div>
-              <span style={{ color: '#00e5ff', fontWeight: 700 }}>{selectedApproach.name}</span>
+              <span style={{ color: '#00e5ff', fontWeight: 700 }}>{tr(selectedApproach.name)}</span>
               <span style={{ color: '#94a3b8', marginLeft: '6px' }}>
-                Volume: <strong>{selectedApproach.volumeVehH} veh/h</strong> | Cars: {selectedApproach.carPct}% | Motos: {selectedApproach.motorcyclePct}% | Buses: {selectedApproach.busPct}%
+                {tr('Volume:')} <strong>{selectedApproach.volumeVehH} {tr('veh/h')}</strong> {tr('| Cars:')} {selectedApproach.carPct}{tr('% | Motos:')} {selectedApproach.motorcyclePct}{tr('% | Buses:')} {selectedApproach.busPct}%
               </span>
             </div>
             <button

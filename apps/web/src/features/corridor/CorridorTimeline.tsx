@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 /**
  * ClearWayAI Corridor Moving-Horizon Coordination Timeline (`apps/web/src/features/corridor/CorridorTimeline.tsx`)
  *
@@ -80,6 +81,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const { trip, priority, blocked } = useOperations();
   const [selectedTimelineNode, setSelectedTimelineNode] = useState<string>('node_b');
 
@@ -146,10 +148,10 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
             <Clock size={14} />
           </div>
           <span style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.04em', color: '#06d6a0' }}>
-            MOVING-HORIZON COORDINATION TIMELINE
+            {tr('MOVING-HORIZON COORDINATION TIMELINE')}
           </span>
           <span style={{ fontSize: '0.70rem', color: '#94a3b8' }}>
-            (Cascading Pre-clearance Offsets & Green-Wave Trajectory)
+            {tr('(Cascading Pre-clearance Offsets & Green-Wave Trajectory)')}
           </span>
         </div>
 
@@ -157,15 +159,15 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.68rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#ffd166' }} />
-            <span style={{ color: '#94a3b8' }}>JIT Trigger</span>
+            <span style={{ color: '#94a3b8' }}>{tr('JIT Trigger')}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#06d6a0' }} />
-            <span style={{ color: '#94a3b8' }}>Green Hold</span>
+            <span style={{ color: '#94a3b8' }}>{tr('Green Hold')}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#a855f7' }} />
-            <span style={{ color: '#94a3b8' }}>Recovery Amortization</span>
+            <span style={{ color: '#94a3b8' }}>{tr('Recovery Amortization')}</span>
           </div>
         </div>
       </div>
@@ -216,7 +218,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
               {/* Row Label */}
               <div style={{ width: '100px', display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: '0.74rem', fontWeight: 700, color: isSelected ? '#00e5ff' : '#f8fafc' }}>
-                  {node.label}
+                  {tr(node.label)}
                 </span>
                 <span
                   style={{
@@ -226,7 +228,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
                     fontFamily: 'monospace',
                   }}
                 >
-                  {state}
+                  {tr(state)}
                 </span>
               </div>
 
@@ -243,7 +245,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
                   overflow: 'hidden',
                 }}
               >
-                {priority && <div title="Trip clock" style={{position:'absolute',left:`${timeToPercent(trip.elapsed)}%`, top:0, bottom:0, width:2, background:'white', zIndex:12}} />}
+                {priority && <div title={tr('Trip clock')} style={{position:'absolute',left:`${timeToPercent(trip.elapsed)}%`, top:0, bottom:0, width:2, background:'white', zIndex:12}} />}
                 {/* Vertical grid */}
                 {ticks.map((s) => (
                   <div
@@ -261,7 +263,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
 
                 {/* Pre-clearance Trigger Buffer Band */}
                 <div
-                  title="JIT Pre-clearance Actuation Window"
+                  title={tr('JIT Pre-clearance Actuation Window')}
                   style={{
                     position: 'absolute',
                     left: `${timeToPercent(triggerStart)}%`,
@@ -276,7 +278,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
 
                 {/* Green Hold Preemption Band */}
                 <div
-                  title="Active Preemption Green Hold"
+                  title={tr('Active Preemption Green Hold')}
                   style={{
                     position: 'absolute',
                     left: `${timeToPercent(triggerStart)}%`,
@@ -291,7 +293,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
 
                 {/* Post-Transit Recovery Band */}
                 <div
-                  title="Cross-Street Green Debt Amortization"
+                  title={tr('Cross-Street Green Debt Amortization')}
                   style={{
                     position: 'absolute',
                     left: `${timeToPercent(holdEnd)}%`,
@@ -306,7 +308,7 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
 
                 {/* AMB-339 Projected Arrival Marker Line */}
                 <div
-                  title={`Projected EV Passage: +${arrivalSec.toFixed(1)}s`}
+                  title={`${tr('Projected EV Passage')}: +${arrivalSec.toFixed(1)}s`}
                   style={{
                     position: 'absolute',
                     left: `${timeToPercent(arrivalSec)}%`,
@@ -353,17 +355,17 @@ export const CorridorTimeline: React.FC<CorridorTimelineProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <RotateCcw size={13} color="#a855f7" />
           <span style={{ color: '#94a3b8' }}>
-            Recovery Controller Strategy:
+            {tr('Recovery Controller Strategy:')}
           </span>
           <strong style={{ color: '#a855f7' }}>
-            3-Cycle Quadratic Debt Amortization (Max +15s Cross-Green Bonus)
+            {tr('3-Cycle Quadratic Debt Amortization (Max +15s Cross-Green Bonus)')}
           </strong>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CheckCircle size={13} color="#06d6a0" />
           <span style={{ color: '#06d6a0', fontWeight: 600 }}>
-            Demo trip {priority ? trip.elapsed.toFixed(1) + ' s' : 'on standby'}
+            {tr('Demo trip')} {priority ? trip.elapsed.toFixed(1) + ' s' : tr('on standby')}
           </span>
         </div>
       </div>

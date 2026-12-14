@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added Vietnamese as the default language across the web app and offline demo. Operators can switch to English without losing the current mission or replay position.
+
 ## v0.2.0 · Proposed · 2026-12-13
 
 - Added [T97 multi-vehicle arbitration](docs/v2/task-reports/T97.md). Operators can review bounded windows for two or three requests at node A, approve a single isolated SUMO run and compare vehicle delays. Dispatch now suppresses simultaneous READY handovers on shared nodes.

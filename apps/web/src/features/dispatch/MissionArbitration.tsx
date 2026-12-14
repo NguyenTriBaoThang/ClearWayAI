@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useEffect, useRef, useState } from 'react';
 import { GitMerge, Timer, ShieldCheck } from 'lucide-react';
 import { clock, words, type Catalog } from './protocol';
@@ -35,6 +36,7 @@ type Result = {
 };
 
 export function MissionArbitration({ config }: { config: Catalog }) {
+  const tr = useTranslation();
   const [entries, setEntries] = useState(fleet);
   const [count, setCount] = useState(3);
   const [limit, setLimit] = useState(60);
@@ -94,7 +96,7 @@ export function MissionArbitration({ config }: { config: Catalog }) {
       <section className="dc-panel">
         <div className="dc-line">
           <h2>
-            <GitMerge size={17} /> Arrival requests
+            <GitMerge size={17} /> {tr('Arrival requests')}
           </h2>
           <div className="dc-modes">
             {[2, 3].map((n) => (
@@ -107,20 +109,19 @@ export function MissionArbitration({ config }: { config: Catalog }) {
                   setCount(n);
                 }}
               >
-                {n} vehicles
+                {n} {tr('vehicles')}
               </button>
             ))}
           </div>
         </div>
         <p>
-          Simultaneous requests at 0 s. Set the priority under your exercise rules. Tier 1 goes first when
-          feasible.
+          {tr('Simultaneous requests at 0 s. Set the priority under your exercise rules. Tier 1 goes first when feasible.')}
         </p>
         {entries.slice(0, count).map((e, i) => (
           <fieldset key={e.vehicle} disabled={busy}>
             <legend>{e.vehicle}</legend>
             <label>
-              Approach
+              {tr('Approach')}
               <select
                 disabled={e.cancelled}
                 value={e.approach}
@@ -128,13 +129,13 @@ export function MissionArbitration({ config }: { config: Catalog }) {
               >
                 {['WEST', 'EAST', 'SOUTH', 'NORTH'].map((a) => (
                   <option key={a} value={a}>
-                    {a}
+                    {tr(a)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Tier
+              {tr('Tier')}
               <select
                 disabled={e.cancelled}
                 value={e.priority}
@@ -146,7 +147,7 @@ export function MissionArbitration({ config }: { config: Catalog }) {
               </select>
             </label>
             <label>
-              TTL (s)
+              {tr('TTL (s)')}
               <input
                 disabled={e.cancelled}
                 type="number"
@@ -162,15 +163,15 @@ export function MissionArbitration({ config }: { config: Catalog }) {
                 checked={e.cancelled}
                 onChange={(ev) => update(i, { cancelled: ev.target.checked })}
               />{' '}
-              Cancel request
+              {tr('Cancel request')}
             </label>
             {(e.cancelled || !e.expires_s) && (
-              <small className="dc-warn">{e.cancelled ? 'Cancelled' : 'Expired'}</small>
+              <small className="dc-warn">{e.cancelled ? tr('Cancelled') : tr('Expired')}</small>
             )}
           </fieldset>
         ))}
         <label>
-          Maximum wait for service (0–60 s)
+          {tr('Maximum wait for service (0–60 s)')}
           <input
             disabled={busy}
             type="number"
@@ -185,58 +186,56 @@ export function MissionArbitration({ config }: { config: Catalog }) {
         </label>
         {!key.current && (
           <label>
-            Demo operator key
-            <input type="password" autoComplete="off" ref={secret} placeholder="Session only · HMAC" />
+            {tr('Demo operator key')}
+            <input type="password" autoComplete="off" ref={secret} placeholder={tr('Session only · HMAC')} />
           </label>
         )}
         {!config.operator_configured && (
-          <p className="dc-warn">Configure CLEARWAY_DEMO_OPERATOR_KEY on the API host to review schedules.</p>
+          <p className="dc-warn">{tr('Configure CLEARWAY_DEMO_OPERATOR_KEY on the API host to review schedules.')}</p>
         )}
         <button
           className="dc-go"
           disabled={busy || !config.operator_configured}
           onClick={() => void submit(false)}
         >
-          Review schedule
+          {tr('Review schedule')}
         </button>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{tr(error)}</p>}
       </section>
       <section className="dc-panel">
         <div className="dc-line">
           <h2>
-            <Timer size={17} /> Node A · Protected windows
+            <Timer size={17} /> {tr('Node A · Protected windows')}
           </h2>
-          <small>SUMO · SIMULATION {result && '· ' + clock(result.as_of)}</small>
+          <small>{tr('SUMO · SIMULATION')} {result && '· ' + clock(result.as_of)}</small>
         </div>
-        {busy && <p role="status">Verifying the local exercise…</p>}
+        {busy && <p role="status">{tr('Verifying the local exercise…')}</p>}
         {!result && (
           <p>
-            Review the order and conflicts before running SUMO. Changes require a fresh review. These requests
-            are independent of individual dispatch missions.
+            {tr('Review the order and conflicts before running SUMO. Changes require a fresh review. These requests are independent of individual dispatch missions.')}
           </p>
         )}
         {result && (
           <>
             <div className="dc-line">
               <strong className={observed ? 'dc-ok' : 'dc-warn'}>
-                {expired ? 'Review expired' : words(result.status)}
+                {expired ? tr('Review expired') : tr(words(result.status))}
               </strong>
-              <span>Wait limit · {result.max_wait_s} s</span>
+              <span>{tr('Wait limit ·')} {result.max_wait_s} s</span>
             </div>
             {!result.slots.length ? (
               <p className="dc-warn">
                 {result.status === 'RELEASED'
-                  ? 'No active requests.'
-                  : 'No order meets the wait and expiry limits. Review the requests before starting.'}
+                  ? tr('No active requests.')
+                  : tr('No order meets the wait and expiry limits. Review the requests before starting.')}
               </p>
             ) : (
               <>
                 <p>
-                  One vehicle per protected window. Tier order applies within the wait and expiry limits. A
-                  change of approach adds 4 s yellow and 3 s all-red.
+                  {tr('One vehicle per protected window. Tier order applies within the wait and expiry limits. A change of approach adds 4 s yellow and 3 s all-red.')}
                 </p>
                 {result.reason === 'DEADLINE_REORDER' && (
-                  <p className="dc-warn">Serving strictly by tier would miss a deadline. Review the revised order.</p>
+                  <p className="dc-warn">{tr('Serving strictly by tier would miss a deadline. Review the revised order.')}</p>
                 )}
                 <div className="arb-timeline">
                   <div className="dc-line">
@@ -255,7 +254,7 @@ export function MissionArbitration({ config }: { config: Catalog }) {
                           </b>
                           <span>
                             {slot.start_s}–{slot.end_s} s{' '}
-                            {trip && ' · Delay ' + trip.delay_s.toFixed(2) + ' s'}
+                            {trip && tr(' · Delay ') + trip.delay_s.toFixed(2) + ' s'}
                           </span>
                         </div>
                         <div className="arb-track">
@@ -280,41 +279,40 @@ export function MissionArbitration({ config }: { config: Catalog }) {
             )}
             {result.conflicts.length > 0 && (
               <div className="dc-review">
-                <b>Conflicting requests</b>
+                <b>{tr('Conflicting requests')}</b>
                 {result.conflicts.map((c) => (
                   <div className="dc-line" key={c.vehicles.join()}>
                     <span>{c.vehicles.join(' / ')}</span>
-                    <span className="dc-warn">{words(c.reason)}</span>
+                    <span className="dc-warn">{tr(words(c.reason))}</span>
                   </div>
                 ))}
               </div>
             )}
             {result.proposal_id && !expired && (
               <button className="dc-go" disabled={busy} onClick={() => void submit(true)}>
-                Approve and run SUMO
+                {tr('Approve and run SUMO')}
               </button>
             )}
             {observed && (
               <>
                 <div className="dc-window-values">
                   <div>
-                    <small>Maximum delay</small>
+                    <small>{tr('Maximum delay')}</small>
                     <b>{observed.max_delay_s.toFixed(2)} s</b>
                   </div>
                   <div>
-                    <small>Delay gap</small>
+                    <small>{tr('Delay gap')}</small>
                     <b>{observed.delay_gap_s.toFixed(2)} s</b>
                   </div>
                   <div>
-                    <small>Collisions / overlaps</small>
+                    <small>{tr('Collisions / overlaps')}</small>
                     <b>
                       {observed.collisions} / {observed.overlaps}
                     </b>
                   </div>
                 </div>
                 <p>
-                  <ShieldCheck size={15} /> {observed.verified_tls_steps} verified signal steps. Delay
-                  includes staging and SUMO time loss. Gap compares the longest and shortest delays.
+                  <ShieldCheck size={15} /> {observed.verified_tls_steps} {tr('verified signal steps. Delay includes staging and SUMO time loss. Gap compares the longest and shortest delays.')}
                 </p>
               </>
             )}

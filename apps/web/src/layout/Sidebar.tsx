@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { API_BASE_URL } from '../services/api';
 import { NavLink } from 'react-router-dom';
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
+  const tr = useTranslation();
   const navItems = [
     { to: '/', icon: Home, label: 'System Overview' },
     { to: '/dashboard', icon: LayoutDashboard, label: 'Digital Twin Operations Dashboard' },
@@ -47,8 +49,8 @@ export const Sidebar: React.FC = () => {
           <NavLink
             key={item.to}
             to={item.to}
-            aria-label={item.label}
-            title={item.label}
+            aria-label={tr(item.label)}
+            title={tr(item.label)}
             style={({ isActive }) => ({
               width: '40px',
               height: '40px',
@@ -92,7 +94,7 @@ export const Sidebar: React.FC = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
         {/* Safety Interlock Guard Pill */}
         <div
-          title="Safety Interlock: ACTIVE (All-Red/Yellow Guarded, No direct public override)"
+          title={tr('Safety Interlock: ACTIVE (All-Red/Yellow Guarded, No direct public override)')}
           style={{
             width: '34px',
             height: '34px',
@@ -111,7 +113,7 @@ export const Sidebar: React.FC = () => {
 
         {/* SUMO Engine Standby Indicator */}
         <div
-          title="Micro-simulation Engine: SUMO TraCI Bridge (Standby/Fixture Mode)"
+          title={tr('Micro-simulation Engine: SUMO TraCI Bridge (Standby/Fixture Mode)')}
           style={{
             width: '34px',
             height: '34px',
@@ -135,7 +137,7 @@ export const Sidebar: React.FC = () => {
           href={API_BASE_URL + "/docs"}
           target="_blank"
           rel="noreferrer"
-          title="API Documentation (FastAPI OpenAPI)"
+          title={tr('API Documentation (FastAPI OpenAPI)')}
           style={{
             width: '34px',
             height: '34px',
@@ -154,8 +156,8 @@ export const Sidebar: React.FC = () => {
         </a>
 
         {/* Settings help section */}
-        <NavLink to="/settings#help" aria-label="Help and shortcuts"
-          title="ClearWay AI System Architecture & Shortcuts"
+        <NavLink to="/settings#help" aria-label={tr('Help and shortcuts')}
+          title={tr('ClearWay AI System Architecture & Shortcuts')}
           style={{
             width: '34px',
             height: '34px',

@@ -53,6 +53,13 @@ try {
   assert.match(await page.innerText('#density'), /UNKNOWN/);
   await page.click('#frame');
   assert.match(await page.innerText('#density'), /FREE/);
+  const position = await page.inputValue('#seek');
+  await page.selectOption('#language', 'en');
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.equal(await page.innerText('#title'), 'Checking the sample camera');
+  assert.match(await page.innerText('#density'), /FREE/);
+  assert.equal(await page.inputValue('#seek'), position);
+  await page.selectOption('#language', 'vi');
   assert.ok(await page.locator('img').evaluate((el) => el.naturalWidth === 64));
   await page.click('#back');
   await page.click('#reset');
@@ -92,6 +99,10 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await jump(6);
   await layout();
+  await page.selectOption('#language', 'en');
+  assert.match(await page.innerText('#ready'), /READY · Lane/);
+  await layout();
+  await page.selectOption('#language', 'vi');
   await shot('mobile');
   if (process.argv.includes('--play-through')) {
     await page.click('#reset');

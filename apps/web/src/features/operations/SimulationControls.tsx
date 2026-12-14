@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useEffect } from 'react';
 import {
   Play,
@@ -46,6 +47,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const {isPlaying:isRunning,playbackSpeed:speedMultiplier,simTimeSec,scenario,blocked}=useOperations();
   const simSeconds=Math.floor(simTimeSec);
   useEffect(() => {
@@ -129,10 +131,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             fontSize: '0.70rem',
             transition: 'all 0.15s ease',
           }}
-          title={isRunning ? 'Pause Simulation [Space]' : 'Resume Simulation [Space]'}
+          title={isRunning ? tr('Pause Simulation [Space]') : tr('Resume Simulation [Space]')}
         >
           {isRunning ? <Pause size={13} /> : <Play size={13} />}
-          <span>{isRunning ? 'PAUSE' : 'PLAY'}</span>
+          <span>{isRunning ? tr('PAUSE') : tr('PLAY')}</span>
         </button>
 
         <button
@@ -151,10 +153,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             cursor: isRunning ? 'not-allowed' : 'pointer',
             fontSize: '0.68rem',
           }}
-          title="Step +1 second (Pause simulation first)"
+          title={tr('Step +1 second (Pause simulation first)')}
         >
           <SkipForward size={12} />
-          <span>Step</span>
+          <span>{tr('Step')}</span>
         </button>
 
         <button
@@ -172,10 +174,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             cursor: 'pointer',
             fontSize: '0.68rem',
           }}
-          title="Reset Simulation Clock to 00:00"
+          title={tr('Reset Simulation Clock to 00:00')}
         >
           <RotateCcw size={12} />
-          <span>Reset</span>
+          <span>{tr('Reset')}</span>
         </button>
 
         {/* Speed multiplier selector */}
@@ -218,14 +220,14 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
           }}
         >
           <Clock size={12} color="#00e5ff" />
-          <span style={{ color: '#64748b', fontSize: '0.62rem' }}>SIM:</span>
-          <span style={{ color: '#00f5d4', fontWeight: 700, fontSize: '0.78rem' }}>{timeFormatted}</span>
-          <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{blocked ? 'Blocked' : 'Demo'}</span>
+          <span style={{ color: '#64748b', fontSize: '0.62rem' }}>{tr('SIM:')}</span>
+          <span style={{ color: '#00f5d4', fontWeight: 700, fontSize: '0.78rem' }}>{tr(timeFormatted)}</span>
+          <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{blocked ? tr('Blocked') : tr('Demo')}</span>
         </div>
 
         {/* Scenario Selector Dropdown */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ fontSize: '0.64rem', color: '#64748b' }}>Scenario:</span>
+          <span style={{ fontSize: '0.64rem', color: '#64748b' }}>{tr('Scenario:')}</span>
           <select
             value={scenario}
             onChange={handleScenarioChange}
@@ -241,10 +243,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
               fontFamily: 'inherit',
             }}
           >
-            <option value="amb_emergency">🚨 AMB-339 Priority Corridor</option>
-            <option value="normal_mixed">🚗 Normal mixed demo</option>
-            <option value="peak_congestion">⚠️ Peak traffic demo</option>
-            <option value="adverse_weather">🌧️ Wet road demo</option>
+            <option value="amb_emergency">{tr('🚨 AMB-339 Priority Corridor')}</option>
+            <option value="normal_mixed">{tr('🚗 Normal mixed demo')}</option>
+            <option value="peak_congestion">{tr('⚠️ Peak traffic demo')}</option>
+            <option value="adverse_weather">{tr('🌧️ Wet road demo')}</option>
           </select>
         </div>
       </div>
@@ -267,10 +269,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             fontSize: '0.68rem',
             fontWeight: 700,
           }}
-          title="Open AI Decision Audit & Explainability Logs"
+          title={tr('Open AI Decision Audit & Explainability Logs')}
         >
           <Zap size={12} />
-          <span>AI Audit</span>
+          <span>{tr('AI Audit')}</span>
         </button>
 
         <button
@@ -289,10 +291,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             fontSize: '0.68rem',
             fontWeight: 700,
           }}
-          title="Open Emergency Vehicle Mission Drawer (AMB-339)"
+          title={tr('Open Emergency Vehicle Mission Drawer (AMB-339)')}
         >
           <Flame size={12} className="live-pulse-red" />
-          <span>Mission Control</span>
+          <span>{tr('Mission Control')}</span>
         </button>
 
         <button
@@ -311,10 +313,10 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             fontSize: '0.68rem',
             fontWeight: 600,
           }}
-          title="Open Unified Object Inspector"
+          title={tr('Open Unified Object Inspector')}
         >
           <Search size={12} />
-          <span>Inspector</span>
+          <span>{tr('Inspector')}</span>
         </button>
       </div>
     </div>

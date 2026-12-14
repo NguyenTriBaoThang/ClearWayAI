@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Layers, Zap } from 'lucide-react';
@@ -6,6 +7,7 @@ import { DualSimulationComparison } from '../features/digital-twin/DualSimulatio
 import { HcmcTwin } from '../features/digital-twin/HcmcTwin';
 
 export const DigitalTwinPage: React.FC = () => {
+  const tr = useTranslation();
   const [params, setParams] = useSearchParams();
   const requested = params.get('view');
   const viewMode = requested === 'SINGLE' || requested === 'SPLIT_COMPARISON' ? requested : 'HCMC';
@@ -31,10 +33,10 @@ export const DigitalTwinPage: React.FC = () => {
       <div style={{ marginBottom: '8px', display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#f8fafc' }}>
-            {viewMode === 'HCMC' ? 'Điện Biên Phủ · Ho Chi Minh City' : 'Full-Screen 3D Digital Twin View'}
+            {viewMode === 'HCMC' ? tr('Điện Biên Phủ · Ho Chi Minh City') : tr('Full-Screen 3D Digital Twin View')}
           </h2>
           <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-            {viewMode === 'HCMC' ? '1.05 km · Four junctions · Simulated dispatch' : 'Interactive WebGL 3D scene inspecting junction INT-0457 & 1,000m arterial corridor (5th Ave).'}
+            {viewMode === 'HCMC' ? tr('1.05 km · Four junctions · Simulated dispatch') : tr('Interactive WebGL 3D scene inspecting junction INT-0457 & 1,000m arterial corridor (5th Ave).')}
           </p>
         </div>
 
@@ -51,7 +53,7 @@ export const DigitalTwinPage: React.FC = () => {
               gap: '2px',
             }}
           >
-            <button className="hcm-tab" aria-pressed={viewMode === 'HCMC'} onClick={()=>setViewMode('HCMC')}>HCMC · SUMO</button>
+            <button className="hcm-tab" aria-pressed={viewMode === 'HCMC'} onClick={()=>setViewMode('HCMC')}>{tr('HCMC · SUMO')}</button>
             <button
               onClick={() => setViewMode('SINGLE')}
               style={{
@@ -69,7 +71,7 @@ export const DigitalTwinPage: React.FC = () => {
               }}
             >
               <Layers size={11} />
-              <span>SINGLE VIEW</span>
+              <span>{tr('SINGLE VIEW')}</span>
             </button>
 
             <button
@@ -89,7 +91,7 @@ export const DigitalTwinPage: React.FC = () => {
               }}
             >
               <Zap size={11} />
-              <span>SPLIT COMPARISON (B0 vs AI)</span>
+              <span>{tr('SPLIT COMPARISON (B0 vs AI)')}</span>
             </button>
           </div>
 
@@ -103,7 +105,7 @@ export const DigitalTwinPage: React.FC = () => {
               color: '#00f5d4',
             }}
           >
-            {viewMode === 'HCMC' ? 'UTM 48N · metres' : 'Model Coordinates: Meters (SI) | 1,000m Corridor'}
+            {viewMode === 'HCMC' ? tr('UTM 48N · metres') : tr('Model Coordinates: Meters (SI) | 1,000m Corridor')}
           </div>
         </div>
       </div>

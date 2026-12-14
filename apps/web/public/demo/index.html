@@ -22,7 +22,8 @@
             <path d="M15 7h6v8h8v6h-8v8h-6v-8H7v-6h8z" fill="#06232a" /></svg
           >ClearWay AI
         </div>
-        <span class="badge">PHÁT LẠI NGOẠI TUYẾN</span>
+        <span class="badge"><span data-en="OFFLINE REPLAY">PHÁT LẠI NGOẠI TUYẾN</span></span>
+        <select id="language" aria-label="Ngôn ngữ / Language"><option value="vi">VI</option><option value="en">EN</option></select>
         <span id="meta">Mô phỏng SUMO · Không điều khiển đèn thật</span>
       </header>
       <p id="error" role="alert">
@@ -36,7 +37,7 @@
             <p id="note"></p>
           </div>
           <div class="route">
-            <small>TP.HCM · TUYẾN GIẢ LẬP</small>
+            <small><span data-en="HCMC · SIMULATED ROUTE">TP.HCM · TUYẾN GIẢ LẬP</span></small>
             <strong id="route"></strong><span id="coordinates"></span>
           </div>
         </section>
@@ -65,12 +66,12 @@
         </section>
         <section class="panels" aria-label="So sánh hai phương án"></section>
         <div class="legend">
-          <span><b>✚</b> Xe cấp cứu</span><span>▰ Xe dân sự</span><span>● Đèn trục chính A–D</span
-          ><span>◆ Hiện trường</span><span id="sim"></span>
+          <span><b>✚</b> <span data-en="Ambulance">Xe cấp cứu</span></span><span data-en="▰ Civilian vehicles">▰ Xe dân sự</span><span data-en="● Main signals A–D">● Đèn trục chính A–D</span
+          ><span data-en="◆ Scene">◆ Hiện trường</span><span id="sim"></span>
         </div>
         <section class="lower">
           <article class="camera">
-            <small>CAMERA · MẪU TỔNG HỢP</small>
+            <small><span data-en="CAMERA · SYNTHETIC SAMPLE">CAMERA · MẪU TỔNG HỢP</span></small>
             <div class="observation">
               <div id="image">
                 <img alt="Camera mẫu ClearWay, vùng đếm ở làn trên" /><svg
@@ -84,18 +85,18 @@
               <div>
                 <strong id="density"></strong>
                 <p id="sample"></p>
-                <button id="frame">Khung kế tiếp</button>
+                <button id="frame"><span data-en="Next frame">Khung kế tiếp</span></button>
               </div>
             </div>
             <p id="source"></p>
           </article>
           <article>
-            <small>V2 · ĐIỀU PHỐI SUMO</small><strong id="gate"></strong>
+            <small><span data-en="V2 · SUMO CONTROL">V2 · ĐIỀU PHỐI SUMO</span></small><strong id="gate"></strong>
             <p id="drain"></p>
             <p class="message" id="advice"></p>
           </article>
           <article>
-            <small>V2 · ĐÁNH GIÁ TẠI B</small><strong id="ready"></strong>
+            <small><span data-en="V2 · ASSESSMENT AT B">V2 · ĐÁNH GIÁ TẠI B</span></small><strong id="ready"></strong>
             <p id="claim"></p>
             <p class="message" id="recovery"></p>
           </article>
@@ -111,9 +112,9 @@
         </div>
         <canvas width="1200" height="340" role="img"></canvas>
         <div class="metrics">
-          <div>Đến hiện trường<strong class="first"></strong></div>
-          <div>Đến bệnh viện<strong class="second"></strong></div>
-          <div>Hàng chờ nhánh<strong class="side"></strong></div>
+          <div><span data-en="To the scene">Đến hiện trường</span><strong class="first"></strong></div>
+          <div><span data-en="To the hospital">Đến bệnh viện</span><strong class="second"></strong></div>
+          <div><span data-en="Side queue">Hàng chờ nhánh</span><strong class="side"></strong></div>
         </div>
         <p class="decision"></p>
       </article>

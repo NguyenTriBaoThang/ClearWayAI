@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -13,6 +14,7 @@ export const NotImplemented: React.FC<NotImplementedProps> = ({
   plannedTask,
   description,
 }) => {
+  const tr = useTranslation();
   return (
     <div
       style={{
@@ -59,15 +61,15 @@ export const NotImplemented: React.FC<NotImplementedProps> = ({
           marginBottom: '12px',
         }}
       >
-        STATUS: NOT_IMPLEMENTED
+        {tr('STATUS: NOT_IMPLEMENTED')}
       </div>
 
       <h2 style={{ fontSize: '1.4rem', fontWeight: 600, color: '#f8fafc', marginBottom: '8px' }}>
-        {moduleName}
+        {tr(moduleName)}
       </h2>
 
       <p style={{ color: '#94a3b8', maxWidth: '520px', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '16px' }}>
-        {description}
+        {tr(description)}
       </p>
 
       <div
@@ -82,7 +84,7 @@ export const NotImplemented: React.FC<NotImplementedProps> = ({
           fontFamily: 'monospace',
         }}
       >
-        Scheduled for Development: <strong>{plannedTask}</strong>
+        {tr('Scheduled for Development:')} <strong>{tr(plannedTask)}</strong>
       </div>
 
       <Link
@@ -100,7 +102,7 @@ export const NotImplemented: React.FC<NotImplementedProps> = ({
           fontWeight: 500,
         }}
       >
-        <ArrowLeft size={16} /> Return to Operations Dashboard
+        <ArrowLeft size={16} /> {tr('Return to Operations Dashboard')}
       </Link>
     </div>
   );

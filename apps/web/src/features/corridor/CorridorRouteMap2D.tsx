@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 /**
  * ClearWayAI 2D Corridor Route Map Component (`apps/web/src/features/corridor/CorridorRouteMap2D.tsx`)
  *
@@ -49,6 +50,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const {simTimeSec, trip, priority, blocked} = useOperations();
   const [selectedNodeId, setSelectedNodeId] = useState<string>('node_b');
 
@@ -114,10 +116,10 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
             <Radio size={14} />
           </div>
           <span style={{ fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.04em', color: '#00e5ff' }}>
-            ARTERIAL CORRIDOR 2D SCHEMATIC
+            {tr('ARTERIAL CORRIDOR 2D SCHEMATIC')}
           </span>
           <span style={{ fontSize: '0.70rem', color: '#94a3b8' }}>
-            (5th Ave • 1,000m Eastbound Progression Chain)
+            {tr('(5th Ave • 1,000m Eastbound Progression Chain)')}
           </span>
         </div>
 
@@ -137,11 +139,11 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
             }}
           >
             <ShieldCheck size={12} />
-            <span>{blocked?'BLOCKED':priority?'SIMULATED PRIORITY':'STANDBY'}</span>
+            <span>{blocked?tr('BLOCKED'):priority?tr('SIMULATED PRIORITY'):tr('STANDBY')}</span>
           </div>
 
           <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontFamily: 'monospace' }}>
-            Sim Time: <strong style={{ color: '#00e5ff' }}>{simTimeSec.toFixed(1)}s</strong>
+            {tr('Sim Time:')} <strong style={{ color: '#00e5ff' }}>{simTimeSec.toFixed(1)}s</strong>
           </div>
         </div>
       </div>
@@ -270,7 +272,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
                   fontWeight="700"
                   fontFamily="Inter, sans-serif"
                 >
-                  {node.label}
+                  {tr(node.label)}
                 </text>
                 <text
                   x={`${node.xPercent}%`}
@@ -303,7 +305,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
                   fontWeight="600"
                   fontFamily="monospace"
                 >
-                  {hasPassed ? 'PASSED' : eta != null ? `ETA ${eta.toFixed(0)}s` : `${node.distanceM}m`}
+                  {hasPassed ? tr('PASSED') : eta != null ? `ETA ${eta.toFixed(0)}s` : `${node.distanceM}m`}
                 </text>
               </g>
             );
@@ -313,7 +315,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
           <g>
             <rect x="18" y="68" width="46" height="24" rx="4" fill="#0d1b38" stroke="#1b2f5b" strokeWidth="1" />
             <text x="41" y="83" textAnchor="middle" fill="#94a3b8" fontSize="7.5" fontWeight="600">
-              West Feeder
+              {tr('West Feeder')}
             </text>
           </g>
 
@@ -321,7 +323,7 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
           <g>
             <rect x="915" y="65" width="65" height="30" rx="4" fill="#0c2340" stroke="#00e5ff" strokeWidth="1.5" />
             <text x="947" y="78" textAnchor="middle" fill="#00e5ff" fontSize="8" fontWeight="700">
-              TRAUMA CTR
+              {tr('TRAUMA CTR')}
             </text>
             <text x="947" y="89" textAnchor="middle" fill="#06d6a0" fontSize="7.5" fontWeight="600" fontFamily="monospace">
               {trip.eta!=null ? `+${trip.eta.toFixed(0)}s` : '850m'}
@@ -362,55 +364,55 @@ export const CorridorRouteMap2D: React.FC<CorridorRouteMap2DProps> = ({
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Selected Node Inspector:</span>
+          <span style={{ color: '#94a3b8' }}>{tr('Selected Node Inspector:')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <strong style={{ color: '#00e5ff', fontSize: '0.82rem' }}>{selectedNode.label}</strong>
+            <strong style={{ color: '#00e5ff', fontSize: '0.82rem' }}>{tr(selectedNode.label)}</strong>
             <span style={{ color: '#cbd5e1' }}>({selectedNode.crossStreet})</span>
           </div>
           <span style={{ color: '#64748b', fontSize: '0.66rem' }}>
-            Corridor Station: {selectedNode.distanceM}m from Feeder Line
+            {tr('Corridor Station:')} {selectedNode.distanceM}{tr('m from Feeder Line')}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Arrival Estimation:</span>
+          <span style={{ color: '#94a3b8' }}>{tr('Arrival Estimation:')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Clock size={12} color="#00e5ff" />
             <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>
-              {selectedEta.passed ? 'VEHICLE CLEARED'
+              {selectedEta.passed ? tr('VEHICLE CLEARED')
                 : selectedEta.eta != null
-                ? `${selectedEta.eta.toFixed(1)}s (${selectedEta.distance.toFixed(0)}m lead)`
-                : blocked ? 'BLOCKED' : 'STANDBY'}
+                ? `${selectedEta.eta.toFixed(1)}s (${selectedEta.distance.toFixed(0)}m ${tr('lead')})`
+                : blocked ? tr('BLOCKED') : tr('STANDBY')}
             </strong>
           </div>
           <span style={{ color: '#06d6a0', fontSize: '0.66rem' }}>
-            Demo speed: {(trip.speed * 3.6).toFixed(0)} km/h
+            {tr('Demo speed:')} {(trip.speed * 3.6).toFixed(0)} km/h
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Demo trigger example</span>
+          <span style={{ color: '#94a3b8' }}>{tr('Demo trigger example')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Activity size={12} color="#ffd166" />
             <strong style={{ color: '#ffd166', fontFamily: 'monospace' }}>
-              Δt_trigger: 14.2s (Hold Green)
+              {tr('Δt_trigger: 14.2s (Hold Green)')}
             </strong>
           </div>
           <span style={{ color: '#64748b', fontSize: '0.66rem' }}>
-            Example queue discharge 12.5s
+            {tr('Example queue discharge 12.5s')}
           </span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ color: '#94a3b8' }}>Demo gateway example</span>
+          <span style={{ color: '#94a3b8' }}>{tr('Demo gateway example')}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <CheckCircle size={12} color="#06d6a0" />
             <strong style={{ color: '#06d6a0', fontFamily: 'monospace' }}>
-              MMU ZERO-CONFLICT PASS
+              {tr('MMU ZERO-CONFLICT PASS')}
             </strong>
           </div>
           <span style={{ color: '#64748b', fontSize: '0.66rem' }}>
-            Heartbeat: OK • Min Green: 10s Guaranteed
+            {tr('Heartbeat: OK • Min Green: 10s Guaranteed')}
           </span>
         </div>
       </div>

@@ -12,6 +12,7 @@ let browser;
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   await page.route('**/*', route =>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Box, LayoutDashboard, Cpu, ShieldCheck, Activity, ArrowRight, Database } from 'lucide-react';
@@ -5,6 +6,7 @@ import { fetchSystemStatus } from '../services/api';
 import { SystemStatus } from '../types';
 
 export const HomePage: React.FC = () => {
+  const tr = useTranslation();
   const [status, setStatus] = useState<SystemStatus | null>(null);
 
   useEffect(() => {
@@ -49,8 +51,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <p style={{ color: '#94a3b8', fontSize: '0.95rem', maxWidth: '800px', lineHeight: 1.6, marginBottom: '20px' }}>
-          A high-fidelity 3D Digital Twin, Multi-Intersection Adaptive Signal Coordination, and Emergency Vehicle Pre-clearance platform.
-          Explore recorded SUMO traffic in 3D or try local scenarios on the dashboard.
+          {tr('A high-fidelity 3D Digital Twin, Multi-Intersection Adaptive Signal Coordination, and Emergency Vehicle Pre-clearance platform. Explore recorded SUMO traffic in 3D or try local scenarios on the dashboard.')}
         </p>
 
         {/* Safety & Provenance Box */}
@@ -68,26 +69,26 @@ export const HomePage: React.FC = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldCheck size={16} color="#06d6a0" />
-            <span style={{ color: '#94a3b8' }}>Safety Gate:</span>
-            <strong style={{ color: '#06d6a0' }}>{status?.mode || 'Unconfirmed'}</strong>
+            <span style={{ color: '#94a3b8' }}>{tr('Safety Gate:')}</span>
+            <strong style={{ color: '#06d6a0' }}>{tr(status?.mode || 'Unconfirmed')}</strong>
           </div>
           <div style={{ color: '#334155' }}>|</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Database size={16} color="#ffd166" />
-            <span style={{ color: '#94a3b8' }}>Data Provenance:</span>
-            <strong style={{ color: '#ffd166' }}>{status?.data_provenance || 'Local preview'}</strong>
+            <span style={{ color: '#94a3b8' }}>{tr('Data Provenance:')}</span>
+            <strong style={{ color: '#ffd166' }}>{tr(status?.data_provenance || 'Local preview')}</strong>
           </div>
           <div style={{ color: '#334155' }}>|</div>
           <div style={{ color: '#cbd5e1' }}>
-            Public Signal Override: <strong style={{ color: '#ef476f' }}>STRICTLY DISABLED</strong>
+            {tr('Public Signal Override:')} <strong style={{ color: '#ef476f' }}>{tr('STRICTLY DISABLED')}</strong>
           </div>
         </div>
       </div>
 
       <div className="work-actions">
-        <span>{status ? 'API '+status.status : 'Waiting for API connection'}</span>
-        <a href="/demo/index.html">Offline demo · B2 vs V2</a>
-        <Link to="/experiments">Experiments</Link><Link to="/settings">Settings and diagnostics</Link>
+        <span>{status ? tr('API ')+tr(status.status) : tr('Waiting for API connection')}</span>
+        <a href="/demo/index.html">{tr('Offline demo · B2 vs V2')}</a>
+        <Link to="/experiments">{tr('Experiments')}</Link><Link to="/settings">{tr('Settings and diagnostics')}</Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '16px' }}>
         <Link
@@ -107,14 +108,14 @@ export const HomePage: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <LayoutDashboard size={20} color="#00e5ff" />
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>Operations Dashboard</h3>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>{tr('Operations Dashboard')}</h3>
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.82rem', lineHeight: 1.5 }}>
-              Explore simulated V2X telemetry, signal timing and queue estimates alongside a 3D corridor.
+              {tr('Explore simulated V2X telemetry, signal timing and queue estimates alongside a 3D corridor.')}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00e5ff', fontSize: '0.8rem', fontWeight: 600, marginTop: '16px' }}>
-            Open Dashboard <ArrowRight size={14} />
+            {tr('Open Dashboard')} <ArrowRight size={14} />
           </div>
         </Link>
 
@@ -134,14 +135,14 @@ export const HomePage: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <Box size={20} color="#00f5d4" />
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>3D Digital Twin</h3>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>{tr('3D Digital Twin')}</h3>
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.82rem', lineHeight: 1.5 }}>
-              Dedicated WebGL 3D isometric viewport. Interactive camera controls, road network geometry, and real Three.js rendering engine.
+              {tr('Dedicated WebGL 3D isometric viewport. Interactive camera controls, road network geometry, and real Three.js rendering engine.')}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#00f5d4', fontSize: '0.8rem', fontWeight: 600, marginTop: '16px' }}>
-            Open 3D Viewer <ArrowRight size={14} />
+            {tr('Open 3D Viewer')} <ArrowRight size={14} />
           </div>
         </Link>
 
@@ -161,14 +162,14 @@ export const HomePage: React.FC = () => {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
               <Cpu size={20} color="#ffd166" />
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>Traffic simulation</h3>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 600, color: '#f8fafc' }}>{tr('Traffic simulation')}</h3>
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.82rem', lineHeight: 1.5 }}>
-              Start a synthetic corridor run, advance it step by step and inspect recorded traffic data.
+              {tr('Start a synthetic corridor run, advance it step by step and inspect recorded traffic data.')}
             </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffd166', fontSize: '0.8rem', fontWeight: 600, marginTop: '16px' }}>
-            View Simulation Module <ArrowRight size={14} />
+            {tr('View Simulation Module')} <ArrowRight size={14} />
           </div>
         </Link>
       </div>

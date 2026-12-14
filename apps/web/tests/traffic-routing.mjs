@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
+import { checkLanguages } from './language.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -36,6 +37,17 @@ try {
     if (url.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(url.hostname)) return route.abort();
     return route.continue();
   });
+  if (process.argv.includes('--language')) await checkLanguages(page, key);
+  else await checkRouting(page);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser?.close();
+  server?.httpServer.close();
+  api.kill();
+}
+
+async function checkRouting(page) {
+  await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
   const click = name => page.getByRole('button', { name, exact: true }).click();
   await page.goto('http://127.0.0.1:3000/dispatch');
   await click('SIMULATION');
@@ -134,10 +146,5 @@ try {
   }
   await page.setViewportSize({width:390,height:870});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  assert.deepEqual(errors, []);
   console.log('T93 signed check, review, approval and mobile layout passed.');
-} finally {
-  await browser?.close();
-  server?.httpServer.close();
-  api.kill();
 }

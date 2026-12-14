@@ -1,5 +1,15 @@
 # ClearWayAI Web Application (`apps/web`)
 
+## Ngôn ngữ giao diện / Interface language
+
+Tiếng Việt là mặc định. Nút **VI** và **EN** trên thanh tiêu đề hoặc trang Cài đặt đổi ngôn ngữ ngay trong phiên. Bản demo ngoại tuyến có danh sách chọn ngôn ngữ riêng. Việc chuyển ngôn ngữ giữ nguyên mốc phát, dữ liệu biểu mẫu và mã nhiệm vụ.
+
+Choose **EN** for the English labels used in the guides below. The browser stores the choice in `clearway.language` for the current origin. If storage is blocked, the switch still works for the current page. A standalone demo file can have separate storage.
+
+Use `useTranslation()` from [Language.tsx](src/i18n/Language.tsx) for display labels and add their Vietnamese equivalents to [vi.json](src/i18n/vi.json). Keep protocol values, identifiers and operator input unchanged. The four-file offline player includes its own bilingual text.
+
+After a production build, run `node apps/web/tests/traffic-routing.mjs --language` and `node apps/web/tests/operator-demo.mjs` from the repository root with Chrome, Playwright and the local API dependencies installed.
+
 ## V2 scope
 
 Open **Dispatch → SIMULATION → Multi-vehicle arbitration**. Set approaches, priorities and expiry for two or three simultaneous requests. A zero TTL expires that request. Changing any field clears the displayed proposal. Review and approve to compare measured delays at node A. After a production build, run `node apps/web/tests/traffic-routing.mjs --arbitration` from the repository root with Playwright, Chrome and local SUMO available. [T97 evidence](../../docs/v2/task-reports/T97.md)

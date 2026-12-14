@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
@@ -24,6 +25,7 @@ export const KpiTile: React.FC<KpiTileProps> = ({
   badge,
   style,
 }) => {
+  const tr = useTranslation();
   const getDeltaColor = () => {
     if (!delta) return '#94a3b8';
     if (delta.direction === 'neutral') return '#94a3b8';
@@ -57,9 +59,9 @@ export const KpiTile: React.FC<KpiTileProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: '0.65rem', color: '#94a3b8', fontWeight: 500, letterSpacing: '0.02em' }}>
-          {label}
+          {tr(label)}
         </span>
-        {badge}
+        {tr(badge)}
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
@@ -71,11 +73,11 @@ export const KpiTile: React.FC<KpiTileProps> = ({
             color: '#f8fafc',
           }}
         >
-          {value}
+          {tr(value)}
         </span>
         {unit && (
           <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 500 }}>
-            {unit}
+            {tr(unit)}
           </span>
         )}
       </div>
@@ -96,7 +98,7 @@ export const KpiTile: React.FC<KpiTileProps> = ({
               <span>{delta.value}</span>
             </span>
           )}
-          {subtitle && <span style={{ color: '#64748b' }}>{subtitle}</span>}
+          {subtitle && <span style={{ color: '#64748b' }}>{tr(subtitle)}</span>}
         </div>
       )}
     </div>

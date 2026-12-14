@@ -28,6 +28,7 @@ try {
   server = await preview({ root, preview: { host: '127.0.0.1', port: 3000, strictPort: true } });
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
   page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

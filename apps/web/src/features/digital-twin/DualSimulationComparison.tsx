@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 /**
  * ClearWayAI - 3D Dual Simulation Comparison Viewport (`DualSimulationComparison.tsx`)
  *
@@ -41,6 +42,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
   style,
   onClose,
 }) => {
+  const tr = useTranslation();
   const containerLeftRef = useRef<HTMLDivElement>(null);
   const containerRightRef = useRef<HTMLDivElement>(null);
 
@@ -309,7 +311,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Zap size={16} color="#00f5d4" />
           <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#f1f5f9', letterSpacing: '0.04em' }}>
-            SPLIT-VIEW 3D SIMULATION COMPARISON
+            {tr('SPLIT-VIEW 3D SIMULATION COMPARISON')}
           </span>
           <span
             style={{
@@ -322,7 +324,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
               border: '1px solid rgba(0, 245, 212, 0.4)',
             }}
           >
-            T27 EMPIRICAL BENCHMARK
+            {tr('T27 EMPIRICAL BENCHMARK')}
           </span>
         </div>
 
@@ -342,9 +344,9 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             <Clock size={12} color="#38bdf8" />
-            <span style={{ color: '#94a3b8' }}>Transit Time:</span>
+            <span style={{ color: '#94a3b8' }}>{tr('Transit Time:')}</span>
             <span style={{ color: '#ef476f', fontFamily: 'monospace' }}>108s</span>
-            <span style={{ color: '#64748b' }}>vs</span>
+            <span style={{ color: '#64748b' }}>{tr('vs')}</span>
             <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>60s</span>
             <span style={{ color: '#00f5d4', fontWeight: 800 }}>(-44.4%)</span>
           </div>
@@ -363,10 +365,10 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             <AlertTriangle size={12} color="#ffd166" />
-            <span style={{ color: '#94a3b8' }}>Stops:</span>
-            <span style={{ color: '#ef476f', fontFamily: 'monospace' }}>2 stops</span>
-            <span style={{ color: '#64748b' }}>vs</span>
-            <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>0 stops</span>
+            <span style={{ color: '#94a3b8' }}>{tr('Stops:')}</span>
+            <span style={{ color: '#ef476f', fontFamily: 'monospace' }}>{tr('2 stops')}</span>
+            <span style={{ color: '#64748b' }}>{tr('vs')}</span>
+            <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>{tr('0 stops')}</span>
             <span style={{ color: '#06d6a0', fontWeight: 800 }}>(-100%)</span>
           </div>
 
@@ -384,9 +386,9 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             <Gauge size={12} color="#00f5d4" />
-            <span style={{ color: '#94a3b8' }}>Avg Speed:</span>
+            <span style={{ color: '#94a3b8' }}>{tr('Avg Speed:')}</span>
             <span style={{ color: '#ef476f', fontFamily: 'monospace' }}>28 km/h</span>
-            <span style={{ color: '#64748b' }}>vs</span>
+            <span style={{ color: '#64748b' }}>{tr('vs')}</span>
             <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>60 km/h</span>
             <span style={{ color: '#00f5d4', fontWeight: 800 }}>(+114%)</span>
           </div>
@@ -405,7 +407,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
                 fontWeight: 600,
               }}
             >
-              Close Split View
+              {tr('Close Split View')}
             </button>
           )}
         </div>
@@ -443,32 +445,32 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#ef476f' }}>
-              <span>BASELINE B0: FIXED-TIME CONTROL</span>
+              <span>{tr('BASELINE B0: FIXED-TIME CONTROL')}</span>
             </div>
             <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginTop: '2px' }}>
-              Rigid 72s Webster Cycle • No Preemption
+              {tr('Rigid 72s Webster Cycle • No Preemption')}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '4px', fontSize: '0.64rem' }}>
               <div>
-                <span style={{ color: '#64748b' }}>AMB Speed: </span>
+                <span style={{ color: '#64748b' }}>{tr('AMB Speed:')} </span>
                 <span style={{ color: leftAmbState.speedKmh > 0 ? '#ffd166' : '#ef4444', fontWeight: 700 }}>
                   {leftAmbState.speedKmh} km/h
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Stops Incurred: </span>
+                <span style={{ color: '#64748b' }}>{tr('Stops Incurred:')} </span>
                 <span style={{ color: '#ef4444', fontWeight: 700 }}>
-                  {leftAmbState.stops} stops
+                  {leftAmbState.stops} {tr('stops')}
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Position: </span>
+                <span style={{ color: '#64748b' }}>{tr('Position:')} </span>
                 <span style={{ color: '#cbd5e1' }}>{leftAmbState.x}m / 850m</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Signal State: </span>
+                <span style={{ color: '#64748b' }}>{tr('Signal State:')} </span>
                 <span style={{ color: leftAmbState.status === 'WAITING_SIGNAL' ? '#ef4444' : '#06d6a0', fontWeight: 700 }}>
-                  {leftAmbState.status === 'WAITING_SIGNAL' ? `RED (${leftAmbState.waitingSec}s)` : 'GREEN'}
+                  {leftAmbState.status === 'WAITING_SIGNAL' ? `${tr('RED')} (${leftAmbState.waitingSec}s)` : tr('GREEN')}
                 </span>
               </div>
             </div>
@@ -504,32 +506,32 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#00f5d4' }}>
-              <span>CLEARWAY AI: PRE-CLEARANCE</span>
+              <span>{tr('CLEARWAY AI: PRE-CLEARANCE')}</span>
             </div>
             <div style={{ fontSize: '0.62rem', color: '#94a3b8', marginTop: '2px' }}>
-              Moving-Horizon Coordination • JIT Green Wave
+              {tr('Moving-Horizon Coordination • JIT Green Wave')}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '4px', fontSize: '0.64rem' }}>
               <div>
-                <span style={{ color: '#64748b' }}>AMB Speed: </span>
+                <span style={{ color: '#64748b' }}>{tr('AMB Speed:')} </span>
                 <span style={{ color: '#06d6a0', fontWeight: 700 }}>
                   {rightAmbState.speedKmh} km/h
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Stops Incurred: </span>
+                <span style={{ color: '#64748b' }}>{tr('Stops Incurred:')} </span>
                 <span style={{ color: '#06d6a0', fontWeight: 700 }}>
-                  0 stops (Zero Delay)
+                  {tr('0 stops (Zero Delay)')}
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Position: </span>
+                <span style={{ color: '#64748b' }}>{tr('Position:')} </span>
                 <span style={{ color: '#cbd5e1' }}>{rightAmbState.x}m / 850m</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Signal State: </span>
+                <span style={{ color: '#64748b' }}>{tr('Signal State:')} </span>
                 <span style={{ color: '#06d6a0', fontWeight: 700 }}>
-                  PREEMPTION GREEN
+                  {tr('PREEMPTION GREEN')}
                 </span>
               </div>
             </div>
@@ -569,12 +571,12 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             {isPlaying ? <Pause size={11} /> : <Play size={11} />}
-            <span>{isPlaying ? 'PAUSE' : 'PLAY'}</span>
+            <span>{isPlaying ? tr('PAUSE') : tr('PLAY')}</span>
           </button>
 
           <button
             onClick={() => handleStep(1.0)}
-            title="Step forward +1.0 second"
+            title={tr('Step forward +1.0 second')}
             style={{
               backgroundColor: 'rgba(15, 23, 42, 0.8)',
               border: '1px solid #1b2f5b',
@@ -592,7 +594,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
 
           <button
             onClick={handleReset}
-            title="Reset simulation to t=0"
+            title={tr('Reset simulation to t=0')}
             style={{
               backgroundColor: 'rgba(15, 23, 42, 0.8)',
               border: '1px solid #1b2f5b',
@@ -659,7 +661,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
           {/* Synchronized Camera Lock Toggle */}
           <button
             onClick={() => setSyncCameras(!syncCameras)}
-            title="Toggle Synchronized Camera Pose Linking"
+            title={tr('Toggle Synchronized Camera Pose Linking')}
             style={{
               backgroundColor: syncCameras ? 'rgba(0, 245, 212, 0.15)' : 'rgba(15, 23, 42, 0.8)',
               border: `1px solid ${syncCameras ? '#00f5d4' : '#1b2f5b'}`,
@@ -675,7 +677,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
             }}
           >
             {syncCameras ? <Link2 size={11} /> : <Unlink2 size={11} />}
-            <span>SYNC CAMS: {syncCameras ? 'ON' : 'OFF'}</span>
+            <span>{tr('SYNC CAMS:')} {syncCameras ? tr('ON') : tr('OFF')}</span>
           </button>
 
           {/* Quick Camera Presets */}
@@ -694,7 +696,7 @@ export const DualSimulationComparison: React.FC<DualSimulationComparisonProps> =
                 cursor: 'pointer',
               }}
             >
-              {preset === 'corridor' ? 'CORRIDOR' : preset === 'hospital' ? 'HOSP' : preset.toUpperCase()}
+              {preset === 'corridor' ? tr('CORRIDOR') : preset === 'hospital' ? tr('HOSP') : preset.toUpperCase()}
             </button>
           ))}
         </div>

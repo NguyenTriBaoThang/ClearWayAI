@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
 
@@ -12,6 +13,7 @@ type Plan = {
 };
 
 export function DownstreamStorage() {
+  const tr = useTranslation();
   const [id, setId] = useState('');
   const [request, setRequest] = useState<{ id: string } | null>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -31,26 +33,26 @@ export function DownstreamStorage() {
   }, [request]);
   const turns = plan?.edges.flatMap(edge => edge.downstream ? [edge.downstream] : []) ?? [];
   return <details className="corridor-storage">
-    <summary>Downstream storage forecast</summary>
+    <summary>{tr('Downstream storage forecast')}</summary>
     <form onSubmit={event => {
       event.preventDefault();
       setPlan(null); setError(''); setRequest({ id: id.trim() });
     }}>
-      <label>Dispatch mission ID <input required value={id} onChange={event => setId(event.target.value)} /></label>
-      <button className="corridor-route-button" disabled={!id.trim()}>Load snapshot</button>
+      <label>{tr('Dispatch mission ID')} <input required value={id} onChange={event => setId(event.target.value)} /></label>
+      <button className="corridor-route-button" disabled={!id.trim()}>{tr('Load snapshot')}</button>
     </form>
-    {error && <p role="alert">Storage forecast unavailable ({error}).</p>}
-    {request && !plan && !error && <p role="status">Loading forecast…</p>}
+    {error && <p role="alert">{tr('Storage forecast unavailable (')}{tr(error)}).</p>}
+    {request && !plan && !error && <p role="status">{tr('Loading forecast…')}</p>}
     {plan && <>
-      <p>{plan.mission_id} · Route v{plan.route_version} · {plan.status} · {plan.mode} · {new Date(plan.as_of * 1000).toISOString()}</p>
+      <p>{plan.mission_id} {tr('· Route v')}{plan.route_version} · {tr(plan.status)} · {tr(plan.mode)} · {new Date(plan.as_of * 1000).toISOString()}</p>
       {turns.length ? <div className="corridor-storage-table"><table>
-        <thead><tr><th>Movement</th><th>Receiving space (car equivalents)</th><th>Forecast queue (vehicles)</th><th>Forecast until (UTC)</th><th>Assessment at snapshot</th></tr></thead>
+        <thead><tr><th>{tr('Movement')}</th><th>{tr('Receiving space (car equivalents)')}</th><th>{tr('Forecast queue (vehicles)')}</th><th>{tr('Forecast until (UTC)')}</th><th>{tr('Assessment at snapshot')}</th></tr></thead>
         <tbody>{turns.map(turn => <tr key={turn.from_edge}>
           <td>{turn.from_edge} → {turn.to_edge}</td><td>{turn.receiving_car_equivalents?.toFixed(2) ?? 'Unknown'}</td>
-          <td>{turn.queue_forecast_vehicles ?? 'Unknown'}</td><td>{turn.window_end == null ? 'Unknown' : new Date(turn.window_end * 1000).toISOString().slice(11, 19)}</td>
-          <td>{turn.action.replace(/_/g, ' ')} · {turn.reason.replace(/_/g, ' ')}</td>
+          <td>{tr(turn.queue_forecast_vehicles ?? 'Unknown')}</td><td>{turn.window_end == null ? tr('Unknown') : new Date(turn.window_end * 1000).toISOString().slice(11, 19)}</td>
+          <td>{tr(turn.action.replace(/_/g, ' '))} · {tr(turn.reason.replace(/_/g, ' '))}</td>
         </tr>)}</tbody>
-      </table></div> : <p>No active route movements.</p>}
+      </table></div> : <p>{tr('No active route movements.')}</p>}
     </>}
   </details>;
 }

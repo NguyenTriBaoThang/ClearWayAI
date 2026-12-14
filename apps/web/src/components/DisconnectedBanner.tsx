@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { WifiOff, RefreshCw } from 'lucide-react';
 
@@ -10,6 +11,7 @@ export const DisconnectedBanner: React.FC<DisconnectedBannerProps> = ({
   message = 'Telemetry bridge disconnected. Attempting automatic reconnection...',
   onReconnect,
 }) => {
+  const tr = useTranslation();
   return (
     <div
       style={{
@@ -28,7 +30,7 @@ export const DisconnectedBanner: React.FC<DisconnectedBannerProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <WifiOff size={15} />
-        <span style={{ fontWeight: 500 }}>{message}</span>
+        <span style={{ fontWeight: 500 }}>{tr(message)}</span>
       </div>
       {onReconnect && (
         <button
@@ -47,7 +49,7 @@ export const DisconnectedBanner: React.FC<DisconnectedBannerProps> = ({
             gap: '4px',
           }}
         >
-          <RefreshCw size={10} /> Reconnect
+          <RefreshCw size={10} /> {tr('Reconnect')}
         </button>
       )}
     </div>

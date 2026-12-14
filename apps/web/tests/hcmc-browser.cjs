@@ -7,6 +7,7 @@ async function check() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
     const errors = [];
     page.on('pageerror', (e) => {
       errors.push(e.message);

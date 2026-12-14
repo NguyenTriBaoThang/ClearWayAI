@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useState } from 'react';
 import {
   Sliders,
@@ -48,6 +49,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
   className = '',
   style,
 }) => {
+  const tr = useTranslation();
   const [controlMode, setControlMode] = useState<SignalControlMode>(initialMode);
   const [hoveredPoint, setHoveredPoint] = useState<ChartDataPoint | null>(null);
   const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
@@ -122,7 +124,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
 
   return (
     <PanelFrame
-      title="Adaptive Signal Control (RL Agent)"
+      title={tr('Adaptive Signal Control (RL Agent)')}
       icon={<Sliders size={15} color="#00e5ff" />}
       badge={
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -138,7 +140,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #1b2f5b',
             }}
           >
-            DEMO_FIXTURE
+            {tr('DEMO_FIXTURE')}
           </span>
         </div>
       }
@@ -147,7 +149,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
           <button
             type="button"
             onClick={() => setControlMode('rl_adaptive')}
-            title="PPO Reinforcement Learning Policy"
+            title={tr('PPO Reinforcement Learning Policy')}
             style={{
               background: controlMode === 'rl_adaptive' ? 'rgba(0, 229, 255, 0.25)' : 'rgba(15, 23, 42, 0.6)',
               color: controlMode === 'rl_adaptive' ? '#00e5ff' : '#64748b',
@@ -164,7 +166,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
           <button
             type="button"
             onClick={() => setControlMode('actuated')}
-            title="Actuated Webster Dynamic Split"
+            title={tr('Actuated Webster Dynamic Split')}
             style={{
               background: controlMode === 'actuated' ? 'rgba(255, 209, 102, 0.25)' : 'rgba(15, 23, 42, 0.6)',
               color: controlMode === 'actuated' ? '#ffd166' : '#64748b',
@@ -176,12 +178,12 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               fontWeight: 600,
             }}
           >
-            Actuated
+            {tr('Actuated')}
           </button>
           <button
             type="button"
             onClick={() => setControlMode('fixed_time')}
-            title="Fixed-Time Pre-timed Baseline"
+            title={tr('Fixed-Time Pre-timed Baseline')}
             style={{
               background: controlMode === 'fixed_time' ? 'rgba(148, 163, 184, 0.25)' : 'rgba(15, 23, 42, 0.6)',
               color: controlMode === 'fixed_time' ? '#f1f5f9' : '#64748b',
@@ -193,7 +195,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               fontWeight: 600,
             }}
           >
-            Fixed
+            {tr('Fixed')}
           </button>
         </div>
       }
@@ -222,7 +224,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Cycle Time</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Cycle Time')}</div>
             <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f8fafc', fontFamily: 'monospace' }}>
               120s
             </div>
@@ -237,7 +239,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Current Phase</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Current Phase')}</div>
             <div
               style={{
                 fontSize: '0.74rem',
@@ -249,7 +251,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
                 textOverflow: 'ellipsis',
               }}
             >
-              {metrics.currentPhase}
+              {tr(metrics.currentPhase)}
             </div>
           </div>
 
@@ -262,7 +264,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Next Phase</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Next Phase')}</div>
             <div
               style={{
                 fontSize: '0.74rem',
@@ -274,7 +276,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
                 textOverflow: 'ellipsis',
               }}
             >
-              {metrics.nextPhase}
+              {tr(metrics.nextPhase)}
             </div>
           </div>
         </div>
@@ -299,11 +301,11 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               fontSize: '0.64rem',
             }}
           >
-            <span style={{ color: '#94a3b8', fontWeight: 500 }}>Phase Plan & Queue Length</span>
+            <span style={{ color: '#94a3b8', fontWeight: 500 }}>{tr('Phase Plan & Queue Length')}</span>
             <div style={{ display: 'flex', gap: '8px', fontSize: '0.58rem' }}>
-              <span style={{ color: '#00e5ff' }}>— Queue (veh)</span>
-              <span style={{ color: '#ef476f' }}>--- Capacity</span>
-              <span style={{ color: '#06d6a0', fontWeight: 600 }}>Occupancy: {metrics.occupancyPct}%</span>
+              <span style={{ color: '#00e5ff' }}>{tr('— Queue (veh)')}</span>
+              <span style={{ color: '#ef476f' }}>{tr('--- Capacity')}</span>
+              <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('Occupancy:')} {metrics.occupancyPct}%</span>
             </div>
           </div>
 
@@ -401,8 +403,8 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
                   zIndex: 10,
                 }}
               >
-                <div><strong>t={hoveredPoint.timeSec}s:</strong> {hoveredPoint.phase}</div>
-                <div>Queue: <span style={{ color: '#00e5ff' }}>{hoveredPoint.queueVeh} veh</span> | Cap: <span style={{ color: '#ef476f' }}>{hoveredPoint.capacityVeh}</span></div>
+                <div><strong>t={hoveredPoint.timeSec}s:</strong> {tr(hoveredPoint.phase)}</div>
+                <div>{tr('Queue:')} <span style={{ color: '#00e5ff' }}>{hoveredPoint.queueVeh} {tr('veh')}</span> {tr('| Cap:')} <span style={{ color: '#ef476f' }}>{hoveredPoint.capacityVeh}</span></div>
               </div>
             )}
           </div>
@@ -419,7 +421,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Optimization</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Optimization')}</div>
             <div
               style={{
                 display: 'flex',
@@ -431,7 +433,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               }}
             >
               <TrendingDown size={13} color={controlMode === 'fixed_time' ? '#94a3b8' : '#06d6a0'} />
-              <span>{metrics.delayReduction} Delay</span>
+              <span>{tr(metrics.delayReduction)} {tr('Delay')}</span>
             </div>
           </div>
 
@@ -444,9 +446,9 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Avg. Queue</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Avg. Queue')}</div>
             <div style={{ color: '#00f5d4', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.76rem' }}>
-              {metrics.avgQueueM}
+              {tr(metrics.avgQueueM)}
             </div>
           </div>
 
@@ -459,9 +461,9 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               border: '1px solid #162547',
             }}
           >
-            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>Backlog</div>
+            <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Backlog')}</div>
             <div style={{ color: '#ef476f', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.76rem' }}>
-              {metrics.backlogM}
+              {tr(metrics.backlogM)}
             </div>
           </div>
         </div>
@@ -484,9 +486,9 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             }}
           >
             <Brain size={11} />
-            {showDiagnostics ? 'Hide RL Architecture' : 'View RL Diagnostics & Safety Envelope'}
+            {showDiagnostics ? tr('Hide RL Architecture') : tr('View RL Diagnostics & Safety Envelope')}
           </button>
-          <span style={{ color: '#64748b' }}>vs. Fixed-time baseline</span>
+          <span style={{ color: '#64748b' }}>{tr('vs. Fixed-time baseline')}</span>
         </div>
 
         {/* RL Diagnostics Drawer */}
@@ -512,7 +514,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
                 fontWeight: 600,
               }}
             >
-              <span>Reinforcement Learning Model Envelope</span>
+              <span>{tr('Reinforcement Learning Model Envelope')}</span>
               <button
                 type="button"
                 onClick={() => setShowDiagnostics(false)}
@@ -522,12 +524,12 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               </button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 6px' }}>
-              <div>Model: <span style={{ color: '#00f5d4', fontFamily: 'monospace' }}>PPO Actor-Critic</span></div>
-              <div>Safety MMU: <span style={{ color: '#06d6a0', fontFamily: 'monospace' }}>NEMA Hardware Interlocked</span></div>
-              <div>Min Green: <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>10.0s (Hard Limit)</span></div>
-              <div>Max Green: <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>75.0s (Hard Limit)</span></div>
+              <div>{tr('Model:')} <span style={{ color: '#00f5d4', fontFamily: 'monospace' }}>PPO Actor-Critic</span></div>
+              <div>{tr('Safety MMU:')} <span style={{ color: '#06d6a0', fontFamily: 'monospace' }}>{tr('NEMA Hardware Interlocked')}</span></div>
+              <div>{tr('Min Green:')} <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>{tr('10.0s (Hard Limit)')}</span></div>
+              <div>{tr('Max Green:')} <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>{tr('75.0s (Hard Limit)')}</span></div>
               <div style={{ gridColumn: 'span 2' }}>
-                Reward: <span style={{ color: '#38bdf8', fontFamily: 'monospace' }}>-(0.5·delay + 0.3·stops + 0.2·queue_var)</span>
+                {tr('Reward:')} <span style={{ color: '#38bdf8', fontFamily: 'monospace' }}>-(0.5·delay + 0.3·stops + 0.2·queue_var)</span>
               </div>
             </div>
           </div>

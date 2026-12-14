@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Hospital, MapPin, Pause, Play, Video } from 'lucide-react';
 import { colors } from './hcmcModel';
@@ -7,6 +8,7 @@ import type { Metrics, Playback } from './hcmcScene';
 import './hcmc.css';
 
 function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: number; selected: number }) {
+  const tr = useTranslation();
   const [frame, setFrame] = useState(review);
   const [running, play] = useState(false);
   useEffect(() => {
@@ -21,17 +23,17 @@ function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: nu
   const label = clip.samples.find((s) => s.frame === frame);
   const points = (list: XY[]) => list.map(([x, y]) => `${x + 0.5},${y + 0.5}`).join(' ');
   return (
-    <section className="hcm-camera" aria-label="Camera ROI">
+    <section className="hcm-camera" aria-label={tr('Camera ROI')}>
       <div className="hcm-label">
-        <Video size={15} /> Camera · Synthetic replay
+        <Video size={15} /> {tr('Camera · Synthetic replay')}
       </div>
-      <h3>Upper lane · ROI v{clip.roi_version}</h3>
+      <h3>{tr('Upper lane · ROI v')}{clip.roi_version}</h3>
       <div className="hcm-feed">
-        <img alt="ClearWay synthetic two-lane video" src={`data:image/png;base64,${clip.frames[frame]}`} />
+        <img alt={tr('ClearWay synthetic two-lane video')} src={`data:image/png;base64,${clip.frames[frame]}`} />
         <svg
           viewBox={`0 0 ${clip.imageSize.join(' ')}`}
           strokeWidth=".4"
-          aria-label="Upper lane and virtual stop line"
+          aria-label={tr('Upper lane and virtual stop line')}
         >
           <polygon points={points(clip.roi.road_surface)} stroke="#49e7ff" fill="#00dcff2b" />
           {clip.roi.static_masks.map((mask, i) => (
@@ -39,34 +41,34 @@ function ReplayCamera({ clip, review, selected }: { clip: CameraClip; review: nu
           ))}
           <polyline stroke="#ffca62" points={points(clip.roi.stop_line)} />
         </svg>
-        <span>{label ? `${label.count} vehicle · ${label.state}` : 'Unlabeled · Unknown'}</span>
+        <span>{label ? `${label.count} ${tr('vehicle')} · ${tr(label.state)}` : tr('Unlabeled · Unknown')}</span>
       </div>
       <div className="hcm-tools">
-        <button onClick={() => play(!running)}>{running ? 'Pause clip' : 'Play clip'}</button>
+        <button onClick={() => play(!running)}>{running ? tr('Pause clip') : tr('Play clip')}</button>
         <button
           onClick={() => {
             play(false);
             setFrame(review);
           }}
         >
-          Seed frame
+          {tr('Seed frame')}
         </button>
         <small>{(frame / clip.fps).toFixed(2)} s</small>
       </div>
       <small>
         {clip.source_id} · {clip.edge}
         <br />
-        Manual review {clip.review_date} · Flow unknown
+        {tr('Manual review')} {clip.review_date} {tr('· Flow unknown')}
       </small>
       <p>
-        The camera marker links the demo ROI to the simulated approach. The clip has its own clock and shows
-        no field traffic.
+        {tr('The camera marker links the demo ROI to the simulated approach. The clip has its own clock and shows no field traffic.')}
       </p>
     </section>
   );
 }
 
 function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) {
+  const tr = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const state = useRef<Playback>({ time: 85, playing: true, speed: 1, view: 'overview' });
   const [view, setView] = useState('overview');
@@ -99,7 +101,7 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
   const end = (twin.trace.frames.length - 1) * twin.trace.step;
   const button = (key: string, text: string) => (
     <button key={key} aria-pressed={view === key} onClick={() => focus(key)}>
-      {text}
+      {tr(text)}
     </button>
   );
   return (
@@ -110,67 +112,67 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
           {button('chase', 'Chase EV')}
           {button('orbit', 'Orbit')}
           <select
-            aria-label="Focus on junction"
+            aria-label={tr('Focus on junction')}
             value={selected?.id ?? ''}
             onChange={(e) => focus(e.target.value || 'overview')}
           >
-            <option value="">Junctions</option>
+            <option value="">{tr('Junctions')}</option>
             {nodes.map((n) => (
               <option key={n.id} value={n.id}>
-                {n.name} · {n.id}
+                {tr(n.name)} · {n.id}
               </option>
             ))}
           </select>
-          <small>Drag to orbit · Scroll to zoom</small>
+          <small>{tr('Drag to orbit · Scroll to zoom')}</small>
         </div>
         <div className="hcm-world" ref={host}>
-          {error && <p role="alert">WebGL unavailable. Enable hardware acceleration and reload.</p>}
+          {error && <p role="alert">{tr('WebGL unavailable. Enable hardware acceleration and reload.')}</p>}
           <div className="hcm-tag">
-            SUMO · V2 replay <span>{metrics.cars} vehicles</span>
+            {tr('SUMO · V2 replay')} <span>{metrics.cars} {tr('vehicles')}</span>
           </div>
           {nodes.map((node, i) => (
             <div key={node.id}>
               <div className="hcm-pin node" data-pin={node.id}>
-                <button aria-label={node.name} onClick={() => focus(node.id)}>
+                <button aria-label={tr(node.name)} onClick={() => focus(node.id)}>
                   <b>J0{i + 1}</b> {node.id}
                 </button>
               </div>
               <div className="hcm-pin gate" data-pin={'gate' + node.id}>
-                <span>Entry gate</span>
+                <span>{tr('Entry gate')}</span>
               </div>
               <div className="hcm-pin exit" data-pin={'exit' + node.id}>
-                <span>Exit</span>
+                <span>{tr('Exit')}</span>
               </div>
             </div>
           ))}
           <div className="hcm-pin camera" data-pin="camera">
             <button onClick={() => focus('camera')}>
-              <Camera size={13} /> ROI 01
+              <Camera size={13} /> {tr('ROI 01')}
             </button>
           </div>
           <div className="hcm-pin destination" data-pin="scene">
             <button onClick={() => focus('scene')}>
-              <MapPin size={13} /> Scene
+              <MapPin size={13} /> {tr('Scene')}
             </button>
           </div>
           <div className="hcm-pin destination" data-pin="hospital">
             <button onClick={() => focus('hospital')}>
-              <Hospital size={13} /> Hospital
+              <Hospital size={13} /> {tr('Hospital')}
             </button>
           </div>
           <div className="hcm-pin ev" data-pin="ev">
-            <span>EV</span>
+            <span>{tr('EV')}</span>
           </div>
           <small className="hcm-perf">
-            {playing ? (metrics.fps || '–') + ' FPS' : 'Paused'} · {metrics.calls} draws
+            {playing ? (tr(metrics.fps || '–')) + ' FPS' : tr('Paused')} · {metrics.calls} {tr('draws')}
           </small>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-            © OpenStreetMap contributors
+            {tr('© OpenStreetMap contributors')}
           </a>
         </div>
         <div className="hcm-tools hcm-timeline">
           <button
-            aria-label={playing ? 'Pause SUMO' : 'Play SUMO'}
+            aria-label={playing ? tr('Pause SUMO') : tr('Play SUMO')}
             onClick={() => {
               state.current.playing = !playing;
               setPlaying(!playing);
@@ -181,7 +183,7 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
           <b>{metrics.time.toFixed(1)} s</b>
           <input
             type="range"
-            aria-label="SUMO time"
+            aria-label={tr('SUMO time')}
             min={0}
             max={end}
             step={twin.trace.step}
@@ -191,7 +193,7 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
             }}
           />
           <select
-            aria-label="SUMO playback speed"
+            aria-label={tr('SUMO playback speed')}
             defaultValue="1"
             onChange={(e) => {
               state.current.speed = Number(e.target.value);
@@ -208,7 +210,7 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
           {Object.entries(colors).map(([name, color]) => (
             <span key={name}>
               <i style={{ background: color }} />
-              {name}
+              {tr(name)}
             </span>
           ))}
         </div>
@@ -217,27 +219,27 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
         <ReplayCamera clip={twin.camera} review={twin.reviewFrame} selected={selection} />
         <section>
           <div className="hcm-label">SUMO · {twin.program}</div>
-          <h3>{selected?.name ?? (view === 'camera' ? 'ROI 01 · ' + twin.anchor : 'Điện Biên Phủ')}</h3>
+          <h3>{tr(selected?.name ?? (view === 'camera' ? 'ROI 01 · ' + twin.anchor : 'Điện Biên Phủ'))}</h3>
           {selected && (
             <p>
-              Entry {selected.feeder} → Exit {selected.downstream}
+              {tr('Entry')} {selected.feeder} {tr('→ Exit')} {selected.downstream}
             </p>
           )}
-          <p>Readiness unknown · No verified segment observations in this replay.</p>
+          <p>{tr('Readiness unknown · No verified segment observations in this replay.')}</p>
           <div className="hcm-stat">
-            <span>Ambulance</span>
-            <b>{metrics.speed == null ? 'Off route' : (metrics.speed * 3.6).toFixed(1) + ' km/h'}</b>
+            <span>{tr('Ambulance')}</span>
+            <b>{metrics.speed == null ? tr('Off route') : (metrics.speed * 3.6).toFixed(1) + tr(' km/h')}</b>
           </div>
           <div className="hcm-stat">
-            <span>Scene / hospital</span>
+            <span>{tr('Scene / hospital')}</span>
             <b>
               {twin.run.scene_s} / {twin.run.arrival_s} s
             </b>
           </div>
           <small>
-            Seed {twin.run.seed} · {twin.recorded.slice(0, 19)} UTC
+            {tr('Seed')} {twin.run.seed} · {twin.recorded.slice(0, 19)} UTC
             <br />
-            {footprints.buildings.length} OSM footprints · Illustrative heights
+            {footprints.buildings.length} {tr('OSM footprints · Illustrative heights')}
           </small>
         </section>
       </aside>
@@ -246,6 +248,7 @@ function Viewport({ twin, footprints }: { twin: Twin; footprints: Footprints }) 
 }
 
 export function HcmcTwin() {
+  const tr = useTranslation();
   const [data, setData] = useState<[Twin, Footprints]>();
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -275,6 +278,6 @@ export function HcmcTwin() {
     return () => controller.abort();
   }, []);
   if (error)
-    return <p role="alert">The pinned SUMO replay or map is unavailable. Check the twin data files.</p>;
-  return data ? <Viewport twin={data[0]} footprints={data[1]} /> : <p>Loading SUMO replay…</p>;
+    return <p role="alert">{tr('The pinned SUMO replay or map is unavailable. Check the twin data files.')}</p>;
+  return data ? <Viewport twin={data[0]} footprints={data[1]} /> : <p>{tr('Loading SUMO replay…')}</p>;
 }

@@ -1,3 +1,4 @@
+import { LanguageSwitch, useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { TopBar } from './TopBar';
@@ -9,6 +10,7 @@ interface OperationsShellProps {
 }
 
 export const OperationsShell: React.FC<OperationsShellProps> = ({ children }) => {
+  const tr = useTranslation();
   const { pathname, search, hash, key } = useLocation();
   const main = React.useRef<HTMLElement>(null);
   React.useLayoutEffect(() => {
@@ -33,8 +35,9 @@ export const OperationsShell: React.FC<OperationsShellProps> = ({ children }) =>
         <header className="twin-header">
           <img src="/logo.jpg" width="32" height="32" alt="" />
           <strong>CLEARWAY AI</strong>
-          <span>3D Digital Twin</span>
-          <b>Simulation only</b>
+          <span>{tr('3D Digital Twin')}</span>
+          <b>{tr('Simulation only')}</b>
+          <LanguageSwitch />
         </header>
       ) : (
         <TopBar />

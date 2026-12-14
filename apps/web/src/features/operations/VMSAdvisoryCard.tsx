@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { PanelFrame } from '../../components/PanelFrame';
 import { boardEvent, zones } from '../corridor/networkFeed';
@@ -10,14 +11,15 @@ export interface VMSAdvisoryCardProps {
 }
 
 export const VMSAdvisoryCard: React.FC<VMSAdvisoryCardProps> = () => {
+  const tr = useTranslation();
   const { events, connected } = useNetworkAdvisories(zones.join(','));
-  return <PanelFrame title="Variable message signs" badge="V2X simulator">
+  return <PanelFrame title={tr('Variable message signs')} badge="V2X simulator">
     <dl className="vms-board-list">{zones.map(zone => {
       const event = boardEvent(events, zone);
       return <div key={zone}>
         <dt>VMS-{zone.slice(-1).toUpperCase()}</dt>
-        <dd>{event ? event.message : connected ? 'No current advisory' : 'Feed unavailable'}</dd>
-        {event?.alternative_link && <dd>Cân nhắc đường {event.alternative_link.name}.</dd>}
+        <dd>{event ? tr(event.message) : connected ? tr('No current advisory') : tr('Feed unavailable')}</dd>
+        {event?.alternative_link && <dd>{tr('Cân nhắc đường')} {tr(event.alternative_link.name)}.</dd>}
       </div>;
     })}</dl>
   </PanelFrame>;

@@ -1,7 +1,9 @@
+import { useTranslation } from '@/i18n/Language';
 import { Activity, History, Route } from 'lucide-react';
 import { clock, eta, phase, seconds, words, type Snapshot } from './protocol';
 
 export function Indicators({ data, stale }: { data: Snapshot | null; stale: boolean }) {
+  const tr = useTranslation();
   const plan = stale ? undefined : data?.plan;
   const rows = plan?.route_edges.map((id) => plan.edges.find((e) => e.edge_id === id));
   const first = rows?.find((e) => e && e.state !== 'RELEASE');
@@ -21,9 +23,9 @@ export function Indicators({ data, stale }: { data: Snapshot | null; stale: bool
     <div className="dc-stats">
       {fields.map(([label, num, source]) => (
         <div key={label}>
-          <small>{label}</small>
-          <b>{num}</b>
-          <small>{words(source)}</small>
+          <small>{tr(label)}</small>
+          <b>{tr(num)}</b>
+          <small>{tr(words(source))}</small>
         </div>
       ))}
     </div>
@@ -31,6 +33,7 @@ export function Indicators({ data, stale }: { data: Snapshot | null; stale: bool
 }
 
 export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }) {
+  const tr = useTranslation();
   const { mission: m, plan: p } = data;
   const stages = [
     'Dispatched',
@@ -46,9 +49,9 @@ export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }
       <section className="dc-panel">
         <div className="dc-line">
           <h2>
-            <Route size={17} /> Mission timeline
+            <Route size={17} /> {tr('Mission timeline')}
           </h2>
-          <strong>{active}</strong>
+          <strong>{tr(active)}</strong>
         </div>
         <ol className="dc-stages">
           {stages.map((s, i) => (
@@ -57,51 +60,51 @@ export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }
               aria-current={s === active ? 'step' : undefined}
               className={i < stages.indexOf(active) ? 'done' : ''}
             >
-              {s}
+              {tr(s)}
             </li>
           ))}
         </ol>
         <p>
-          {m.source} · {data.mode} · {clock(data.as_of)} · {m.current_gps?.source ?? 'GPS unknown'}{' '}
+          {tr(m.source)} · {tr(data.mode)} · {clock(data.as_of)} · {tr(m.current_gps?.source ?? 'GPS unknown')}{' '}
           {m.current_gps && clock(m.current_gps.timestamp)}
           {m.current_gps && data.as_of - m.current_gps.timestamp >= 15 && (
-            <b className="dc-warn"> · Stale GPS</b>
+            <b className="dc-warn"> {tr('· Stale GPS')}</b>
           )}
         </p>
         <p>
-          Route v{p.route_version} · {p.route_id} ·{' '}
+          {tr('Route v')}{p.route_version} · {p.route_id} ·{' '}
           {!data.lock_until
-            ? 'Released'
+            ? tr('Released')
             : data.lock_until <= data.as_of
-              ? 'Lock expired'
-              : 'Soft lock until ' + clock(data.lock_until)}
+              ? tr('Lock expired')
+              : tr('Soft lock until ') + clock(data.lock_until)}
         </p>
       </section>
       <section className="dc-panel">
         <div className="dc-line">
           <h2>
-            <Activity size={17} /> Gate and drain plan
+            <Activity size={17} /> {tr('Gate and drain plan')}
           </h2>
           <small>
-            {data.source} · {clock(data.as_of)}
+            {tr(data.source)} · {clock(data.as_of)}
           </small>
         </div>
         {stale ? (
-          <p role="alert">Stream stale. Last snapshot retained. Waiting for resync.</p>
+          <p role="alert">{tr('Stream stale. Last snapshot retained. Waiting for resync.')}</p>
         ) : (
           <>
             <p>
-              Gate · {words(p.inflow_gate.action)} · {words(p.inflow_gate.reason)}
+              {tr('Gate ·')} {tr(words(p.inflow_gate.action))} · {tr(words(p.inflow_gate.reason))}
             </p>
             <div className="dc-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Link</th>
+                    <th>{tr('Link')}</th>
                     <th>ETA</th>
-                    <th>Clearance</th>
-                    <th>Drain</th>
-                    <th>Decision and reason</th>
+                    <th>{tr('Clearance')}</th>
+                    <th>{tr('Drain')}</th>
+                    <th>{tr('Decision and reason')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -112,21 +115,21 @@ export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }
                       <tr key={id}>
                         <td>
                           {id}
-                          <small>{r?.state ?? 'Unknown'}</small>
+                          <small>{tr(r?.state ?? 'Unknown')}</small>
                         </td>
-                        <td>{eta(e)}</td>
+                        <td>{tr(eta(e))}</td>
                         <td>
-                          {seconds(e?.clearance?.upper_s)}
-                          <small>{e?.clearance?.reason}</small>
-                        </td>
-                        <td>
-                          {e?.downstream?.action ?? 'Unknown'}
-                          <small>{e?.downstream?.reason}</small>
+                          {tr(seconds(e?.clearance?.upper_s))}
+                          <small>{tr(e?.clearance?.reason)}</small>
                         </td>
                         <td>
-                          {e?.state ?? 'Unknown'}
+                          {tr(e?.downstream?.action ?? 'Unknown')}
+                          <small>{tr(e?.downstream?.reason)}</small>
+                        </td>
+                        <td>
+                          {tr(e?.state ?? 'Unknown')}
                           <small>
-                            {e?.reason} · {r?.reason ?? 'No current evidence'}
+                            {tr(e?.reason)} · {tr(r?.reason ?? 'No current evidence')}
                           </small>
                         </td>
                       </tr>
@@ -136,8 +139,8 @@ export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }
               </table>
             </div>
             <p>
-              Recovery · {words(p.link_recovery.reason)} · Passed links{' '}
-              {p.link_recovery.passed_edges.join(', ') || 'none confirmed'}
+              {tr('Recovery ·')} {tr(words(p.link_recovery.reason))} {tr('· Passed links')}{' '}
+              {p.link_recovery.passed_edges.join(', ') || tr('none confirmed')}
             </p>
           </>
         )}
@@ -145,17 +148,17 @@ export function MissionBoard({ data, stale }: { data: Snapshot; stale: boolean }
       <section className="dc-panel">
         <div className="dc-line">
           <h2>
-            <History size={17} /> Event log
+            <History size={17} /> {tr('Event log')}
           </h2>
-          <small>Revision {data.revision} · newest first</small>
+          <small>{tr('Revision')} {data.revision} {tr('· newest first')}</small>
         </div>
         <ol className="dc-events">
           {[...m.audit_trail].reverse().map((e, i) => (
             <li key={data.revision - i}>
               <time>{clock(e.timestamp)}</time>
               <div>
-                <b>{e.to_status}</b> · {e.actor}
-                <p>{e.reason || e.event_type}</p>
+                <b>{tr(e.to_status)}</b> · {e.actor}
+                <p>{tr(e.reason || e.event_type)}</p>
               </div>
             </li>
           ))}

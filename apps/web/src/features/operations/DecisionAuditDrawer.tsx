@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
@@ -33,6 +34,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
   onClose,
   selectedNodeId,
 }) => {
+  const tr = useTranslation();
   const [activeFilter, setActiveFilter] = useState<string>('ALL');
   const [decisions, setDecisions] = useState<DecisionAuditItem[]>([]);
   const [summary, setSummary] = useState<DecisionAuditSummary | null>(null);
@@ -170,12 +172,12 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '0.92rem', fontWeight: 800, letterSpacing: '0.04em' }}>
-                  AI DECISION AUDIT & EXPLAINABILITY
+                  {tr('AI DECISION AUDIT & EXPLAINABILITY')}
                 </span>
                 <StatusPill label="NEMA TS2 AUDITED" variant="cyan" size="xs" />
               </div>
               <div style={{ fontSize: '0.70rem', color: '#94a3b8' }}>
-                Real-Time Inference Telemetry • Just-In-Time Shockwave Proofs
+                {tr('Real-Time Inference Telemetry • Just-In-Time Shockwave Proofs')}
               </div>
             </div>
           </div>
@@ -183,7 +185,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button
               onClick={loadData}
-              title="Refresh Audit Logs"
+              title={tr('Refresh Audit Logs')}
               style={{
                 background: 'rgba(27, 47, 91, 0.6)',
                 border: '1px solid #1e3a6a',
@@ -226,35 +228,35 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
           }}
         >
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
-            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>TOTAL DECISIONS</div>
+            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>{tr('TOTAL DECISIONS')}</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', marginTop: '2px' }}>
-              {summary?.total_decisions ?? '-'}
+              {tr(summary?.total_decisions ?? '-')}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>All recorded types</div>
+            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>{tr('All recorded types')}</div>
           </div>
 
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
-            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>PREEMPTION TRIGGERS</div>
+            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>{tr('PREEMPTION TRIGGERS')}</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffd166', marginTop: '2px' }}>
-              {summary?.preemption_triggers ?? '-'}
+              {tr(summary?.preemption_triggers ?? '-')}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#ffd166', marginTop: '2px' }}>Pre-clearance requests</div>
+            <div style={{ fontSize: '0.58rem', color: '#ffd166', marginTop: '2px' }}>{tr('Pre-clearance requests')}</div>
           </div>
 
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
-            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>AVG DELTA MARGIN</div>
+            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>{tr('AVG DELTA MARGIN')}</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#00e5ff', marginTop: '2px' }}>
               {summary?.total_decisions ? `${summary.avg_delta_margin_sec.toFixed(1)}s` : '-'}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#94a3b8', marginTop: '2px' }}>JIT Actuation Buffer</div>
+            <div style={{ fontSize: '0.58rem', color: '#94a3b8', marginTop: '2px' }}>{tr('JIT Actuation Buffer')}</div>
           </div>
 
           <div style={{ background: '#091122', border: '1px solid #1a2c4e', borderRadius: '6px', padding: '8px' }}>
-            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>SAFETY COMPLIANCE</div>
+            <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600 }}>{tr('SAFETY COMPLIANCE')}</div>
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#06d6a0', marginTop: '2px' }}>
               {summary?.total_decisions ? (summary.safe_ratio * 100).toFixed(1) + '%' : '-'}
             </div>
-            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>Recorded safe ratio</div>
+            <div style={{ fontSize: '0.58rem', color: '#06d6a0', marginTop: '2px' }}>{tr('Recorded safe ratio')}</div>
           </div>
         </div>
 
@@ -286,23 +288,23 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
               }}
             >
               {f === 'ALL'
-                ? 'ALL LOGS'
+                ? tr('ALL LOGS')
                 : f === 'TRIGGERS'
-                ? '⚡ PREEMPTIONS'
+                ? tr('⚡ PREEMPTIONS')
                 : f === 'HOLDS'
-                ? '🟢 GREEN HOLDS'
+                ? tr('🟢 GREEN HOLDS')
                 : f === 'SAFETY'
-                ? '🛡️ MMU / WATCHDOG'
-                : '🔄 RECOVERY'}
+                ? tr('🛡️ MMU / WATCHDOG')
+                : tr('🔄 RECOVERY')}
             </button>
           ))}
         </div>
 
         {/* Decisions Log Stream */}
         <div style={{ flex: 1, minHeight: 155, overflowY: 'auto', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {error ? <p role="alert">Audit API unavailable. Retrying...</p> : decisions.length === 0 ? (
+          {error ? <p role="alert">{tr('Audit API unavailable. Retrying...')}</p> : decisions.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b', fontSize: '0.82rem' }}>
-              {isLoading ? 'Loading decisions...' : 'No decision audit records found matching active filter.'}
+              {isLoading ? tr('Loading decisions...') : tr('No decision audit records found matching active filter.')}
             </div>
           ) : (
             decisions.map((dec) => {
@@ -357,7 +359,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                       >
                         {dec.node_id.replace('_', ' ')}
                       </span>
-                      {getDecisionBadge(dec.decision_type)}
+                      {tr(getDecisionBadge(dec.decision_type))}
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -399,11 +401,11 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                           <Info size={13} color="#00e5ff" />
                           <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#00e5ff', letterSpacing: '0.04em' }}>
-                            WHY AI MADE THIS DECISION
+                            {tr('WHY AI MADE THIS DECISION')}
                           </span>
                         </div>
                         <p style={{ margin: 0, fontSize: '0.74rem', color: '#cbd5e1', lineHeight: 1.45 }}>
-                          {dec.explanation_narrative}
+                          {tr(dec.explanation_narrative)}
                         </p>
                       </div>
 
@@ -417,7 +419,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                         }}
                       >
                         <div style={{ fontSize: '0.65rem', fontWeight: 700, color: '#94a3b8', marginBottom: '6px' }}>
-                          MATHEMATICAL PRE-CLEARANCE PROOF
+                          {tr('MATHEMATICAL PRE-CLEARANCE PROOF')}
                         </div>
                         <div
                           style={{
@@ -431,7 +433,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                             wordBreak: 'break-all',
                           }}
                         >
-                          {formulaText}
+                          {tr(formulaText)}
                         </div>
 
                         {/* Variables Grid */}
@@ -445,29 +447,29 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                           }}
                         >
                           <div>
-                            <span style={{ color: '#64748b' }}>EV ETA: </span>
+                            <span style={{ color: '#64748b' }}>{tr('EV ETA:')} </span>
                             <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.ev_eta_sec.toFixed(1)}s</span>
                           </div>
                           <div>
-                            <span style={{ color: '#64748b' }}>Queue Clearance: </span>
+                            <span style={{ color: '#64748b' }}>{tr('Queue Clearance:')} </span>
                             <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.predicted_clearance_sec.toFixed(1)}s</span>
                           </div>
                           <div>
-                            <span style={{ color: '#64748b' }}>Transition Time: </span>
+                            <span style={{ color: '#64748b' }}>{tr('Transition Time:')} </span>
                             <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.transition_time_sec.toFixed(1)}s</span>
                           </div>
                           <div>
-                            <span style={{ color: '#64748b' }}>Queued Vehicles: </span>
-                            <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.queued_vehicle_count} veh ({dec.queue_length_m.toFixed(1)}m)</span>
+                            <span style={{ color: '#64748b' }}>{tr('Queued Vehicles:')} </span>
+                            <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.queued_vehicle_count} {tr('veh (')}{dec.queue_length_m.toFixed(1)}m)</span>
                           </div>
                           <div>
-                            <span style={{ color: '#64748b' }}>Safety Buffer: </span>
+                            <span style={{ color: '#64748b' }}>{tr('Safety Buffer:')} </span>
                             <span style={{ color: '#f8fafc', fontWeight: 700 }}>{dec.safety_buffer_sec.toFixed(1)}s</span>
                           </div>
                           <div>
-                            <span style={{ color: '#64748b' }}>Trigger Delta: </span>
+                            <span style={{ color: '#64748b' }}>{tr('Trigger Delta:')} </span>
                             <span style={{ color: delta <= 0 ? '#ffd166' : '#06d6a0', fontWeight: 700 }}>
-                              {delta.toFixed(1)}s {delta <= 0 ? '(ACTUATED)' : '(STANDBY)'}
+                              {delta.toFixed(1)}s {delta <= 0 ? tr('(ACTUATED)') : tr('(STANDBY)')}
                             </span>
                           </div>
                         </div>
@@ -484,13 +486,13 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                           }}
                         >
                           <div style={{ fontSize: '0.65rem', fontWeight: 700, color: '#94a3b8', marginBottom: '8px' }}>
-                            FEATURE ATTRIBUTION WEIGHTS (SHOCKWAVE CLEARANCE vs ARRIVAL)
+                            {tr('FEATURE ATTRIBUTION WEIGHTS (SHOCKWAVE CLEARANCE vs ARRIVAL)')}
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                             {/* Clearance Demand Bar */}
                             <div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', marginBottom: '2px' }}>
-                                <span style={{ color: '#cbd5e1' }}>Queue Clearance Demand</span>
+                                <span style={{ color: '#cbd5e1' }}>{tr('Queue Clearance Demand')}</span>
                                 <span style={{ color: '#ffd166', fontFamily: 'monospace' }}>
                                   {dec.predicted_clearance_sec.toFixed(1)}s
                                 </span>
@@ -510,7 +512,7 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                             {/* Transition Overhead Bar */}
                             <div>
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', marginBottom: '2px' }}>
-                                <span style={{ color: '#cbd5e1' }}>Signal Transition Overhead (Yellow + All-Red)</span>
+                                <span style={{ color: '#cbd5e1' }}>{tr('Signal Transition Overhead (Yellow + All-Red)')}</span>
                                 <span style={{ color: '#00e5ff', fontFamily: 'monospace' }}>
                                   {dec.transition_time_sec.toFixed(1)}s
                                 </span>
@@ -544,9 +546,9 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <CheckCircle size={12} color="#06d6a0" />
-                          <span style={{ color: '#06d6a0', fontWeight: 600 }}>MMU Safety Gate Verified</span>
+                          <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('MMU Safety Gate Verified')}</span>
                           <span>•</span>
-                          <span>Model: {dec.model_name} (Conf: {(dec.confidence_score * 100).toFixed(1)}%)</span>
+                          <span>{tr('Model:')} {tr(dec.model_name)} {tr('(Conf:')} {(dec.confidence_score * 100).toFixed(1)}%)</span>
                         </div>
                         <span style={{ fontFamily: 'monospace' }}>{dec.decision_id}</span>
                       </div>
@@ -571,8 +573,8 @@ export const DecisionAuditDrawer: React.FC<DecisionAuditDrawerProps> = ({
             color: '#64748b',
           }}
         >
-          <span>ClearWayAI Autonomous Pre-clearance Audit Engine</span>
-          <span style={{ color: '#00e5ff' }}>ISO 26262 ASIL-B & NEMA TS2 Standard</span>
+          <span>{tr('ClearWayAI Autonomous Pre-clearance Audit Engine')}</span>
+          <span style={{ color: '#00e5ff' }}>{tr('ISO 26262 ASIL-B & NEMA TS2 Standard')}</span>
         </div>
       </div>
     </div>

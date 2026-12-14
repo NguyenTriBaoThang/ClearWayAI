@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
 import { DownstreamStorage } from './DownstreamStorage';
@@ -34,6 +35,7 @@ const styles = [
 ];
 
 function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
+  const tr = useTranslation();
   const points = data.features.flatMap(f => f.geometry.type === 'Point' ? [f.geometry.coordinates] : f.geometry.coordinates);
   const west = Math.min(...points.map(p => p[0]));
   const north = Math.max(...points.map(p => p[1]));
@@ -43,14 +45,14 @@ function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
   const project = ([lon, lat]: Point) => [30 + (lon - west) * lonScale * scale, 25 + (north - lat) * scale];
   const scene = data.features.find(f => f.properties.layer === 'scene');
   return <>
-    <svg viewBox="0 0 640 275" role="img" aria-label="Directed corridor and pickup zone">
+    <svg viewBox="0 0 640 275" role="img" aria-label={tr('Directed corridor and pickup zone')}>
       {styles.map(s => <g key={s.role} fill="none" stroke={s.color} strokeWidth={s.width} strokeDasharray={s.dash}>
         {data.features.map(f => {
           if (f.geometry.type !== 'LineString') return null;
           const p = f.properties;
           const applies = ['approach', 'egress'].includes(s.role) ? p.layer === s.role : p.layer === 'edge' && p.roles?.includes(s.role);
           return applies && <polyline key={p.edge_id} points={f.geometry.coordinates.map(pt => project(pt).join(',')).join(' ')}>
-            <title>{p.name || p.edge_id} · {s.label}</title>
+            <title>{p.name || p.edge_id} · {tr(s.label)}</title>
           </polyline>;
         })}
       </g>)}
@@ -66,7 +68,7 @@ function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
         return <polyline key={id} data-advisory-edge={id} fill="none" stroke={tone}
           strokeWidth="5" strokeDasharray={affected ? undefined : '6 3'}
           points={f.geometry.coordinates.map(pt => project(pt).join(',')).join(' ')}>
-          <title>{f.properties.name} · {affected ? 'Priority advisory' : feeder?.reason ?? 'Suggested alternative'}</title>
+          <title>{tr(f.properties.name)} · {affected ? tr('Priority advisory') : tr(feeder?.reason ?? 'Suggested alternative')}</title>
         </polyline>;
       })}
       {data.features.map((f, i) => {
@@ -76,22 +78,23 @@ function NetworkMap({ data, events }: { data: Corridor; events: Advisory[] }) {
         const pickup = p.layer === 'scene';
         return <circle key={i} cx={x} cy={y} r={pickup ? 8 : 3} stroke={pickup ? '#fff' : '#8ca1b8'}
           fill={pickup ? '#ad54b9' : p.layer === 'crossing' ? '#ffcc66' : p.signalized ? '#a5bfd5' : '#131f32'}>
-          <title>{p.name || p.node_id} · {pickup ? 'Pickup' : p.layer}</title>
+          <title>{p.name || p.node_id} · {pickup ? tr('Pickup') : tr(p.layer)}</title>
         </circle>;
       })}
     </svg>
-    <div className="corridor-legend">{styles.map(s => <span key={s.role}><i style={{ background: s.color }} />{s.label}</span>)}</div>
-    <p>Pickup · {scene?.properties.name} · Exit {scene?.properties.exit_status}</p>
-    <details><summary>Road segments and manual review</summary>
+    <div className="corridor-legend">{styles.map(s => <span key={s.role}><i style={{ background: s.color }} />{tr(s.label)}</span>)}</div>
+    <p>{tr('Pickup ·')} {tr(scene?.properties.name)} {tr('· Exit')} {tr(scene?.properties.exit_status)}</p>
+    <details><summary>{tr('Road segments and manual review')}</summary>
       <ul>{data.features.filter(f => f.properties.layer === 'edge').map(({ properties: p }) =>
-        <li key={p.edge_id}>{p.edge_id} · {p.name} · {p.roles?.join(', ')} · traffic {p.state} · camera {p.camera_coverage} · estimated storage {p.storage_estimate_vehicles} vehicles</li>)}</ul>
-      {data.manual_review.map(item => <div key={item.node_id + item.reason}>{item.node_id} · {item.reason}</div>)}
+        <li key={p.edge_id}>{p.edge_id} · {tr(p.name)} · {p.roles?.join(', ')} {tr('· traffic')} {tr(p.state)} · camera {tr(p.camera_coverage)} {tr('· estimated storage')} {p.storage_estimate_vehicles} {tr('vehicles')}</li>)}</ul>
+      {data.manual_review.map(item => <div key={item.node_id + item.reason}>{item.node_id} · {tr(item.reason)}</div>)}
     </details>
-    <small>{data.mode} · {data.source} · {new Date(data.timestamp * 1000).toISOString()} · {data.attribution}</small>
+    <small>{tr(data.mode)} · {tr(data.source)} · {new Date(data.timestamp * 1000).toISOString()} · {tr(data.attribution)}</small>
   </>;
 }
 
 export function CorridorGraphMap() {
+  const tr = useTranslation();
   const [selected, select] = useState(0);
   const [buffer, setBuffer] = useState(250);
   const [data, setData] = useState<Corridor | null>(null);
@@ -118,29 +121,29 @@ export function CorridorGraphMap() {
   }, [selected, buffer, attempt]);
   return <section className="corridor-graph">
     <div className="corridor-graph-controls">{routes.map((route, i) => <button className="corridor-route-button" key={route.title}
-      aria-pressed={i === selected} onClick={() => select(i)}>{route.title}</button>)}
-      <label>Scene buffer <select value={buffer} onChange={e => setBuffer(Number(e.target.value))}>
+      aria-pressed={i === selected} onClick={() => select(i)}>{tr(route.title)}</button>)}
+      <label>{tr('Scene buffer')} <select value={buffer} onChange={e => setBuffer(Number(e.target.value))}>
         {[100, 250, 500, 1500].map(n => <option key={n} value={n}>{n} m</option>)}
       </select></label>
     </div>
-    {error ? <p role="alert">Corridor unavailable ({error}). <button onClick={() => retry(attempt + 1)}>Retry</button></p>
-      : data ? <NetworkMap data={data} events={events} /> : <p role="status">Loading corridor…</p>}
-    <label>Map app mock · VMS zone <select value={zone} onChange={e => setZone(e.target.value as Zone)}>
+    {error ? <p role="alert">{tr('Corridor unavailable (')}{tr(error)}). <button onClick={() => retry(attempt + 1)}>{tr('Retry')}</button></p>
+      : data ? <NetworkMap data={data} events={events} /> : <p role="status">{tr('Loading corridor…')}</p>}
+    <label>{tr('Map app mock · VMS zone')} <select value={zone} onChange={e => setZone(e.target.value as Zone)}>
       {zones.map(z => <option key={z} value={z}>VMS-{z.slice(-1).toUpperCase()}</option>)}
     </select></label>
     <div aria-live="polite">{events.length ? events.map(e =>
-      <p key={e.mission_id + e.from_edge}>{e.message} <small>{e.from_edge} → {e.to_edge} · {e.mission_id} · v{e.route_version}</small>
-        {e.alternative_link && <> Cân nhắc đường {e.alternative_link.name}.</>}
+      <p key={e.mission_id + e.from_edge}>{tr(e.message)} <small>{e.from_edge} → {e.to_edge} · {e.mission_id} · v{e.route_version}</small>
+        {e.alternative_link && <> {tr('Cân nhắc đường')} {tr(e.alternative_link.name)}.</>}
         {e.feeder_review && <span style={{ display: 'block' }}>
           <strong style={{ color: e.feeder_review.risk === 'LOW' ? '#f4cd54' : '#ff737d' }}>
-            Feeder · {e.feeder_review.risk}
-          </strong> · Queue ≤ {e.feeder_review.queue_upper ?? 'unknown'} · Spare {e.feeder_review.receiving ?? 'unknown'}
-          {' '}· Wait bound {e.feeder_review.wait_upper_s == null ? 'unknown' : e.feeder_review.wait_upper_s + ' s'}
+            {tr('Feeder ·')} {tr(e.feeder_review.risk)}
+          </strong> {tr('· Queue ≤')} {tr(e.feeder_review.queue_upper ?? 'unknown')} {tr('· Spare')} {tr(e.feeder_review.receiving ?? 'unknown')}
+          {' '}{tr('· Wait bound')} {e.feeder_review.wait_upper_s == null ? tr('unknown') : e.feeder_review.wait_upper_s + ' s'}
           <br /><strong style={{ color: e.alternative_link ? '#90e8b3' : '#ff9298' }}>
-            Bypass · {e.feeder_review.reason.replace(/_/g, ' ').toLowerCase()}
-          </strong> · Spare {e.feeder_review.parallel_receiving ?? 'unknown'}
+            {tr('Bypass ·')} {tr(e.feeder_review.reason.replace(/_/g, ' ').toLowerCase())}
+          </strong> {tr('· Spare')} {tr(e.feeder_review.parallel_receiving ?? 'unknown')}
         </span>}
-      </p>) : <p>{connected ? 'No current advisory in this zone.' : 'Advisory feed unavailable.'}</p>}</div>
+      </p>) : <p>{connected ? tr('No current advisory in this zone.') : tr('Advisory feed unavailable.')}</p>}</div>
     <DownstreamStorage />
     <CorridorReadiness />
   </section>;

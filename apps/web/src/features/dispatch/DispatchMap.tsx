@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { MapPin } from 'lucide-react';
 import { clock, type Catalog, type Junction, type Point, type Snapshot } from './protocol';
 
@@ -26,6 +27,7 @@ export function DispatchMap({
   snapshot: Snapshot | null;
   pick?: (node: Junction) => void;
 }) {
+  const tr = useTranslation();
   const { nodes, edges } = config;
   const west = Math.min(...nodes.map((n) => n.lon)),
     north = Math.max(...nodes.map((n) => n.lat));
@@ -52,12 +54,12 @@ export function DispatchMap({
     <section className="dc-panel dc-geo">
       <div className="dc-line">
         <h2>
-          <MapPin size={16} /> HCMC · Dispatch graph
+          <MapPin size={16} /> {tr('HCMC · Dispatch graph')}
         </h2>
-        <small>{snapshot ? 'Route v' + snapshot.plan.route_version : 'WGS84 · Demo junctions'}</small>
+        <small>{snapshot ? tr('Route v') + snapshot.plan.route_version : tr('WGS84 · Demo junctions')}</small>
       </div>
       <div className="dc-map">
-        <svg viewBox="0 0 720 316" aria-label="HCMC demo road network">
+        <svg viewBox="0 0 720 316" aria-label={tr('HCMC demo road network')}>
           {roads(Object.keys(edges), false)}
           {roads(route, true)}
           {nodes.map((n) => {
@@ -78,7 +80,7 @@ export function DispatchMap({
                 data-id={n.id}
                 transform={'translate(' + x + ' ' + y + ')'}
                 role={pick ? 'button' : 'img'}
-                aria-label={n.label}
+                aria-label={tr(n.label)}
                 tabIndex={pick ? 0 : undefined}
                 onClick={() => pick?.(n)}
                 onKeyDown={(e) => {
@@ -89,18 +91,18 @@ export function DispatchMap({
                 }}
               >
                 <title>
-                  {n.label} · {pair(n)}
+                  {tr(n.label)} · {pair(n)}
                 </title>
                 <circle r={index >= 0 ? 17 : 12} fill={tone} fillOpacity=".13" />
                 <circle r={index >= 0 ? 10 : 6} fill="#0d2036" stroke={tone} strokeWidth="2" />
                 {index >= 0 && (
                   <text fill={tone} y="4" fontSize="11">
                     {index === 0 && selected[2] && Math.hypot(n.lat - selected[2][0], n.lon - selected[2][1]) < 0.00046
-                      ? 'A/H' : ['A', 'B', 'H'][index]}
+                      ? 'A/H' : tr(['A', 'B', 'H'][index])}
                   </text>
                 )}
                 <text fill={tone} y={labelY} x={n.id === 'n_alley_mid' ? 54 : 0} className="dc-name">
-                  {names[n.id] ?? n.label}
+                  {tr(names[n.id] ?? n.label)}
                 </text>
               </g>
             );
@@ -118,11 +120,11 @@ export function DispatchMap({
         </svg>
       </div>
       <div className="dc-line">
-        {points.length > 0 && <span className="dc-key">A · Origin</span>}
-        {points.length > 1 && <span className="dc-warn">B · Scene</span>}
-        {points.length > 2 && <span className="dc-ok">H · Hospital</span>}
+        {points.length > 0 && <span className="dc-key">{tr('A · Origin')}</span>}
+        {points.length > 1 && <span className="dc-warn">{tr('B · Scene')}</span>}
+        {points.length > 2 && <span className="dc-ok">{tr('H · Hospital')}</span>}
         <small>
-          {config.source} · {clock(config.as_of)}
+          {tr(config.source)} · {clock(config.as_of)}
         </small>
       </div>
       <small>{config.attribution}</small>

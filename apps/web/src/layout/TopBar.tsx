@@ -1,3 +1,4 @@
+import { LanguageSwitch, useTranslation } from '@/i18n/Language';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bell, Settings, ShieldCheck } from 'lucide-react';
@@ -6,19 +7,21 @@ import { fetchHealth } from '../services/api';
 import { useOperations } from '../features/dashboard/OperationsContext';
 
 export function StreamStatus() {
+  const tr = useTranslation();
   const { connectionStatus, latencyMs } = useOperations();
   return (
-    <span title="WebSocket connection to API">
+    <span title={tr('WebSocket connection to API')}>
       {connectionStatus === 'CONNECTED'
-        ? 'WS ONLINE' + (latencyMs ? ' · ' + latencyMs + ' ms' : '')
+        ? tr('WS ONLINE') + (latencyMs ? ' · ' + latencyMs + ' ms' : '')
         : connectionStatus === 'SIMULATED'
-          ? 'WS SIMULATED'
-          : 'WS CONNECTING'}
+          ? tr('WS SIMULATED')
+          : tr('WS CONNECTING')}
     </span>
   );
 }
 
 export function TopBar() {
+  const tr = useTranslation();
   const { pathname } = useLocation();
   const [realTime, setTime] = useState(new Date());
   const [online, setOnline] = useState<boolean>();
@@ -54,32 +57,33 @@ export function TopBar() {
       <Link to="/" className="ops-brand">
         <img src="/logo.jpg" alt="" width="30" height="30" />
         <div>
-          CLEARWAY AI<small>DIGITAL TWIN OPS</small>
+          CLEARWAY AI<small>{tr('DIGITAL TWIN OPS')}</small>
         </div>
       </Link>
-      <Link className="ops-context" to="/digital-twin" title="Explore the four-junction replay">
-        Điện Biên Phủ · <b>4</b> junctions
+      <Link className="ops-context" to="/digital-twin" title={tr('Explore the four-junction replay')}>
+        Điện Biên Phủ · <b>4</b> {tr('junctions')}
       </Link>
       <div className="ops-safety">
-        <ShieldCheck size={15} /> SIMULATION ONLY
+        <ShieldCheck size={15} /> {tr('SIMULATION ONLY')}
       </div>
       {pathname === '/dashboard' && (
         <span className="ops-demo" title="INT-0457 · AMB-339">
-          DEMO FIXTURE
+          {tr('DEMO FIXTURE')}
         </span>
       )}
       <Link to="/settings" className="ops-health" data-online={online}>
-        {online === undefined ? 'Checking API…' : online ? 'API online · ' + latency + ' ms' : 'API offline'}
+        {online === undefined ? tr('Checking API…') : online ? tr('API online · ') + latency + ' ms' : tr('API offline')}
       </Link>
-      <time>Host UTC: {realTime.toISOString().slice(11, 19)}</time>
-      <Link to="/dashboard#alerts" aria-label="Dashboard alerts">
+      <time>{tr('Host UTC:')} {realTime.toISOString().slice(11, 19)}</time>
+      <LanguageSwitch />
+      <Link to="/dashboard#alerts" aria-label={tr('Dashboard alerts')}>
         <Bell size={17} />
       </Link>
-      <Link to="/settings" aria-label="Open settings">
+      <Link to="/settings" aria-label={tr('Open settings')}>
         <Settings size={17} />
       </Link>
-      <span className="ops-avatar" title="Operator view">
-        OP
+      <span className="ops-avatar" title={tr('Operator view')}>
+        {tr('OP')}
       </span>
     </header>
   );

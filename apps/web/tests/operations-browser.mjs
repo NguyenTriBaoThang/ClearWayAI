@@ -65,6 +65,7 @@ try {
   await web.listen();
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  await page.addInitScript(() => localStorage.setItem('clearway.language', 'en'));
   const errors = [];
   let streams = 0;
   page.on('pageerror', (e) => errors.push(e.message));

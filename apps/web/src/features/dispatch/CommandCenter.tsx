@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Radio, Send, ShieldCheck } from 'lucide-react';
@@ -17,6 +18,7 @@ const fields = ['Origin', 'Scene', 'Hospital'];
 const endpoints = ['n_benthanh', 'n_ltk_scene', 'n_choray'];
 const modes: Mode[] = ['OBSERVE', 'REPLAY', 'SIMULATION'];
 export function CommandCenter() {
+  const tr = useTranslation();
   const [mode, select] = useState<Mode>('OBSERVE');
   const [config, setConfig] = useState<Catalog>();
   const [issue, fail] = useState('');
@@ -46,8 +48,8 @@ export function CommandCenter() {
     <div className="dc">
       <header className="dc-top">
         <div>
-          <small>ClearWay AI / HCMC</small>
-          <h1>Dispatch command center</h1>
+          <small>{tr('ClearWay AI / HCMC')}</small>
+          <h1>{tr('Dispatch command center')}</h1>
         </div>
         <div className="dc-modes">
           {modes.map((name) => (
@@ -57,7 +59,7 @@ export function CommandCenter() {
               disabled={name === 'SIMULATION' && ready?.simulation_allowed === false}
               onClick={() => select(name)}
             >
-              {name}
+              {tr(name)}
             </button>
           ))}
         </div>
@@ -65,21 +67,20 @@ export function CommandCenter() {
       <div className="dc-line">
         <p>
           <ShieldCheck size={14} />{' '}
-          {mode === 'SIMULATION' ? 'Simulation only · Use demo coordinates only' : 'Read only'} · Public
-          controls disabled
+          {mode === 'SIMULATION' ? tr('Simulation only · Use demo coordinates only') : tr('Read only')} {tr('· Public controls disabled')}
         </p>
         <Link to="/dashboard">
-          Operations dashboard <ArrowUpRight size={13} />
+          {tr('Operations dashboard')} <ArrowUpRight size={13} />
         </Link>
       </div>
       {issue ? (
         <div role="alert">
-          {issue} <button onClick={() => retry((n) => n + 1)}>Retry</button>
+          {tr(issue)} <button onClick={() => retry((n) => n + 1)}>{tr('Retry')}</button>
         </div>
       ) : !ready ? (
-        <p role="status">Loading dispatch graph…</p>
+        <p role="status">{tr('Loading dispatch graph…')}</p>
       ) : !ready.nodes.length || !ready.vehicles.length ? (
-        <p role="status">No demo junctions or vehicles are configured.</p>
+        <p role="status">{tr('No demo junctions or vehicles are configured.')}</p>
       ) : mode === 'REPLAY' ? (
         <section className="dc-replay">
           <HcmcTwin />
@@ -90,15 +91,14 @@ export function CommandCenter() {
             <DispatchMap config={ready} points={[]} snapshot={null} />
             <ClearanceWindow />
             <section className="dc-panel">
-              <h2>Monitoring coverage</h2>
+              <h2>{tr('Monitoring coverage')}</h2>
               <p>
-                Camera samples have their own source and capture time. A replay cannot confirm current road
-                conditions.
+                {tr('Camera samples have their own source and capture time. A replay cannot confirm current road conditions.')}
               </p>
               <p>
                 {ready.simulation_allowed
-                  ? 'Select SIMULATION to create or resume a demo mission.'
-                  : 'Server policy restricts this session to read-only views.'}
+                  ? tr('Select SIMULATION to create or resume a demo mission.')
+                  : tr('Server policy restricts this session to read-only views.')}
               </p>
             </section>
           </div>
@@ -112,16 +112,17 @@ export function CommandCenter() {
 }
 
 function CameraPanel({ replay = false }: { replay?: boolean }) {
+  const tr = useTranslation();
   return (
     <section className="dc-panel">
       <h2>
-        <Radio size={16} /> {replay ? 'Camera · Independent replay' : 'Camera observation'}
+        <Radio size={16} /> {replay ? tr('Camera · Independent replay') : tr('Camera observation')}
       </h2>
-      <p>Turn off both overlays to inspect the approved source frame.</p>
+      <p>{tr('Turn off both overlays to inspect the approved source frame.')}</p>
       <SourceInspector readOnly replayOnly={replay} />
       {replay && (
         <Link to="/experiments" target="_blank" rel="noreferrer">
-          Compare this replay in SUMO <ArrowUpRight size={14} />
+          {tr('Compare this replay in SUMO')} <ArrowUpRight size={14} />
         </Link>
       )}
     </section>
@@ -129,6 +130,7 @@ function CameraPanel({ replay = false }: { replay?: boolean }) {
 }
 
 function Simulation({ config }: { config: Catalog }) {
+  const tr = useTranslation();
   const [batch, setBatch] = useState(false);
   const [points, setPoints] = useState(() =>
     endpoints.map((id) => {
@@ -243,14 +245,14 @@ function Simulation({ config }: { config: Catalog }) {
       }
       onClick={() => void run(action)}
     >
-      {label}
+      {tr(label)}
     </button>
   );
   const views = (
     <div className="dc-line">
       <div className="dc-modes">
-        <button disabled={busy} aria-pressed={!batch} onClick={() => setBatch(false)}>Single mission</button>
-        <button disabled={busy} aria-pressed={batch} onClick={() => setBatch(true)}>Multi-vehicle arbitration</button>
+        <button disabled={busy} aria-pressed={!batch} onClick={() => setBatch(false)}>{tr('Single mission')}</button>
+        <button disabled={busy} aria-pressed={batch} onClick={() => setBatch(true)}>{tr('Multi-vehicle arbitration')}</button>
       </div>
     </div>
   );
@@ -261,9 +263,9 @@ function Simulation({ config }: { config: Catalog }) {
       <div className="dc-grid">
         <section className="dc-panel dc-form">
           <div className="dc-line">
-            <h2>{m ? m.vehicle_id : 'New mission'}</h2>
+            <h2>{m ? m.vehicle_id : tr('New mission')}</h2>
             <small className={stale ? 'dc-warn' : 'dc-ok'}>
-              {m ? 'WS · ' + stream.status + (stream.sequence ? ' #' + stream.sequence : '') : 'Demo fleet'}
+              {m ? tr('WS · ') + tr(stream.status) + (stream.sequence ? ' #' + stream.sequence : '') : tr('Demo fleet')}
             </small>
           </div>
           {!m ? (
@@ -274,14 +276,14 @@ function Simulation({ config }: { config: Catalog }) {
               }}
             >
               <label>
-                Demo vehicle
+                {tr('Demo vehicle')}
                 <select value={vehicle} onChange={(e) => choose(e.target.value)}>
                   {config.vehicles.map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </select>
               </label>
-              <p>Focus a field and select a junction on the map, or enter latitude, longitude.</p>
+              <p>{tr('Focus a field and select a junction on the map, or enter latitude, longitude.')}</p>
               {fields.map((name, i) => (
                 <div key={name}>
                   {i === 2 && (
@@ -294,12 +296,12 @@ function Simulation({ config }: { config: Catalog }) {
                           focus(e.target.checked ? 2 : 0);
                         }}
                       />
-                      Transport to hospital
+                      {tr('Transport to hospital')}
                     </label>
                   )}
                   {(i !== 2 || hospital) && (
                     <label className={field === i ? 'dc-key' : ''}>
-                      {name}
+                      {tr(name)}
                       <input
                         required
                         value={points[i]}
@@ -312,27 +314,26 @@ function Simulation({ config }: { config: Catalog }) {
               ))}
               {!config.operator_configured && (
                 <p className="dc-warn">
-                  Operator signing is not configured. Set CLEARWAY_DEMO_OPERATOR_KEY on the API host before
-                  starting the server. See the Dispatch section in README.
+                  {tr('Operator signing is not configured. Set CLEARWAY_DEMO_OPERATOR_KEY on the API host before starting the server. See the Dispatch section in README.')}
                 </p>
               )}
               <label>
-                Demo operator key
+                {tr('Demo operator key')}
                 <input
                   ref={secret}
                   required
                   type="password"
                   autoComplete="off"
-                  placeholder="Session only · HMAC"
+                  placeholder={tr('Session only · HMAC')}
                 />
               </label>
               <button className="dc-go" disabled={busy || !config.operator_configured}>
-                <Send size={14} /> Dispatch mission
+                <Send size={14} /> {tr('Dispatch mission')}
               </button>
               <details>
-                <summary>Resume by mission ID</summary>
+                <summary>{tr('Resume by mission ID')}</summary>
                 <input
-                  aria-label="Mission ID"
+                  aria-label={tr('Mission ID')}
                   placeholder="disp-…"
                   value={resumeId}
                   onChange={(e) => restore(e.target.value)}
@@ -342,26 +343,26 @@ function Simulation({ config }: { config: Catalog }) {
                   disabled={busy || !config.operator_configured}
                   onClick={() => void run('resume')}
                 >
-                  Resume mission
+                  {tr('Resume mission')}
                 </button>
               </details>
             </form>
           ) : (
             <>
               <b>{m.mission_id}</b>
-              <p>Save the ID to resume after leaving this screen.</p>
+              <p>{tr('Save the ID to resume after leaving this screen.')}</p>
               {current.map((point, i) => (
                 <div key={i} className="dc-line">
-                  <span>{fields[i]}</span>
+                  <span>{tr(fields[i])}</span>
                   <small>{point}</small>
                 </div>
               ))}
               <p>
-                {m.status} · {m.current_leg}
+                {tr(m.status)} · {tr(m.current_leg)}
               </p>
               {stale && (
                 <div role="status">
-                  Waiting for a fresh snapshot. <button onClick={stream.reconnect}>Reconnect</button>
+                  {tr('Waiting for a fresh snapshot.')} <button onClick={stream.reconnect}>{tr('Reconnect')}</button>
                 </div>
               )}
               {m.status === 'PLANNED' && primary('depart', 'Start simulated leg')}
@@ -377,96 +378,96 @@ function Simulation({ config }: { config: Catalog }) {
               {m.status === 'RECOVERY' && primary('close', 'Close mission')}
               {canChange && zone && (
                 <div className="dc-review">
-                  <b>Receiving hospital · simulation</b>
-                  {atScene && !zone.egress.length && <p className="dc-warn">No usable scene exit. Transport is on hold.</p>}
+                  <b>{tr('Receiving hospital · simulation')}</b>
+                  {atScene && !zone.egress.length && <p className="dc-warn">{tr('No usable scene exit. Transport is on hold.')}</p>}
                   <span className={m.hospital_unavailable ? 'dc-warn' : 'dc-ok'}>
-                    {config.nodes.find((n) => n.id === zone.hospital_node)?.label}
-                    {m.hospital_unavailable && ' · Unavailable. Select a replacement.'}
+                    {tr(config.nodes.find((n) => n.id === zone.hospital_node)?.label)}
+                    {m.hospital_unavailable && tr(' · Unavailable. Select a replacement.')}
                   </span>
                   {!m.hospital_unavailable && (
                     <button disabled={disabled} onClick={() => void run('unavailable')}>
-                      Simulate hospital unavailable
+                      {tr('Simulate hospital unavailable')}
                     </button>
                   )}
                   <label>
-                    Mock hospital location
+                    {tr('Mock hospital location')}
                     <select value={destination} onChange={(e) => setDestination(e.target.value)}>
-                      <option value="">Select a junction</option>
+                      <option value="">{tr('Select a junction')}</option>
                       {config.nodes.filter((n) => n.id !== zone.node_id && n.id !== zone.hospital_node &&
                         !zone.unavailable_nodes.includes(n.id) && n.id !== 'n_alley_mid').map((n) => (
-                        <option key={n.id} value={n.id}>{n.label}</option>
+                        <option key={n.id} value={n.id}>{tr(n.label)}</option>
                       ))}
                     </select>
                   </label>
                   <button disabled={disabled || !destination} onClick={() => void run('destination')}>
-                    Confirm destination
+                    {tr('Confirm destination')}
                   </button>
                 </div>
               )}
               {((atScene && zone?.fix !== 'STOPPED') || (leg && m.hospital_unavailable)) && (
                 <div className="dc-review">
-                  {atScene && <p className="dc-warn">Confirm a stationary position inside the scene zone to continue.</p>}
+                  {atScene && <p className="dc-warn">{tr('Confirm a stationary position inside the scene zone to continue.')}</p>}
                   <label>
-                    Simulated stop
+                    {tr('Simulated stop')}
                     <select value={fix} onChange={(e) => setFix(e.target.value)}>
-                      {config.nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+                      {config.nodes.map((n) => <option key={n.id} value={n.id}>{tr(n.label)}</option>)}
                     </select>
                   </label>
-                  <button disabled={disabled} onClick={() => void run('locate')}>Refresh stop position</button>
+                  <button disabled={disabled} onClick={() => void run('locate')}>{tr('Refresh stop position')}</button>
                 </div>
               )}
               {leg && !m.hospital_unavailable && data.plan.status !== 'TRACKING' && (
                 <p className="dc-warn">
-                  {data.plan.status}. Review the position and route before continuing.
+                  {tr(data.plan.status)}{tr('. Review the position and route before continuing.')}
                 </p>
               )}
               {leg && !m.hospital_unavailable && (
                 <details className="dc-reroute" open={Boolean(review)}>
-                  <summary>Review reroute</summary>
+                  <summary>{tr('Review reroute')}</summary>
                   <label>
-                    Simulated GPS fix
+                    {tr('Simulated GPS fix')}
                     <select value={fix} onChange={(e) => setFix(e.target.value)}>
                       {config.nodes.map((n) => (
                         <option key={n.id} value={n.id}>
-                          {n.label}
+                          {tr(n.label)}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    Simulated traffic {link && '· ' + link}
+                    {tr('Simulated traffic')} {link && '· ' + link}
                     <select value={condition} disabled={!link} onChange={(e) => {
                       setCondition(e.target.value);
                       setCheckedRevision(null);
                     }}>
-                      <option value="normal">Free flow</option>
-                      <option value="slow">Heavy traffic · 5 km/h</option>
-                      <option value="closed">Road closed</option>
+                      <option value="normal">{tr('Free flow')}</option>
+                      <option value="slow">{tr('Heavy traffic · 5 km/h')}</option>
+                      <option value="closed">{tr('Road closed')}</option>
                     </select>
                   </label>
-                  <p>Check twice within 15 seconds for a detour. Closures trigger immediate review.</p>
+                  <p>{tr('Check twice within 15 seconds for a detour. Closures trigger immediate review.')}</p>
                   <button disabled={busy || stale} onClick={() => void run('check')}>
-                    Check position
+                    {tr('Check position')}
                   </button>
                   {review && (
                     <div aria-live="polite" className="dc-review">
-                      <p>Last check · {review.reason.replace(/_/g, ' ').toLowerCase()}</p>
+                      <p>{tr('Last check ·')} {tr(review.reason.replace(/_/g, ' ').toLowerCase())}</p>
                       {(['current', 'proposed'] as const).map((key) => {
                         const route = review[key];
                         if (!route || (key === 'proposed' && review.reason === 'KEEP_ROUTE')) return null;
                         return <p key={key} className={key}>
-                          <strong>{key === 'current' ? 'Current' : 'Proposed'} ETA · {Math.round(route.eta_s)} s</strong>
+                          <strong>{key === 'current' ? tr('Current') : tr('Proposed')} ETA · {Math.round(route.eta_s)} s</strong>
                           {' '}({Math.floor(route.lower_s)}–{Math.ceil(route.upper_s)} s)
                           <br />{route.edge_ids.join(' → ')}
                         </p>;
                       })}
-                      {!review.proposed && <p className="dc-warn">No accessible route. Review the simulated conditions.</p>}
+                      {!review.proposed && <p className="dc-warn">{tr('No accessible route. Review the simulated conditions.')}</p>}
                     </div>
                   )}
                   {pendingApproval && (
                     <>
                       {review.start !== fix || checkedRevision !== data.revision || data.as_of - review.as_of >= 15 ?
-                        <p className="dc-warn">Check position again before approval.</p> :
+                        <p className="dc-warn">{tr('Check position again before approval.')}</p> :
                         primary('approve', 'Approve reroute')}
                     </>
                   )}
@@ -474,25 +475,25 @@ function Simulation({ config }: { config: Catalog }) {
               )}
               {!terminal && !cancel && (
                 <button className="dc-stop" disabled={busy} onClick={() => confirmCancel(true)}>
-                  Cancel mission
+                  {tr('Cancel mission')}
                 </button>
               )}
               {cancel && !terminal && (
                 <>
                   <label>
-                    Cancellation reason (no personal details)
+                    {tr('Cancellation reason (no personal details)')}
                     <input maxLength={180} value={reason} onChange={(e) => explain(e.target.value)} />
                   </label>
                   <div className="dc-line">
                     <button disabled={busy} onClick={() => confirmCancel(false)}>
-                      Keep mission
+                      {tr('Keep mission')}
                     </button>
                     <button
                       className="dc-stop"
                       disabled={busy || !reason.trim()}
                       onClick={() => void run('cancel')}
                     >
-                      Confirm cancellation
+                      {tr('Confirm cancellation')}
                     </button>
                   </div>
                 </>
@@ -507,13 +508,13 @@ function Simulation({ config }: { config: Catalog }) {
                     fail('');
                   }}
                 >
-                  New session
+                  {tr('New session')}
                 </button>
               )}
             </>
           )}
-          {busy && <p role="status">Waiting for API…</p>}
-          {error && <p role="alert">{error}</p>}
+          {busy && <p role="status">{tr('Waiting for API…')}</p>}
+          {error && <p role="alert">{tr(error)}</p>}
         </section>
         <div className="dc-stack">
           <DispatchMap
@@ -540,10 +541,9 @@ function Simulation({ config }: { config: Catalog }) {
             <MissionBoard data={data} stale={stale} />
           ) : (
             <section className="dc-panel">
-              <h2>Mission timeline</h2>
+              <h2>{tr('Mission timeline')}</h2>
               <p>
-                No mission selected. Dispatch or resume a simulation to see leg progress, route decisions and
-                the operator event log.
+                {tr('No mission selected. Dispatch or resume a simulation to see leg progress, route decisions and the operator event log.')}
               </p>
             </section>
           )}

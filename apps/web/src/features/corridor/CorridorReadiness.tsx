@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../../services/api';
 
@@ -8,6 +9,7 @@ type Assessment = {
 };
 
 export function CorridorReadiness() {
+  const tr = useTranslation();
   const [id, setId] = useState('');
   const [mission, setMission] = useState('');
   const [result, setResult] = useState<Assessment | null>(null);
@@ -52,23 +54,23 @@ export function CorridorReadiness() {
   }, [mission]);
 
   return <details className="corridor-storage">
-    <summary>Corridor readiness and handover</summary>
+    <summary>{tr('Corridor readiness and handover')}</summary>
     <form onSubmit={event => {
       event.preventDefault();
       if (id.trim() !== mission) { setResult(null); setMessage('Loading observations…'); setMission(id.trim()); }
     }}>
-      <label>Dispatch mission ID <input required value={id} onChange={event => setId(event.target.value)} /></label>
-      <button className="corridor-route-button" disabled={!id.trim()}>Monitor readiness</button>
+      <label>{tr('Dispatch mission ID')} <input required value={id} onChange={event => setId(event.target.value)} /></label>
+      <button className="corridor-route-button" disabled={!id.trim()}>{tr('Monitor readiness')}</button>
     </form>
-    {mission && <p role="status">{mission} · Corridor <strong>{result?.state ?? 'UNKNOWN'}</strong> {message}</p>}
+    {mission && <p role="status">{mission} {tr('· Corridor')} <strong>{tr(result?.state ?? 'UNKNOWN')}</strong> {tr(message)}</p>}
     {result && <>
-      <p>{result.mode} · Route v{result.route_version} · {new Date(result.as_of * 1000).toISOString()}</p>
-      {result.handover && <p>Handover proposed for operator review until {new Date(result.valid_until! * 1000).toISOString()}.</p>}
+      <p>{tr(result.mode)} {tr('· Route v')}{result.route_version} · {new Date(result.as_of * 1000).toISOString()}</p>
+      {result.handover && <p>{tr('Handover proposed for operator review until')} {new Date(result.valid_until! * 1000).toISOString()}.</p>}
       <div className="corridor-storage-table"><table>
-        <thead><tr><th>Directed segment</th><th>Readiness</th><th>Reason</th><th>Source</th><th>Observed (UTC)</th></tr></thead>
+        <thead><tr><th>{tr('Directed segment')}</th><th>{tr('Readiness')}</th><th>{tr('Reason')}</th><th>{tr('Source')}</th><th>{tr('Observed (UTC)')}</th></tr></thead>
         <tbody>{result.segments.map(row => <tr key={row.edge_id}>
-          <td>{row.edge_id}</td><td>{row.state}</td><td>{row.reason.replace(/_/g, ' ')}</td>
-          <td>{row.source ?? 'Unknown'}</td><td>{row.observed_at == null ? 'Unknown' : new Date(row.observed_at * 1000).toISOString().slice(11, 19)}</td>
+          <td>{row.edge_id}</td><td>{tr(row.state)}</td><td>{tr(row.reason.replace(/_/g, ' '))}</td>
+          <td>{tr(row.source ?? 'Unknown')}</td><td>{row.observed_at == null ? tr('Unknown') : new Date(row.observed_at * 1000).toISOString().slice(11, 19)}</td>
         </tr>)}</tbody>
       </table></div>
     </>}

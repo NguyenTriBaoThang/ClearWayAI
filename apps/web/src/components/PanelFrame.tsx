@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/Language';
 import React from 'react';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { EmptyState } from './EmptyState';
@@ -42,6 +43,7 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
   style,
   bodyStyle,
 }) => {
+  const tr = useTranslation();
   return (
     <div
       className={`panel-card cyber-corner ${className}`}
@@ -89,11 +91,11 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
                 textOverflow: 'ellipsis',
               }}
             >
-              {title}
+              {tr(title)}
             </span>
             {subtitle && (
               <span style={{ fontSize: '0.65rem', color: '#64748b' }}>
-                {subtitle}
+                {tr(subtitle)}
               </span>
             )}
           </div>
@@ -102,7 +104,7 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap:'wrap', maxWidth:'100%' }}>
           {isSimulated && (
             <span
-              title="Synthetic test fixture provenance"
+              title={tr('Synthetic test fixture provenance')}
               style={{
                 fontSize: '0.62rem',
                 color: '#94a3b8',
@@ -113,11 +115,11 @@ export const PanelFrame: React.FC<PanelFrameProps> = ({
                 border: '1px solid #1e293b',
               }}
             >
-              [SIM]
+              {tr('[SIM]')}
             </span>
           )}
-          {badge}
-          {headerActions}
+          {tr(badge)}
+          {tr(headerActions)}
         </div>
       </div>
 

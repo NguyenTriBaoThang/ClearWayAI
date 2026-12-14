@@ -1,3 +1,5 @@
+import { readPreference } from '@/services/preferences';
+import { useTranslation } from '@/i18n/Language';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StreamStatus } from '../layout/TopBar';
@@ -16,11 +18,12 @@ import { CorridorOperationsView } from '../features/corridor/CorridorOperationsV
 import { OperationsProvider, useOperations } from '../features/dashboard/OperationsContext';
 
 const DashboardContent: React.FC = () => {
+  const tr = useTranslation();
   const [isMissionDrawerOpen, setIsMissionDrawerOpen] = useState<boolean>(false);
   const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
   const [isAuditDrawerOpen, setIsAuditDrawerOpen] = useState<boolean>(false);
   const [viewportMode, setViewportMode] = useState<'3D' | 'CORRIDOR_2D'>(() =>
-    localStorage.getItem('clearway.view') === 'CORRIDOR_2D' ? 'CORRIDOR_2D' : '3D',
+    readPreference('clearway.view') === 'CORRIDOR_2D' ? 'CORRIDOR_2D' : '3D',
   );
   const operations = useOperations();
   React.useEffect(() => {
@@ -73,11 +76,11 @@ const DashboardContent: React.FC = () => {
       >
         <div className="dashboard-tabs">
           <span>
-            Demo fixture · {operations.scenario.replace(/_/g, ' ')} ·{' '}
-            {operations.blocked ? 'Blocked' : operations.priority ? 'Priority' : 'Normal'}
+            {tr('Demo fixture ·')} {tr(operations.scenario.replace(/_/g, ' '))} ·{' '}
+            {operations.blocked ? tr('Blocked') : operations.priority ? tr('Priority') : tr('Normal')}
           </span>
           <StreamStatus />
-          <Link to="/dispatch" style={{color:'#61dff8',fontSize:12,padding:'4px 8px'}}>Dispatch center ↗</Link>
+          <Link to="/dispatch" style={{color:'#61dff8',fontSize:12,padding:'4px 8px'}}>{tr('Dispatch center ↗')}</Link>
           <button
             onClick={() => setViewportMode('3D')}
             style={{
@@ -91,7 +94,7 @@ const DashboardContent: React.FC = () => {
               color: viewportMode === '3D' ? '#00e5ff' : '#94a3b8',
             }}
           >
-            3D DIGITAL TWIN
+            {tr('3D DIGITAL TWIN')}
           </button>
           <button
             onClick={() => setViewportMode('CORRIDOR_2D')}
@@ -106,7 +109,7 @@ const DashboardContent: React.FC = () => {
               color: viewportMode === 'CORRIDOR_2D' ? '#06d6a0' : '#94a3b8',
             }}
           >
-            2D CORRIDOR MAP & TIMELINE
+            {tr('2D CORRIDOR MAP & TIMELINE')}
           </button>
         </div>
 
