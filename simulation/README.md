@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python -m simulation.experiments.evaluate_rolling_gate_drain` with SUMO 1.29.0 and netconvert on PATH to reproduce the [T94 policy comparison](experiments/rolling_gate_drain_results.json). Use `--output` for a separate result file. Each profile and seed uses the same realized demand across three policies and two forecast ranges. Every decision reconstructs the committed prefix, validates both signal programs and checks vehicle and signal history. The run aborts on incomplete realized trips. [Method and limitations](../docs/v2/task-reports/T94.md)
+
 With SUMO 1.29.0 and netconvert on PATH, `python -m ai.clearance.calibrate_plan --generate` regenerates [T92 paired scenarios](experiments/uncertainty_episodes.json), calibrates and scores the frozen T91 discharge model. The single simulated movement is link 408246393#5. Keep seeds 92001–92030 for calibration and 92031–92050 for evaluation.
 
 Run `python -m simulation.experiments.plan_clearance` with SUMO and netconvert on PATH to regenerate [224 paired episodes](experiments/plan_clearance_episodes.json) on the T79 network. Each seed shares demand and pre-decision history across four gateway-reviewed schedules. [T91 timing and censoring rules](../models/clearance/plan_v2/MODEL_CARD.md)

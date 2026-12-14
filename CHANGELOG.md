@@ -2,6 +2,8 @@
 
 ## v0.2.0 · Proposed · 2026-12-13
 
+- Added [T94 rolling gate and drain optimization](docs/v2/task-reports/T94.md) with bounded SUMO forecasts, safety checks, paired baselines and a read-only decision log in Experiments.
+
 - Added [T93 traffic-aware route comparison](docs/v2/task-reports/T93.md), per-edge ETA ranges and signed detour review in Dispatch. Replayed a SUMO probe regression separately from the routing estimates.
 
 - Added [T92 conformal clearance estimates](docs/v2/task-reports/T92.md), signed advisory deadlines and explanations in Dispatch. The replay declines unsupported, stale and historically censored plans. Mission control and camera permissions remain unchanged.

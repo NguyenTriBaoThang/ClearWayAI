@@ -45,6 +45,9 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T93-review.png",
     "docs/v2/task-reports/T93-routing.json",
     "models/clearance/plan_v2/eta_regression.json",
+    "simulation/experiments/rolling_gate_drain_results.json",
+    "docs/v2/task-reports/T94-review.png",
+    "docs/v2/task-reports/T94-mobile.png",
     *[
         f"models/clearance/plan_v2/{name}"
         for name in (
@@ -93,7 +96,7 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T84-mobile.png",
     "docs/v2/task-reports/T84-finish.png",
     "docs/v2/task-reports/T85-portal.png",
-    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 94)],
+    *[f"docs/v2/task-reports/T{i}.md" for i in range(61, 95)],
     *[
         f"apps/web/public/demo/{name}"
         for name in ("index.html", "demo.css", "player.js", "recording.js")

@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Open **Experiments → Gate and drain replay** to compare the three policies on a matched SUMO seed. Select a profile and arrival range, then expand **Candidate scores and safety checks** to inspect the proposals and vetoes. The table reads the [T94 artifact](../../simulation/experiments/rolling_gate_drain_results.json) packaged by Vite. Rebuild after regenerating the file. This view sends no commands.
+
 In **Dispatch → SIMULATION**, create the default mission, expand **Review reroute**, select **Heavy traffic** and check twice within 15 seconds. Review both ETA ranges before approval. [T93 browser evidence](../../docs/v2/task-reports/T93.md)
 
 **Dispatch → OBSERVE → Clearance forecast** compares ETA assumptions and 80%, 90% or 95% coverage targets on the T92 SUMO replay. Select **Why this interval?** for the discharge terms. Changing the scenario clears previous values while the next response loads. [Browser evidence](../../docs/v2/task-reports/T92.md)

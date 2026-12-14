@@ -2,6 +2,12 @@
 
 ## V2 scope
 
+### Rolling gate and drain review (T94)
+
+[The rolling controller](scheduler/rolling_gate_drain.py) evaluates two crossing-platoon arrival forecasts for each combination of a 0 or 6 s feeder hold and 0, 6 or 12 s of additional downstream service. A hold needs a current T74 grant. At a boundary, at most 6 s of extra discharge can take effect. A longer proposal needs a safe shorter program and a new decision at the next boundary.
+
+Each score combines 8 × EV delay, civilian vehicle-seconds of delay, 4 × side P95 wait, 20 × side spillback lane-seconds, 2 × state changes and 2 × recovery seconds. The smallest worst-case score wins. Incomplete inputs, conflicts, insufficient receiving space, missing pedestrian clearance, excessive red and branch saturation prevent approval. A timeout discards the partial ranking. Only the reviewed continuation can remain in effect. [Scope, checks and matched runs](../docs/v2/task-reports/T94.md)
+
 [Traffic routing](routing/traffic_route.py) separates travel time from storage cost, rejects blocked directed links and includes turn and final access delays. The signed console holds the planner lock across exact proposal revalidation, replacement and lease refresh. [T93 scenario and limits](../docs/v2/task-reports/T93.md)
 
 The [deadline calculation](scheduler/uncertainty.py) subtracts the upper clearance bound, transition and buffer from the earliest ETA. The T91 target starts at the decision and already includes the phase delay, so the T92 replay uses zero additional transition. Missing bounds suppress the deadline. The [T92 advisory](../docs/v2/task-reports/T92.md) cannot reserve a signal.

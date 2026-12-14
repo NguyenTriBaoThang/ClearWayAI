@@ -6,6 +6,7 @@ import json
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+from contextlib import contextmanager
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -52,7 +53,7 @@ def b_stages(extra, profile):
             (CROSS, 22 - extra),
             ("edge_c_to_b", 14),
         )
-    if profile == "busy_exit":
+    if profile in {"busy_exit", "clear_exit"}:
         return (
             ("edge_nb_to_b", 26),
             (RECEIVER, 10 + extra),
@@ -71,9 +72,13 @@ def check_max_red(phases):
                 raise ValueError("Protected program exceeds maximum red")
 
 
-def write_demand(work, tree, scenario):
+def write_demand(work, tree, scenario, *, clear_exit=False):
     routes(work, tree)
     demand = ET.parse(work / "routes.xml").getroot()
+    if clear_exit:
+        # The same downstream split with no initial queue. Keep the EV and both side platoons.
+        for v in demand.findall("vehicle[@route='stock']"):
+            demand.remove(v)
     ambulance = ET.parse(ROOT / FLEET).find("vType[@id='emergency_ambulance']")
     if ambulance is None:
         raise ValueError("Missing emergency fleet definition")
@@ -97,21 +102,26 @@ def write_demand(work, tree, scenario):
 
     # The simulated EV enters the measured corridor downstream of A after dispatch.
     add("ambulance", "emergency_ambulance", "stock", 44, RECEIVER, 64, lane=1)
+    arrival = ARRIVAL[scenario] if isinstance(scenario, str) else scenario
     for i in range(8):
-        add(f"cross{i}", "car", "cross", ARRIVAL[scenario], CROSS, 5 + 7 * i)
+        add(f"cross{i}", "car", "cross", arrival, CROSS, 5 + 7 * i)
     ET.ElementTree(demand).write(work / "routes.xml")
 
 
 def simulate(work, sumo, tree, seed, profile, gate_s, extra_s, scenario, until, timeout=None):
     try:
-        a = install_program(tree, "node_a", A_STAGES * 2, gate_s)
-        b = install_program(tree, "node_b", b_stages(extra_s, profile) + b_stages(0, profile))
+        # Both fixture cycles exceed 100 s. Never repeat a one-off intervention on a long replay.
+        cycles = max(2, 1 + int(until // 100))
+        a = install_program(tree, "node_a", A_STAGES * cycles, gate_s)
+        b = install_program(
+            tree, "node_b", b_stages(extra_s, profile) + b_stages(0, profile) * (cycles - 1)
+        )
         for schedule in (a, b):
             check_max_red(schedule)
     except ValueError as exc:
         raise UnsafeProgram(str(exc)) from exc
     tree.write(work / "case.net.xml")
-    write_demand(work, tree, scenario)
+    write_demand(work, tree, scenario, clear_exit=profile == "clear_exit")
     try:
         subprocess.run(
             [
@@ -315,14 +325,8 @@ def episode(work, sumo, tree, seed, policy, profile):
     }
 
 
-def evaluate(
-    sumo,
-    netconvert,
-    *,
-    seeds=(75, 76, 77),
-    profiles=("early_discharge", "busy_exit"),
-    policies=("no_gating", "fixed_gating", "joint"),
-):
+@contextmanager
+def isolated_network(netconvert):
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         subprocess.run(
@@ -344,6 +348,18 @@ def evaluate(
         (work / "log.xml").write_text(
             '<additional><timedEvent type="SaveTLSStates" source="node_a" dest="a.xml"/><timedEvent type="SaveTLSStates" source="node_b" dest="b.xml"/></additional>'
         )
+        yield work, tree
+
+
+def evaluate(
+    sumo,
+    netconvert,
+    *,
+    seeds=(75, 76, 77),
+    profiles=("early_discharge", "busy_exit"),
+    policies=("no_gating", "fixed_gating", "joint"),
+):
+    with isolated_network(netconvert) as (work, tree):
         return {
             "mode": "ISOLATED_SUMO",
             "sumo_version": subprocess.check_output([sumo, "--version"], text=True).splitlines()[0],

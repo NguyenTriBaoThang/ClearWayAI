@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import gate from '../../../../simulation/experiments/inflow_gate_results.json';
 import { API_BASE_URL } from '../services/api';
 import { ShadowComparison } from '../features/dashboard/ShadowComparison';
+import { GateDrainReview } from './GateDrainReview';
 
 export const ExperimentsPage = () => {
   const [scenario, setScenario] = useState('all');
@@ -25,6 +26,7 @@ export const ExperimentsPage = () => {
         <ShadowComparison url={API_BASE_URL + '/api/v2/cameras/clearway-road-replay/shadow'} />
         <Link to="/digital-twin">Inspect the recorded V2 run in 3D →</Link>
       </section>
+      <GateDrainReview />
       <section>
         <div className="work-title">
           <h2>Feeder gate comparison</h2>

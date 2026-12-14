@@ -9,6 +9,7 @@ The release proposal is scoped to a local demonstration. UI modes select a view.
 | REPLAY | Recorded T81 SUMO trajectories and an independent synthetic ROI | Read-only, local assets |
 | SIMULATION | Signed dispatch actions and synthetic GPS | Single worker, SAFETY_MODE=SIMULATION and SIMULATION_ONLY=true |
 | T80 shadow job | One bounded paired simulation, observed and simulated fields separated | Simulation capability and SUMO tools, no public output |
+| T94 gate and drain | Local SUMO program review and [paired decision logs](task-reports/T94.md) | Offline CLI, read-only Experiments view, no vehicle commands or public outputs |
 | ESP32 bench | Optional isolated LED model | Physical acceptance pending, absent from the replay |
 | HCMC field sources | Registry candidates only | BLOCKED_EXTERNAL pending reviewed grants and calibration |
 | Public infrastructure | Unsupported | No deployment or field override in scope |
