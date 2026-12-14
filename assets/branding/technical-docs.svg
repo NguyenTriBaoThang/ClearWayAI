@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="72" viewBox="0 0 440 72" role="img" aria-labelledby="title">
+  <title id="title">Tài liệu kỹ thuật ClearWay AI</title>
+  <defs>
+    <linearGradient id="line" x2="1" y2="0">
+      <stop stop-color="#28e7c2"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="438" height="70" rx="16" stroke="url(#line)" stroke-width="2" fill="#08192e"/>
+  <g fill="none" stroke="url(#line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 52V25q0-6 6-6h10q6 0 6 6v21q0 6 6 6h7"/>
+    <path d="M397 29l8 7-8 7"/>
+    <circle cx="401" cy="36" r="17"/>
+  </g>
+  <circle cx="22" cy="52" r="5" fill="#28e7c2"/>
+  <circle cx="44" cy="35" r="5" fill="#38bdf8"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="77" y="33" font-weight="700" font-size="21" fill="#f0f9ff">Tài liệu kỹ thuật</text>
+    <text x="77" y="54" font-size="14" fill="#b2d9eb">Kiến trúc · AI · API · Mô phỏng · Demo</text>
+  </g>
+</svg>

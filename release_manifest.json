@@ -42,8 +42,8 @@
   "deliverables_count": 208,
   "files": {
     "README.md": {
-      "size_bytes": 10238,
-      "sha256": "22669788120a4dea40674f269bf1a41d801017382cf70dba8984583b340d70f9"
+      "size_bytes": 25285,
+      "sha256": "1fd225cb59c4d257361a2c072dfedad0678ff3fec6af467c0cf44cdc01215224"
     },
     "CHANGELOG.md": {
       "size_bytes": 8101,
@@ -874,5 +874,5 @@
       "sha256": "fb6f251e7d8d45c15a4218e622c433790269a1ef13f93d76673a131ad3c23e60"
     }
   },
-  "generated_at_utc": "2026-12-14T16:58:57.648258+00:00"
+  "generated_at_utc": "2026-12-14T17:52:21.898981+00:00"
 }
