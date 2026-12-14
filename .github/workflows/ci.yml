@@ -180,6 +180,7 @@ jobs:
       - name: Verify V2 API and simulation-only fixtures
         run: |
           python -m pytest --import-mode=importlib -q tests/test_v2_release_docs.py tests/test_camera_ingestion_v2.py tests/test_command_center_v2.py
+          python -m pytest --import-mode=importlib -q tests/test_shadow_pilot_v2.py tests/test_system_qa_v2.py
 
   security-audit:
     name: Security & Secrets Scan
@@ -188,8 +189,5 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Check for Uncommitted Credentials or Keys
-        run: |
-          # Ensure no hardcoded secret keys or private certificates in committed files
-          git grep -I -i "BEGIN RSA PRIVATE KEY" || true
-          git grep -I -i "BEGIN PRIVATE KEY" || true
+      - name: Scan tracked files for credentials without logging values
+        run: python scripts/system_qa.py --secrets

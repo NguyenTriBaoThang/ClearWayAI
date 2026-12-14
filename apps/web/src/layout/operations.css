@@ -244,6 +244,11 @@
 .dashboard-toolbar {
   margin-top: 6px;
 }
+@media (min-width: 1920px) and (min-height: 1080px) {
+  .legacy-twin {
+    min-height: 524px !important;
+  }
+}
 .dashboard-grid-top > *,
 .dashboard-grid-bottom > * {
   min-width: 0;

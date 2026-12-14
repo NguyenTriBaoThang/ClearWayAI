@@ -152,7 +152,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             title={tr('PPO Reinforcement Learning Policy')}
             style={{
               background: controlMode === 'rl_adaptive' ? 'rgba(0, 229, 255, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: controlMode === 'rl_adaptive' ? '#00e5ff' : '#64748b',
+              color: controlMode === 'rl_adaptive' ? '#00e5ff' : 'var(--text-dim)',
               border: `1px solid ${controlMode === 'rl_adaptive' ? '#00e5ff' : '#1e293b'}`,
               borderRadius: '3px',
               padding: '2px 5px',
@@ -169,7 +169,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             title={tr('Actuated Webster Dynamic Split')}
             style={{
               background: controlMode === 'actuated' ? 'rgba(255, 209, 102, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: controlMode === 'actuated' ? '#ffd166' : '#64748b',
+              color: controlMode === 'actuated' ? '#ffd166' : 'var(--text-dim)',
               border: `1px solid ${controlMode === 'actuated' ? '#ffd166' : '#1e293b'}`,
               borderRadius: '3px',
               padding: '2px 5px',
@@ -186,7 +186,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             title={tr('Fixed-Time Pre-timed Baseline')}
             style={{
               background: controlMode === 'fixed_time' ? 'rgba(148, 163, 184, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: controlMode === 'fixed_time' ? '#f1f5f9' : '#64748b',
+              color: controlMode === 'fixed_time' ? '#f1f5f9' : 'var(--text-dim)',
               border: `1px solid ${controlMode === 'fixed_time' ? '#94a3b8' : '#1e293b'}`,
               borderRadius: '3px',
               padding: '2px 5px',
@@ -304,7 +304,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             <span style={{ color: '#94a3b8', fontWeight: 500 }}>{tr('Phase Plan & Queue Length')}</span>
             <div style={{ display: 'flex', gap: '8px', fontSize: '0.58rem' }}>
               <span style={{ color: '#00e5ff' }}>{tr('— Queue (veh)')}</span>
-              <span style={{ color: '#ef476f' }}>{tr('--- Capacity')}</span>
+              <span style={{ color: 'var(--text-alert)' }}>{tr('--- Capacity')}</span>
               <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('Occupancy:')} {metrics.occupancyPct}%</span>
             </div>
           </div>
@@ -404,7 +404,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
                 }}
               >
                 <div><strong>t={hoveredPoint.timeSec}s:</strong> {tr(hoveredPoint.phase)}</div>
-                <div>{tr('Queue:')} <span style={{ color: '#00e5ff' }}>{hoveredPoint.queueVeh} {tr('veh')}</span> {tr('| Cap:')} <span style={{ color: '#ef476f' }}>{hoveredPoint.capacityVeh}</span></div>
+                <div>{tr('Queue:')} <span style={{ color: '#00e5ff' }}>{hoveredPoint.queueVeh} {tr('veh')}</span> {tr('| Cap:')} <span style={{ color: 'var(--text-alert)' }}>{hoveredPoint.capacityVeh}</span></div>
               </div>
             )}
           </div>
@@ -462,7 +462,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             }}
           >
             <div style={{ fontSize: '0.60rem', color: '#94a3b8' }}>{tr('Backlog')}</div>
-            <div style={{ color: '#ef476f', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.76rem' }}>
+            <div style={{ color: 'var(--text-alert)', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.76rem' }}>
               {tr(metrics.backlogM)}
             </div>
           </div>
@@ -488,7 +488,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
             <Brain size={11} />
             {showDiagnostics ? tr('Hide RL Architecture') : tr('View RL Diagnostics & Safety Envelope')}
           </button>
-          <span style={{ color: '#64748b' }}>{tr('vs. Fixed-time baseline')}</span>
+          <span style={{ color: 'var(--text-dim)' }}>{tr('vs. Fixed-time baseline')}</span>
         </div>
 
         {/* RL Diagnostics Drawer */}
@@ -518,7 +518,7 @@ export const AdaptiveSignalPanel: React.FC<AdaptiveSignalPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDiagnostics(false)}
-                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer' }}
               >
                 <X size={11} />
               </button>

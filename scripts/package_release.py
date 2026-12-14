@@ -99,6 +99,19 @@ CORE_DELIVERABLES = [
     "docs/v2/task-reports/T104.md",
     "docs/v2/task-reports/T104-curves.svg",
     "docs/v2/task-reports/T105.md",
+    "docs/v2/task-reports/T106.md",
+    *[
+        f"docs/v2/task-reports/T106/{name}"
+        for name in (
+            "results.json",
+            "verification.json",
+            "audited.txt",
+            "before.png",
+            "dashboard-1254.png",
+            "dashboard-390.png",
+            "legs.png",
+        )
+    ],
     *[
         f"docs/v2/task-reports/T105/{name}"
         for name in (

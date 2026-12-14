@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -17,16 +17,27 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const key = randomBytes(32).toString('hex');
 const scratch = await mkdtemp(join(tmpdir(), 'clearway-browser-'));
-let browser, server, api;
+const qa = process.argv.includes('--qa');
+const output = fileURLToPath(new URL('../../../.clearway/t106', import.meta.url));
+let browser, server, api, page;
+if (qa) {
+  await mkdir(output, { recursive: true });
+  // A failed attempt must never inherit a successful journey or process sample.
+  for (const name of ['journey.json', 'browser.json', 'process.json', 'failed.png']) {
+    await rm(join(output, name), { force: true });
+  }
+}
 
 async function startApi() {
   api = spawn('python', ['-m', 'uvicorn', 'apps.api.src.main:app', '--host', '127.0.0.1', '--port', '8000'], {
     windowsHide: true,
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
     env: { ...process.env, V2_CAMERA_INGESTION_ENABLED: 'false', CAMERA_POLICY_JSON: '{}',
+      CLEARWAY_SHADOW_APPROVAL_FILE: '', CLEARWAY_SHADOW_OPERATOR_KEY: '',
       CLEARWAY_DISPATCH_JOURNAL: process.argv.includes('--wall') ? ':memory:' : join(scratch, 'dispatch.sqlite3'),
       CAMERA_GRANTS_FILE: '', CLEARWAY_DEMO_OPERATOR_KEY: key, SIMULATION_ONLY: 'true', SAFETY_MODE: 'SIMULATION' },
   });
+  api.stdout.resume();
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('API startup timed out')), 60000);
     api.on('error', reject);
@@ -47,8 +58,8 @@ async function stopApi() {
 try {
   await startApi();
   server = await preview({ root, preview: { host: '127.0.0.1', port: 3000, strictPort: true } });
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  browser = await chromium.launch({ channel: process.env.CLEARWAY_BROWSER || 'chrome', headless: true });
+  page = await browser.newPage({ viewport: { width: 1440, height: 960 }, serviceWorkers: 'block' });
   page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -57,12 +68,29 @@ try {
     if (url.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(url.hostname)) return route.abort();
     return route.continue();
   });
-  if (process.argv.includes('--language')) await checkLanguages(page, key);
+  if (qa) {
+    const { dashboard } = await import('./system-qa.mjs');
+    const audit = await dashboard(page, output, api.pid);
+    await writeFile(join(output, 'browser.json'), JSON.stringify(audit, null, 2) + '\n');
+    await checkRouting(page);
+    assert.deepEqual(errors, []);
+    const journey = {
+      multiEV: true, reroute: true, scene: true, hospital: true,
+      recovery: true, cancelled: true, errors,
+    };
+    await writeFile(join(output, 'journey.json'), JSON.stringify(journey, null, 2) + '\n');
+  }
+  else if (process.argv.includes('--language')) await checkLanguages(page, key);
   else if (process.argv.includes('--wall')) await checkWall(page);
   else if (process.argv.includes('--citizen')) await checkCitizen(page, key);
   else if (process.argv.includes('--recovery')) await checkRecovery(page);
   else await checkRouting(page);
   assert.deepEqual(errors, []);
+} catch (error) {
+  if (qa && page && !page.isClosed()) {
+    await page.screenshot({path:join(output,'failed.png'),mask:[page.locator('input')],timeout:15000}).catch(()=>{});
+  }
+  throw error;
 } finally {
   await browser?.close();
   server?.httpServer.close();
@@ -107,7 +135,7 @@ async function checkRouting(page) {
   const click = name => page.getByRole('button', { name, exact: true }).click();
   await page.goto('http://127.0.0.1:3000/dispatch');
   await click('SIMULATION');
-  const arbitration = process.argv.includes('--arbitration');
+  const arbitration = qa || process.argv.includes('--arbitration');
   if (arbitration) {
     await click('Multi-vehicle arbitration');
     await page.setViewportSize({ width: 1440, height: 1200 });
@@ -124,14 +152,14 @@ async function checkRouting(page) {
     await batch.getByText('completed', { exact: true }).waitFor();
     assert.match(await batch.innerText(), /verified signal steps/);
     assert.equal(await batch.locator('.arb-slot').filter({hasText:'Delay'}).count(), 3);
-    await batch.screenshot({
+    if (!qa) await batch.screenshot({
       path: fileURLToPath(new URL('../../../docs/v2/task-reports/T97-arbitration.png',import.meta.url)),
     });
     await page.setViewportSize({width:390,height:870});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:1300});
     await batch.locator('section').last().evaluate(el=>el.scrollIntoView({block:'center'}));
-    await batch.locator('section').last().screenshot({
+    if (!qa) await batch.locator('section').last().screenshot({
       path: fileURLToPath(new URL('../../../docs/v2/task-reports/T97-mobile.png',import.meta.url)),
     });
     await batch.getByLabel(/Maximum wait/).fill('5');
@@ -159,7 +187,7 @@ async function checkRouting(page) {
   await panel.getByText('Approve reroute').waitFor();
   assert.match(await panel.innerText(), /e_thd_1/);
   assert.match(await panel.innerText(), /Current ETA/);
-  const scene = process.argv.includes('--scene');
+  const scene = qa || process.argv.includes('--scene');
   if (!scene && !arbitration) await panel.screenshot({path:fileURLToPath(new URL('../../../docs/v2/task-reports/T93-review.png',import.meta.url))});
   await click('Approve reroute');
   await page.getByText('Route v2',{exact:true}).waitFor();
@@ -174,7 +202,7 @@ async function checkRouting(page) {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({ width: 1440, height: 1200 });
     await page.getByLabel('Mock hospital location').selectOption('n_3t2_ltk');
-    await page.locator('.dc-grid').first().screenshot({
+    if (!qa) await page.locator('.dc-grid').first().screenshot({
       path: fileURLToPath(new URL('../../../docs/v2/task-reports/T96-scene.png',import.meta.url)),
     });
     await click('Confirm destination');
@@ -182,13 +210,14 @@ async function checkRouting(page) {
     await page.getByText('Route v3',{exact:true}).waitFor();
     await click('Start simulated leg');
     await click('Simulate hospital arrival');
+    await page.getByText('Recovery', { exact: true }).first().waitFor();
     await click('Close mission');
     await page.getByText('New session').waitFor();
     const summary = page.locator('.dc-scene');
     assert.match(await summary.innerText(), /Pickup ·/);
     assert.match(await summary.innerText(), /Reroutes · 1/);
     await summary.screenshot({
-      path: fileURLToPath(new URL('../../../docs/v2/task-reports/T96-legs.png',import.meta.url)),
+      path: qa ? join(output,'legs.png') : fileURLToPath(new URL('../../../docs/v2/task-reports/T96-legs.png',import.meta.url)),
     });
     await click('New session');
     await page.getByLabel('Demo operator key').fill(key);

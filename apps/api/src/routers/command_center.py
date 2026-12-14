@@ -38,6 +38,7 @@ from apps.api.src.dispatch_runtime import (
     reservation_manager as reservations,
 )
 from apps.api.src.routers.dispatch import GeoPointSchema, _handle_domain_error
+from apps.api.src.websocket import send_bounded
 from controller.mission.dispatch_mission import (
     AUTHORIZED_DISPATCH_VEHICLES,
     DispatchConflictError,
@@ -454,8 +455,8 @@ async def mission_stream(socket: WebSocket, mission_id: str):
             sequence += 1
             revision = snapshot["revision"]
             event = "snapshot" if sequence == 1 else ("mission" if previous != revision else "plan")
-            await socket.send_json(
-                {"version": 1, "sequence": sequence, "event": event, "data": snapshot}
+            await send_bounded(
+                socket, {"version": 1, "sequence": sequence, "event": event, "data": snapshot}
             )
             previous = revision
             await asyncio.sleep(1)

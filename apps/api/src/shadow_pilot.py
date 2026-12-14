@@ -156,8 +156,8 @@ class Pilot:
     def __init__(self, transport: httpx.BaseTransport | None = None):
         self.transport = transport
         self.lock = Lock()
-        self.last = {}
-        self.next_poll = {}
+        self.last: dict[Kind, tuple[bytes, dict]] = {}
+        self.next_poll: dict[Kind, float] = {}
 
     def reader(self, config: Approval, feed: Feed):
         try:

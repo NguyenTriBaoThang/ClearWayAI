@@ -213,10 +213,10 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
   return (
     <PanelFrame
       title={tr('V2I/V2X Communication & Hardware Status')}
-      icon={<Wifi size={15} color={simMode === 'offline' ? '#ef476f' : '#00f5d4'} />}
+      icon={<Wifi size={15} color={simMode === 'offline' ? 'var(--text-alert)' : '#00f5d4'} />}
       badge={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '0.66rem', color: '#64748b' }}>{tr('Network ID:')}</span>
+          <span style={{ fontSize: '0.66rem', color: 'var(--text-dim)' }}>{tr('Network ID:')}</span>
           <span
             style={{
               fontSize: '0.70rem',
@@ -243,7 +243,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             title={tr('Nominal V2X Link (Low latency, 0.2% loss)')}
             style={{
               background: simMode === 'nominal' ? 'rgba(6, 214, 160, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: simMode === 'nominal' ? '#06d6a0' : '#64748b',
+              color: simMode === 'nominal' ? '#06d6a0' : 'var(--text-dim)',
               border: `1px solid ${simMode === 'nominal' ? '#06d6a0' : '#1e293b'}`,
               borderRadius: '4px',
               padding: '2px 6px',
@@ -260,7 +260,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             title={tr('Simulate High Jitter / Interference')}
             style={{
               background: simMode === 'degraded' ? 'rgba(255, 209, 102, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: simMode === 'degraded' ? '#ffd166' : '#64748b',
+              color: simMode === 'degraded' ? '#ffd166' : 'var(--text-dim)',
               border: `1px solid ${simMode === 'degraded' ? '#ffd166' : '#1e293b'}`,
               borderRadius: '4px',
               padding: '2px 6px',
@@ -277,7 +277,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             title={tr('Simulate Complete V2X Severance')}
             style={{
               background: simMode === 'offline' ? 'rgba(239, 71, 111, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-              color: simMode === 'offline' ? '#ef476f' : '#64748b',
+              color: simMode === 'offline' ? 'var(--text-alert)' : 'var(--text-dim)',
               border: `1px solid ${simMode === 'offline' ? '#ef476f' : '#1e293b'}`,
               borderRadius: '4px',
               padding: '2px 6px',
@@ -338,7 +338,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
               border: '1px solid rgba(239, 71, 111, 0.35)',
               borderRadius: '4px',
               fontSize: '0.66rem',
-              color: '#ef476f',
+              color: 'var(--text-alert)',
             }}
           >
             <ShieldAlert size={13} color="#ef476f" style={{ flexShrink: 0 }} />
@@ -358,7 +358,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
               marginBottom: '4px',
             }}
           >
-            <span style={{ fontSize: '0.65rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.65rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {tr('V2X Hardware Pipeline (Click node to inspect)')}
             </span>
             <span style={{ fontSize: '0.62rem', color: '#00f5d4', fontFamily: 'monospace' }}>
@@ -450,7 +450,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
                 <span
                   style={{
                     fontSize: '0.62rem',
-                    color: '#64748b',
+                    color: 'var(--text-dim)',
                     fontFamily: 'monospace',
                     backgroundColor: '#122347',
                     padding: '1px 4px',
@@ -490,30 +490,30 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
               }}
             >
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Protocol:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Protocol:')} </span>
                 <span style={{ color: '#00f5d4', fontFamily: 'monospace' }}>{tr(activeDevice.protocol)}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('RF / Standard:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('RF / Standard:')} </span>
                 <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>{tr(activeDevice.frequency)}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Station IP/MAC:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Station IP/MAC:')} </span>
                 <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>{tr(activeDevice.ipMac)}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Firmware:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Firmware:')} </span>
                 <span style={{ color: '#06d6a0', fontFamily: 'monospace' }}>{tr(activeDevice.firmware)}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Nominal RTT:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Nominal RTT:')} </span>
                 <span style={{ color: '#00f5d4', fontFamily: 'monospace' }}>
                   {simMode === 'offline' ? tr('TIMEOUT') : `${activeDevice.nominalRttMs} ms`}
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Last Heartbeat:')} </span>
-                <span style={{ color: simMode === 'offline' ? '#ef476f' : '#f1f5f9' }}>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Last Heartbeat:')} </span>
+                <span style={{ color: simMode === 'offline' ? 'var(--text-alert)' : '#f1f5f9' }}>
                   {simMode === 'offline' ? tr('STALE (>60s)') : tr(activeDevice.heartbeat)}
                 </span>
               </div>
@@ -523,7 +523,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             <div
               style={{
                 fontSize: '0.60rem',
-                color: '#64748b',
+                color: 'var(--text-dim)',
                 backgroundColor: 'rgba(7, 13, 30, 0.8)',
                 padding: '4px 6px',
                 borderRadius: '3px',
@@ -570,7 +570,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
                   borderRadius: '3px',
                   fontFamily: 'monospace',
                   fontSize: '0.60rem',
-                  color: pingLog.includes('Unreachable') ? '#ef476f' : '#06d6a0',
+                  color: pingLog.includes('Unreachable') ? 'var(--text-alert)' : '#06d6a0',
                   border: `1px solid ${pingLog.includes('Unreachable') ? '#ef476f44' : '#06d6a044'}`,
                 }}
               >
@@ -620,7 +620,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             <span style={{ color: '#94a3b8' }}>{tr('Latency:')} </span>
             <span
               style={{
-                color: simMode === 'nominal' ? '#00f5d4' : simMode === 'degraded' ? '#ffd166' : '#ef476f',
+                color: simMode === 'nominal' ? '#00f5d4' : simMode === 'degraded' ? '#ffd166' : 'var(--text-alert)',
                 fontWeight: 600,
                 fontFamily: 'monospace',
               }}
@@ -633,7 +633,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
             <span style={{ color: '#94a3b8' }}>{tr('Packet Loss:')} </span>
             <span
               style={{
-                color: simMode === 'nominal' ? '#06d6a0' : simMode === 'degraded' ? '#ffd166' : '#ef476f',
+                color: simMode === 'nominal' ? '#06d6a0' : simMode === 'degraded' ? '#ffd166' : 'var(--text-alert)',
                 fontWeight: 600,
                 fontFamily: 'monospace',
               }}
@@ -643,7 +643,7 @@ export const V2XHardwarePanel: React.FC<V2XHardwarePanelProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.64rem' }}>{tr('RF:')} </span>
+            <span style={{ color: 'var(--text-dim)', fontSize: '0.64rem' }}>{tr('RF:')} </span>
             <span style={{ color: '#94a3b8', fontSize: '0.66rem', fontFamily: 'monospace' }}>5.9 GHz DSRC / C-V2X</span>
           </div>
         </div>
@@ -671,11 +671,11 @@ const PipelineNodeCard: React.FC<PipelineNodeCardProps> = ({ profile, isSelected
       case 'obu':
         return <Cpu size={15} color={color} />;
       case 'rsu':
-        return <Radio size={15} color={isSevered ? '#ef476f' : '#00f5d4'} />;
+        return <Radio size={15} color={isSevered ? 'var(--text-alert)' : '#00f5d4'} />;
       case 'edge':
         return <Server size={15} color={color} />;
       case 'signal':
-        return <Activity size={15} color={isSevered ? '#ef476f' : '#ffd166'} />;
+        return <Activity size={15} color={isSevered ? 'var(--text-alert)' : '#ffd166'} />;
     }
   };
 
@@ -705,13 +705,13 @@ const PipelineNodeCard: React.FC<PipelineNodeCardProps> = ({ profile, isSelected
         style={{
           fontSize: '0.74rem',
           fontWeight: 700,
-          color: isSevered ? '#ef476f' : isJitter ? '#ffd166' : '#06d6a0',
+          color: isSevered ? 'var(--text-alert)' : isJitter ? '#ffd166' : '#06d6a0',
           fontFamily: 'monospace',
         }}
       >
         {isSevered ? tr('Offline') : tr(profile.primaryMetric.replace('Online', 'simulated'))}
       </div>
-      <div style={{ fontSize: '0.58rem', color: '#64748b' }}>
+      <div style={{ fontSize: '0.58rem', color: 'var(--text-dim)' }}>
         {isSevered ? tr('(Severed)') : tr(profile.subMetric)}
       </div>
     </button>

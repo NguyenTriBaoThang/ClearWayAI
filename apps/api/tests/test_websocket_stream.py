@@ -12,6 +12,7 @@ Verifies:
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
@@ -49,36 +50,6 @@ class MockWebSocket:
 
     async def close(self) -> None:
         self.closed = True
-
-
-def run_coro_sync(coro: Any) -> Any:
-    """Drive a coroutine to completion synchronously without creating socket pairs."""
-    stack = [coro]
-    result = None
-    exc = None
-    while stack:
-        curr = stack[-1]
-        try:
-            if exc is not None:
-                err = exc
-                exc = None
-                val = curr.throw(err)
-            else:
-                val = curr.send(result)
-            if hasattr(val, "send"):
-                stack.append(val)
-                result = None
-            else:
-                result = val
-        except StopIteration as e:
-            stack.pop()
-            result = e.value
-        except BaseException as e:
-            stack.pop()
-            exc = e
-            if not stack:
-                raise
-    return result
 
 
 @pytest.fixture(autouse=True)
@@ -137,7 +108,7 @@ def test_websocket_manager_connect_and_disconnect() -> None:
         await mgr.disconnect(ws2, channel="global")
         assert mgr.total_connections == 0
 
-    run_coro_sync(_run())
+    asyncio.run(_run())
 
 
 def test_websocket_manager_subscription_filtering() -> None:
@@ -185,7 +156,7 @@ def test_websocket_manager_subscription_filtering() -> None:
         assert len(ws_node_b.sent_messages) == 1
         assert len(ws_amb.sent_messages) == 1
 
-    run_coro_sync(_run())
+    asyncio.run(_run())
 
 
 def test_websocket_manager_client_command_dispatch() -> None:
@@ -220,7 +191,7 @@ def test_websocket_manager_client_command_dispatch() -> None:
         assert err["event"] == "error"
         assert "Unsupported action" in err["message"]
 
-    run_coro_sync(_run())
+    asyncio.run(_run())
 
 
 def test_websocket_broadcast_and_dead_connection_cleanup() -> None:
@@ -249,7 +220,7 @@ def test_websocket_broadcast_and_dead_connection_cleanup() -> None:
         assert ws_healthy.sent_messages[0]["event"] == "PREEMPTION_TRIGGERED"
         assert mgr.get_channel_count("sim-multi") == 1
 
-    run_coro_sync(_run())
+    asyncio.run(_run())
 
 
 # --- Historical Snapshots & Database Persistence Tests ---

@@ -127,7 +127,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
         </div>
       }
       headerActions={
-        <div style={{ fontSize: '0.62rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ fontSize: '0.62rem', color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Activity size={11} color="#06d6a0" />
           <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('306/306 Online')}</span>
         </div>
@@ -160,7 +160,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
             <div
               style={{
                 fontSize: '0.62rem',
-                color: '#64748b',
+                color: 'var(--text-dim)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.04em',
                 marginBottom: '1px',
@@ -269,7 +269,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
 
           {/* Data Layers Checkboxes (6 layers) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            <span style={{ fontSize: '0.62rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <span style={{ fontSize: '0.62rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {tr('Data Layers (City)')}
             </span>
 
@@ -513,11 +513,11 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <MapPin size={11} color="#00e5ff" />
                 <span style={{ color: '#f1f5f9', fontWeight: 700 }}>{selectedNode.id}</span>
-                <span style={{ color: '#64748b' }}>({tr(selectedNode.name)})</span>
+                <span style={{ color: 'var(--text-dim)' }}>({tr(selectedNode.name)})</span>
                 <span
                   style={{
                     backgroundColor: selectedNode.status === 'PREEMPTED' ? 'rgba(239, 71, 111, 0.2)' : 'rgba(6, 214, 160, 0.2)',
-                    color: selectedNode.status === 'PREEMPTED' ? '#ef476f' : '#06d6a0',
+                    color: selectedNode.status === 'PREEMPTED' ? 'var(--text-alert)' : '#06d6a0',
                     padding: '0 4px',
                     borderRadius: '2px',
                     fontFamily: 'monospace',
@@ -534,7 +534,7 @@ export const IoTSensorsPanel: React.FC<IoTSensorsPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedNode(null)}
-                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: 0 }}
                   title={tr('Close Inspector')}
                 >
                   <X size={11} />

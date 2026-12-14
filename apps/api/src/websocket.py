@@ -10,6 +10,7 @@ import asyncio
 import logging
 import threading
 import time
+from contextlib import suppress
 from typing import Any
 
 from fastapi import WebSocket, WebSocketDisconnect
@@ -18,6 +19,18 @@ from apps.api.src.dispatch_access import simulation_control_allowed
 from apps.api.src.schemas import TelemetrySnapshotSchema
 
 logger = logging.getLogger("clearway.websocket")
+
+SEND_TIMEOUT_S = 2.0
+
+
+async def send_bounded(socket: WebSocket, payload: dict) -> None:
+    """Close a stalled stream so the client can reconnect with a fresh snapshot."""
+    try:
+        await asyncio.wait_for(socket.send_json(payload), timeout=SEND_TIMEOUT_S)
+    except asyncio.TimeoutError:
+        with suppress(asyncio.TimeoutError, RuntimeError, OSError, WebSocketDisconnect):
+            await asyncio.wait_for(socket.close(code=1013), timeout=SEND_TIMEOUT_S)
+        raise WebSocketDisconnect(1013) from None
 
 
 class WebSocketManager:
@@ -29,6 +42,7 @@ class WebSocketManager:
         # websocket -> dictionary of subscription filter parameters
         self._client_filters: dict[WebSocket, dict[str, Any]] = {}
         self._lock = threading.Lock()
+        self._send_locks: dict[WebSocket, asyncio.Lock] = {}
 
     @property
     def total_connections(self) -> int:
@@ -49,6 +63,7 @@ class WebSocketManager:
             if channel not in self._active_connections:
                 self._active_connections[channel] = set()
             self._active_connections[channel].add(websocket)
+            self._send_locks.setdefault(websocket, asyncio.Lock())
             self._client_filters[websocket] = {}
         logger.info(
             "WebSocket connected to channel '%s' (total: %d)", channel, self.total_connections
@@ -61,7 +76,9 @@ class WebSocketManager:
                 self._active_connections[channel].discard(websocket)
                 if not self._active_connections[channel]:
                     del self._active_connections[channel]
-            self._client_filters.pop(websocket, None)
+            if not any(websocket in group for group in self._active_connections.values()):
+                self._client_filters.pop(websocket, None)
+                self._send_locks.pop(websocket, None)
         logger.info(
             "WebSocket disconnected from channel '%s' (total: %d)", channel, self.total_connections
         )
@@ -122,25 +139,26 @@ class WebSocketManager:
         if not recipients:
             return 0
 
-        dead_connections: list[tuple[WebSocket, str]] = []
-        sent_count = 0
-
-        for ws in recipients:
-            if not self._matches_filter(ws, message):
-                continue
+        async def deliver(ws: WebSocket) -> int:
+            lock = self._send_locks.get(ws)
+            if lock is None or not self._matches_filter(ws, message):
+                return 0
+            # Skip obsolete telemetry, but serialize operational events.
+            if lock.locked() and message.get("event") == "snapshot":
+                return 0
             try:
-                await ws.send_json(message)
-                sent_count += 1
-            except (WebSocketDisconnect, ConnectionResetError, RuntimeError):
-                for ch in channels_to_notify:
-                    if ch in self._active_connections and ws in self._active_connections[ch]:
-                        dead_connections.append((ws, ch))
+                async with lock:
+                    if self._send_locks.get(ws) is not lock:
+                        return 0
+                    await send_bounded(ws, message)
+                return 1
+            except (WebSocketDisconnect, OSError, RuntimeError):
+                for ch in list(self._active_connections):
+                    if ws in self._active_connections.get(ch, set()):
+                        await self.disconnect(ws, ch)
+                return 0
 
-        # Cleanup disconnected sockets
-        for ws, ch in dead_connections:
-            await self.disconnect(ws, ch)
-
-        return sent_count
+        return sum(await asyncio.gather(*(deliver(ws) for ws in recipients)))
 
     async def broadcast_snapshot(
         self,
@@ -197,6 +215,8 @@ class WebSocketManager:
         data: dict[str, Any],
     ) -> dict[str, Any]:
         """Dispatch incoming client command (ping, subscribe, control action)."""
+        if not isinstance(data, dict) or not isinstance(data.get("action"), str):
+            return {"event": "error", "message": "Invalid message"}
         action = data.get("action", "")
 
         if action == "ping":
@@ -208,6 +228,13 @@ class WebSocketManager:
 
         elif action == "subscribe":
             filter_opts = data.get("filter", {})
+            if not isinstance(filter_opts, dict) or any(
+                key not in {"node_id", "vehicle_id"}
+                or not isinstance(value, str)
+                or not 1 <= len(value) <= 128
+                for key, value in filter_opts.items()
+            ):
+                return {"event": "error", "message": "Invalid filter"}
             self.set_filter(websocket, filter_opts)
             return {
                 "event": "subscribed",

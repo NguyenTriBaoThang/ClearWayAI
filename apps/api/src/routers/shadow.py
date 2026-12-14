@@ -16,7 +16,7 @@ from apps.api.src.shadow_pilot import Kind, Pilot, Sample, SourceError, now_ms
 
 authority = OperatorAccess("CLEARWAY_SHADOW_OPERATOR_KEY")
 pilot = Pilot()
-audit = deque(maxlen=256)
+audit: deque[tuple[float, dict]] = deque(maxlen=256)
 audit_lock = Lock()
 RETENTION_S = 3600
 

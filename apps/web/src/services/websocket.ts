@@ -64,7 +64,7 @@ export function useWebSocketStream(options: UseWebSocketOptions = {}) {
         setStatus('CONNECTED');
         // Send initial filter if defined
         if (nodeId || vehicleId) {
-          ws.send(JSON.stringify({ action: 'subscribe', filter: {nodeId,vehicleId} }));
+          ws.send(JSON.stringify({ action: 'subscribe', filter: {node_id: nodeId, vehicle_id: vehicleId} }));
         }
       };
 

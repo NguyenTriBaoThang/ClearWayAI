@@ -140,7 +140,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
       }
       headerActions={
         <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.60rem' }}>
-          <span style={{ color: '#64748b' }}>{tr('Index:')}</span>
+          <span style={{ color: 'var(--text-dim)' }}>{tr('Index:')}</span>
           <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>82/100</span>
         </div>
       }
@@ -174,7 +174,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
             <span style={{ color: '#94a3b8', fontWeight: 500 }}>{tr('Real-time Volume (veh/h)')}</span>
             <div style={{ display: 'flex', gap: '6px', fontSize: '0.58rem' }}>
               <span style={{ color: '#00e5ff' }}>{tr('■ Current')}</span>
-              <span style={{ color: '#64748b' }}>{tr('■ 15-min Avg')}</span>
+              <span style={{ color: 'var(--text-dim)' }}>{tr('■ 15-min Avg')}</span>
             </div>
           </div>
 
@@ -231,7 +231,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                       }}
                     />
                   </div>
-                  <span style={{ fontSize: '0.60rem', color: '#64748b', fontWeight: 600 }}>{tr(v.approach)}</span>
+                  <span style={{ fontSize: '0.60rem', color: 'var(--text-dim)', fontWeight: 600 }}>{tr(v.approach)}</span>
                 </div>
               );
             })}
@@ -253,7 +253,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
         >
           <div style={{ color: '#94a3b8', fontSize: '0.62rem', marginBottom: '2px', display: 'flex', justifyContent: 'space-between' }}>
             <span>{tr('Avg Travel Time (zone)')}</span>
-            <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{tr('vs Baseline')}</span>
+            <span style={{ color: 'var(--text-dim)', fontSize: '0.58rem' }}>{tr('vs Baseline')}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -285,7 +285,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                     </span>
                     <span
                       style={{
-                        color: isImproved ? '#06d6a0' : '#ef476f',
+                        color: isImproved ? '#06d6a0' : 'var(--text-alert)',
                         fontSize: '0.58rem',
                         fontWeight: 600,
                         width: '35px',
@@ -351,7 +351,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
               <div style={{ fontSize: '0.90rem', fontWeight: 800, color: '#06d6a0', fontFamily: 'monospace' }}>
                 82
               </div>
-              <div style={{ fontSize: '0.48rem', color: '#64748b' }}>/100</div>
+              <div style={{ fontSize: '0.48rem', color: 'var(--text-dim)' }}>/100</div>
             </div>
           </div>
 
@@ -395,7 +395,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                 style={{
                   background: alertFilter === 'all' ? '#1b2f5b' : 'transparent',
                   border: 'none',
-                  color: alertFilter === 'all' ? '#00e5ff' : '#64748b',
+                  color: alertFilter === 'all' ? '#00e5ff' : 'var(--text-dim)',
                   fontSize: '0.56rem',
                   cursor: 'pointer',
                   padding: '1px 3px',
@@ -410,7 +410,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                 style={{
                   background: alertFilter === 'critical' ? '#1b2f5b' : 'transparent',
                   border: 'none',
-                  color: alertFilter === 'critical' ? '#ef476f' : '#64748b',
+                  color: alertFilter === 'critical' ? 'var(--text-alert)' : 'var(--text-dim)',
                   fontSize: '0.56rem',
                   cursor: 'pointer',
                   padding: '1px 3px',
@@ -424,7 +424,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '2px' }}>
             {filteredAlerts.length === 0 ? (
-              <div style={{ color: '#64748b', fontStyle: 'italic', textAlign: 'center', padding: '4px' }}>
+              <div style={{ color: 'var(--text-dim)', fontStyle: 'italic', textAlign: 'center', padding: '4px' }}>
                 {tr('Zero active anomalies')}
               </div>
             ) : (
@@ -450,7 +450,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                   <div style={{ flex: 1, overflow: 'hidden' }}>
                     <span
                       style={{
-                        color: alert.severity === 'critical' ? '#ef476f' : alert.severity === 'warning' ? '#ffd166' : '#00e5ff',
+                        color: alert.severity === 'critical' ? 'var(--text-alert)' : alert.severity === 'warning' ? '#ffd166' : '#00e5ff',
                         fontWeight: 700,
                       }}
                     >
@@ -461,7 +461,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
                   <button
                     type="button"
                     onClick={() => dismissAlert(alert.id)}
-                    style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: 0 }}
                     title={tr('Dismiss alert')}
                   >
                     <X size={10} />
@@ -496,7 +496,7 @@ export const OperationsAnalyticsPanel: React.FC<OperationsAnalyticsPanelProps> =
             <button
               type="button"
               onClick={() => setSelectedApproach(null)}
-              style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
+              style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer' }}
             >
               <X size={12} />
             </button>

@@ -1,5 +1,9 @@
 # ClearWayAI Web Application (`apps/web`)
 
+## Kiểm thử trình duyệt
+
+Chạy `node apps/web/tests/traffic-routing.mjs --qa` từ gốc kho mã sau khi build. [T106](../../docs/v2/task-reports/T106.md) ghi lại môi trường, kịch bản, ảnh, số đo và các lỗi đang chặn phát hành.
+
 ## Ngôn ngữ giao diện / Interface language
 
 Tiếng Việt là mặc định. Nút **VI** và **EN** trên thanh tiêu đề hoặc trang Cài đặt đổi ngôn ngữ ngay trong phiên. Bản demo ngoại tuyến có danh sách chọn ngôn ngữ riêng. Việc chuyển ngôn ngữ giữ nguyên mốc phát, dữ liệu biểu mẫu và mã nhiệm vụ.

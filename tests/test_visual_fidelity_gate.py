@@ -5,6 +5,7 @@ and ensures the entire Phase B (Tasks 05-19) passes visual fidelity, responsiven
 and real-time 3D rendering budgets.
 """
 
+import json
 import os
 import re
 
@@ -24,7 +25,10 @@ def test_gate_1_topbar_global_navigation():
     assert "DEMO FIXTURE" in content
     assert "Host UTC" in content
     assert re.search(r">\s*4\s*<", content)
-    assert re.search(r">\s*OP\s*<", content)
+    # The operator badge is translated since the bilingual UI rollout.
+    assert re.search(r">\s*\{tr\(\'OP\'\)\}\s*<", content)
+    with open(os.path.join(WEB_SRC, "i18n", "vi.json"), encoding="utf-8") as catalog:
+        assert json.load(catalog)["OP"] == "ĐP"
 
 
 def test_gate_2_top_left_v2x_hardware():

@@ -204,7 +204,11 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
       // Periodically sample telemetry diagnostics (every ~10 frames)
       metricsTicker++;
       if (metricsTicker % 10 === 0) {
-        setRenderMs(parseFloat((performance.now() - startTime).toFixed(1)));
+        const frameMs = parseFloat((performance.now() - startTime).toFixed(1));
+        setRenderMs(frameMs);
+        renderer.domElement.dataset.frameMs = String(frameMs);
+        renderer.domElement.dataset.calls = String(renderer.info.render.calls);
+        renderer.domElement.dataset.triangles = String(renderer.info.render.triangles);
         setDrawCalls(renderer.info.render.calls);
         setTriangles(renderer.info.render.triangles);
         setCamMetrics(controller.getMetrics());
@@ -519,7 +523,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
               {tr('(Oak St. & 5th Ave — Mixed Traffic & Priority EV)')}
             </div>
 
-            <div style={{ fontSize: '0.66rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ fontSize: '0.66rem', color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ color: '#06d6a0' }}>● Three.js WebGL</span>
               <span>|</span>
               <span style={{ color: '#06d6a0', fontFamily: 'monospace', fontWeight: 600 }}>{fps} FPS</span>
@@ -589,7 +593,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#64748b',
+                      color: 'var(--text-dim)',
                       cursor: 'pointer',
                       padding: 0,
                     }}
@@ -600,28 +604,28 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.64rem' }}>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Speed:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Speed:')} </span>
                     <span style={{ color: '#06d6a0', fontWeight: 700, fontFamily: 'monospace' }}>
                       {selectedVehicle.speed_kmh} km/h
                     </span>
-                    <span style={{ color: '#64748b', fontSize: '0.60rem' }}>
+                    <span style={{ color: 'var(--text-dim)', fontSize: '0.60rem' }}>
                       {' '}({selectedVehicle.speed_ms.toFixed(1)} m/s)
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Lane:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Lane:')} </span>
                     <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>
                       {selectedVehicle.current_lane_id}
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Heading:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Heading:')} </span>
                     <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>
                       {Math.round(selectedVehicle.heading)}°
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Status:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Status:')} </span>
                     <span
                       style={{
                         color:
@@ -641,7 +645,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #1e293b', paddingTop: '4px' }}>
-                  <span style={{ fontSize: '0.60rem', color: '#64748b' }}>
+                  <span style={{ fontSize: '0.60rem', color: 'var(--text-dim)' }}>
                     {tr('Src:')} <span style={{ color: '#38bdf8' }}>{selectedVehicle.provenance}</span>
                   </span>
                   <button
@@ -697,7 +701,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   </div>
                   <button
                     onClick={() => setSelectedPole(null)}
-                    style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: 0 }}
                   >
                     <X size={12} />
                   </button>
@@ -709,7 +713,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', fontSize: '0.64rem' }}>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Vehicular:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Vehicular:')} </span>
                     <span
                       style={{
                         color:
@@ -726,7 +730,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                     </span>
                   </div>
                   <div>
-                    <span style={{ color: '#64748b' }}>{tr('Crosswalk:')} </span>
+                    <span style={{ color: 'var(--text-dim)' }}>{tr('Crosswalk:')} </span>
                     <span
                       style={{
                         color: selectedPole.pedestrianPhase === 'WALK' ? '#06d6a0' : '#ef4444',
@@ -742,7 +746,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   <span style={{ fontSize: '0.60rem', color: '#06d6a0' }}>
                     ✓ {tr(selectedPole.conflictFreeStatus)}
                   </span>
-                  <span style={{ fontSize: '0.60rem', color: '#64748b' }}>
+                  <span style={{ fontSize: '0.60rem', color: 'var(--text-dim)' }}>
                     {tr('Src:')} <span style={{ color: '#38bdf8' }}>{selectedPole.provenance}</span>
                   </span>
                 </div>
@@ -792,7 +796,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   </div>
                   <button
                     onClick={() => setSelectedCorridor(null)}
-                    style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: 0 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-dim)', cursor: 'pointer', padding: 0 }}
                   >
                     <X size={12} />
                   </button>
@@ -808,7 +812,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 {/* Node Progression Chain A–D */}
                 <div style={{ borderTop: '1px solid #1e293b', paddingTop: '4px', marginTop: '2px' }}>
-                  <div style={{ fontSize: '0.62rem', color: '#64748b', fontWeight: 600, marginBottom: '2px' }}>
+                  <div style={{ fontSize: '0.62rem', color: 'var(--text-dim)', fontWeight: 600, marginBottom: '2px' }}>
                     {tr('Corridor Intersections (A–D Chain):')}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -833,7 +837,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                         <span style={{ color: node.status === 'ACTIVE' ? '#00f5d4' : '#94a3b8' }}>
                           {tr(node.name)}
                         </span>
-                        <span style={{ color: node.status === 'ACTIVE' ? '#06d6a0' : '#64748b', fontWeight: 600 }}>
+                        <span style={{ color: node.status === 'ACTIVE' ? '#06d6a0' : 'var(--text-dim)', fontWeight: 600 }}>
                           {tr(node.phaseWindow)}
                         </span>
                       </div>
@@ -842,7 +846,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px solid #1e293b', paddingTop: '4px' }}>
-                  <span style={{ fontSize: '0.60rem', color: '#64748b' }}>
+                  <span style={{ fontSize: '0.60rem', color: 'var(--text-dim)' }}>
                     {tr('Lead:')} <strong style={{ color: '#f1f5f9' }}>{selectedCorridor.clearanceDistanceM}m</strong> ({selectedCorridor.preemptionLeadSec}s)
                   </span>
                   <span style={{ fontSize: '0.60rem', color: '#38bdf8' }}>
@@ -932,7 +936,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                 style={{
                   backgroundColor: cameraPreset === 'chase' ? 'rgba(239, 71, 111, 0.2)' : 'transparent',
                   border: cameraPreset === 'chase' ? '1px solid #ef476f' : '1px solid transparent',
-                  color: cameraPreset === 'chase' ? '#ef476f' : '#94a3b8',
+                  color: cameraPreset === 'chase' ? 'var(--text-alert)' : '#94a3b8',
                   borderRadius: '4px',
                   padding: '3px 8px',
                   fontSize: '0.68rem',
@@ -1045,7 +1049,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                 style={{
                   backgroundColor: cameraPreset === 'hospital' ? 'rgba(239, 71, 111, 0.2)' : 'transparent',
                   border: cameraPreset === 'hospital' ? '1px solid #ef476f' : '1px solid transparent',
-                  color: cameraPreset === 'hospital' ? '#ef476f' : '#94a3b8',
+                  color: cameraPreset === 'hospital' ? 'var(--text-alert)' : '#94a3b8',
                   borderRadius: '4px',
                   padding: '3px 6px',
                   fontSize: '0.64rem',
@@ -1213,7 +1217,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('vehicles')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicles ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicles ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.vehicles && <Check size={10} color="#00e5ff" />}
@@ -1223,7 +1227,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('vehicleBadges')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicleBadges ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicleBadges ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.vehicleBadges && <Check size={10} color="#00e5ff" />}
@@ -1233,7 +1237,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('trafficSignals')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.trafficSignals ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.trafficSignals ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.trafficSignals && <Check size={10} color="#00e5ff" />}
@@ -1243,7 +1247,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('pedestrians')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.pedestrians ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.pedestrians ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.pedestrians && <Check size={10} color="#00e5ff" />}
@@ -1253,7 +1257,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('corridor')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.corridor ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.corridor ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.corridor && <Check size={10} color="#00e5ff" />}
@@ -1263,7 +1267,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('flowArrows')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.flowArrows ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.flowArrows ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.flowArrows && <Check size={10} color="#00e5ff" />}
@@ -1273,7 +1277,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('conflictZone')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.conflictZone ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.conflictZone ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.conflictZone && <Check size={10} color="#00e5ff" />}
@@ -1283,7 +1287,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('sensorFootprints')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.sensorFootprints ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.sensorFootprints ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.sensorFootprints && <Check size={10} color="#00e5ff" />}
@@ -1293,7 +1297,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('queueHotspots')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.queueHotspots ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.queueHotspots ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.queueHotspots && <Check size={10} color="#00e5ff" />}
@@ -1303,7 +1307,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('vehicleCallouts')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicleCallouts ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.vehicleCallouts ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.vehicleCallouts && <Check size={10} color="#00e5ff" />}
@@ -1313,7 +1317,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('buildings')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.buildings ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.buildings ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.buildings && <Check size={10} color="#00e5ff" />}
@@ -1323,7 +1327,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('streetFurniture')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.streetFurniture ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.streetFurniture ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.streetFurniture && <Check size={10} color="#00e5ff" />}
@@ -1333,7 +1337,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('trees')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.trees ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.trees ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.trees && <Check size={10} color="#00e5ff" />}
@@ -1345,7 +1349,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('roadMarkings')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.roadMarkings ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.roadMarkings ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.roadMarkings && <Check size={10} color="#00e5ff" />}
@@ -1355,7 +1359,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('crosswalks')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.crosswalks ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.crosswalks ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.crosswalks && <Check size={10} color="#00e5ff" />}
@@ -1365,7 +1369,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
 
                 <label
                   onClick={() => handleToggleLayer('sidewalks')}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.sidewalks ? '#00e5ff' : '#64748b' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: layers.sidewalks ? '#00e5ff' : 'var(--text-dim)' }}
                 >
                   <div style={{ width: '12px', height: '12px', border: '1px solid #1b2f5b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {layers.sidewalks && <Check size={10} color="#00e5ff" />}
@@ -1384,7 +1388,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
                   borderRadius: '4px',
                   padding: '2px 8px',
                   fontSize: '0.62rem',
-                  color: '#64748b',
+                  color: 'var(--text-dim)',
                   fontFamily: 'monospace',
                 }}
               >
@@ -1473,7 +1477,7 @@ export const DigitalTwinCanvas: React.FC<DigitalTwinCanvasProps> = ({
               <ShieldCheck size={14} color="#06d6a0" />
               <span style={{ color: '#06d6a0', fontWeight: 600 }}>{tr('Safety Interlock ACTIVE')}</span>
             </div>
-            <span style={{ color: '#64748b' }}>|</span>
+            <span style={{ color: 'var(--text-dim)' }}>|</span>
             <span style={{ color: '#94a3b8', fontSize: '0.68rem' }}>
               {tr('SIMULATION ONLY (No live physical actuator)')}
             </span>

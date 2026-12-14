@@ -8,6 +8,7 @@ and snapshot inspection.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, status
@@ -36,6 +37,24 @@ router = APIRouter(prefix="/api/v1/simulations", tags=["Replay & Snapshots"])
 
 # In-memory ReplayController instances keyed by simulation_id
 _active_replays: dict[str, ReplayController] = {}
+REPLAY_DIRECTORY = Path(__file__).resolve().parents[4] / ".clearway" / "replays"
+
+
+def _read_local_replay(name: str) -> list[TelemetrySnapshotSchema]:
+    """Only read operator-provisioned JSONL files in the local replay directory."""
+    if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,119}\.jsonl", name):
+        raise HTTPException(status_code=422, detail="Invalid replay filename")
+    try:
+        directory = REPLAY_DIRECTORY.resolve()
+        path = (directory / name).resolve(strict=True)
+        if path.parent != directory or not path.is_file():
+            raise ValueError("Invalid replay")
+        snapshots = SnapshotExporter.load_jsonl(path)
+        if not snapshots:
+            raise ValueError("Empty replay")
+        return snapshots
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=422, detail="Invalid or unavailable replay") from exc
 
 
 def _get_active_replay_or_404(simulation_id: str) -> ReplayController:
@@ -85,9 +104,7 @@ def load_replay(
 
     # 2. If no DB snapshots and file path provided, load JSONL file
     if not snapshots and req.log_path:
-        path = Path(req.log_path)
-        if path.exists():
-            snapshots = SnapshotExporter.load_jsonl(path)
+        snapshots = _read_local_replay(req.log_path)
 
     # 3. If still empty, generate synthetic demo baseline snapshots for playback testing
     if not snapshots:

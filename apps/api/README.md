@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[T106](../../docs/v2/task-reports/T106.md) limits each WebSocket send to two seconds. Reconnect after close code 1013 to get current data. Use `node_id` and `vehicle_id` for telemetry filters. For V1 file replay, place a trusted JSONL file in `.clearway/replays/` at the repository root and send its filename alone as `log_path`. Database snapshots still take precedence.
+
 The [T103 shadow pilot](../../docs/v2/shadow-pilot.md) exposes GET-only aggregate feeds. Inspect `/api/v2/shadow/status` locally without contacting a provider. Observation requires server mode OBSERVE, separate signed access, an approved session and scoped provider credentials. The default pilot is BLOCKED_EXTERNAL. Run `python -m pytest tests/test_shadow_pilot_v2.py` from the repository root for the offline exercise.
 
 The [camera wall contract](../../docs/v2/api.md#camera-wall) adds optional public metadata to the registry. Set `public_lat` and `public_lon` together only for publishable coordinates. Use `public_page` for an approved HTTPS information page. Keep the acquisition URL and credentials private. Draft ROI validation leaves the reviewed calibration unchanged.

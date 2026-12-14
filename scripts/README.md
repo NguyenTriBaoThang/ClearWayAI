@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+Run `python scripts/system_qa.py --secrets` to check Git worktree text files without printing matching values. Follow [T106](../docs/v2/task-reports/T106.md) to collect test XML, browser screenshots and package audits. Run `python scripts/system_qa.py` to combine these into `.clearway/t106/results.json`. Review the failed checks before release.
+
 Run `python -m scripts.camera_source_report` to print [T88 offline metadata](../docs/v2/camera-source-report.md). An optional `--output` path saves JSON. This script never loads deployment grants or exports images.
 
 Run `python scripts/check_progress.py` to check the [86-task review](../docs/v2/completion-matrix.md) against recorded results. Add `--junit path/to/results.xml` to use fresh pytest evidence. Missing evidence and failing tests return exit code 1. Add `--strict` to fail on outstanding review gaps as well. The command never changes task status.

@@ -240,7 +240,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
       badge={
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <StatusPill label="Split Timing" variant="amber" size="xs" />
-          <span style={{ fontSize: '0.64rem', color: '#64748b', fontFamily: 'monospace' }}>
+          <span style={{ fontSize: '0.64rem', color: 'var(--text-dim)', fontFamily: 'monospace' }}>
             {tr('Cycle:')} <strong style={{ color: '#00f5d4' }}>120s</strong> ({cycleElapsed}s)
           </span>
         </div>
@@ -252,7 +252,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
           title={preemptionActive ? tr('Disable Emergency Pre-emption') : tr('Trigger AMB-339 Corridor Pre-emption')}
           style={{
             background: preemptionActive ? 'rgba(239, 71, 111, 0.25)' : 'rgba(15, 23, 42, 0.6)',
-            color: preemptionActive ? '#ef476f' : '#94a3b8',
+            color: preemptionActive ? 'var(--text-alert)' : '#94a3b8',
             border: `1px solid ${preemptionActive ? '#ef476f' : '#1e293b'}`,
             borderRadius: '4px',
             padding: '2px 6px',
@@ -264,7 +264,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
             fontWeight: 600,
           }}
         >
-          <Flame size={11} color={preemptionActive ? '#ef476f' : '#64748b'} />
+          <Flame size={11} color={preemptionActive ? 'var(--text-alert)' : 'var(--text-dim)'} />
           {preemptionActive ? tr('Pre-empt ON') : tr('Test Pre-empt')}
         </button>
       }
@@ -294,7 +294,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
               border: '1px solid rgba(239, 71, 111, 0.4)',
               borderRadius: '4px',
               fontSize: '0.65rem',
-              color: '#ef476f',
+              color: 'var(--text-alert)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -313,7 +313,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
             <thead>
               <tr style={{ color: '#94a3b8', borderBottom: '1px solid #1b2f5b', fontSize: '0.64rem' }}>
                 <th style={{ padding: '3px 4px', fontWeight: 500 }}>{tr('Approach')}</th>
-                <th style={{ padding: '3px 4px', color: '#ef476f', textAlign: 'center', fontWeight: 600 }}>{tr('Red')}</th>
+                <th style={{ padding: '3px 4px', color: 'var(--text-alert)', textAlign: 'center', fontWeight: 600 }}>{tr('Red')}</th>
                 <th style={{ padding: '3px 4px', color: '#ffd166', textAlign: 'center', fontWeight: 600 }}>{tr('Yellow')}</th>
                 <th style={{ padding: '3px 4px', color: '#06d6a0', textAlign: 'center', fontWeight: 600 }}>{tr('Green')}</th>
                 <th style={{ padding: '3px 4px', textAlign: 'center', fontWeight: 500 }}>{tr('Cycle')}</th>
@@ -389,7 +389,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
                       style={{
                         padding: '4px 3px',
                         textAlign: 'center',
-                        color: app.current_phase === 'red' ? '#ef476f' : '#64748b',
+                        color: app.current_phase === 'red' ? 'var(--text-alert)' : 'var(--text-dim)',
                         fontFamily: 'monospace',
                         fontWeight: 700,
                       }}
@@ -402,7 +402,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
                       style={{
                         padding: '4px 3px',
                         textAlign: 'center',
-                        color: app.current_phase === 'yellow' ? '#ffd166' : '#64748b',
+                        color: app.current_phase === 'yellow' ? '#ffd166' : 'var(--text-dim)',
                         fontFamily: 'monospace',
                         fontWeight: 700,
                       }}
@@ -415,7 +415,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
                       style={{
                         padding: '4px 3px',
                         textAlign: 'center',
-                        color: app.current_phase === 'green' ? '#06d6a0' : '#64748b',
+                        color: app.current_phase === 'green' ? '#06d6a0' : 'var(--text-dim)',
                         fontFamily: 'monospace',
                         fontWeight: 700,
                       }}
@@ -484,7 +484,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <Sliders size={12} color="#00f5d4" />
                 <span style={{ fontWeight: 700, color: '#f1f5f9' }}>{tr(selectedApproach.name)}</span>
-                <span style={{ color: '#64748b', fontFamily: 'monospace' }}>({tr(selectedApproach.nemaPhase)})</span>
+                <span style={{ color: 'var(--text-dim)', fontFamily: 'monospace' }}>({tr(selectedApproach.nemaPhase)})</span>
               </div>
               <button
                 type="button"
@@ -510,24 +510,24 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
               }}
             >
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Min/Max Green:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Min/Max Green:')} </span>
                 <span style={{ color: '#06d6a0', fontFamily: 'monospace' }}>
                   {selectedApproach.minGreenSec}s / {selectedApproach.maxGreenSec}s
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Yellow / Red Clr:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Yellow / Red Clr:')} </span>
                 <span style={{ color: '#ffd166', fontFamily: 'monospace' }}>
                   {selectedApproach.yellowChangeSec}s / {selectedApproach.redClearanceSec}s
                 </span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>{tr('Ped Walk / Clr:')} </span>
+                <span style={{ color: 'var(--text-dim)' }}>{tr('Ped Walk / Clr:')} </span>
                 <span style={{ color: '#38bdf8', fontFamily: 'monospace' }}>
                   {selectedApproach.pedestrianWalkSec}s / {selectedApproach.pedestrianClearSec}s
                 </span>
               </div>
-              <div style={{ gridColumn: 'span 3', color: '#64748b' }}>
+              <div style={{ gridColumn: 'span 3', color: 'var(--text-dim)' }}>
                 <span>{tr('Detectors:')} </span>
                 <span style={{ color: '#f1f5f9', fontFamily: 'monospace' }}>{tr(selectedApproach.detectorStatus)}</span>
               </div>
@@ -546,7 +546,7 @@ export const PhaseTimingPanel: React.FC<PhaseTimingPanelProps> = ({
             borderRadius: '4px',
             border: '1px solid #162547',
             fontSize: '0.62rem',
-            color: '#64748b',
+            color: 'var(--text-dim)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

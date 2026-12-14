@@ -392,7 +392,12 @@ class SafetyAuditResponse(BaseModel):
 class ReplayLoadRequest(BaseModel):
     """Request payload to load recorded simulation snapshots into replay buffer."""
 
-    log_path: str | None = None
+    log_path: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=126,
+        description="JSONL filename provisioned in .clearway/replays",
+    )
     start_time: float | None = None
     end_time: float | None = None
     limit: int = Field(default=1000, ge=1, le=50000)

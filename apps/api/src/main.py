@@ -23,7 +23,7 @@ from apps.api.src.routers.command_center import router as command_router
 from apps.api.src.routers.dispatch import readiness_router
 from apps.api.src.routers.shadow import router as shadow_router
 from apps.api.src.schemas import HealthResponse, ModuleStatus, SystemStatusResponse, utc_now
-from apps.api.src.websocket import ws_manager
+from apps.api.src.websocket import send_bounded, ws_manager
 
 app = FastAPI(
     lifespan=dispatch_lifespan,
@@ -70,7 +70,7 @@ async def websocket_simulation_endpoint(websocket: WebSocket, simulation_id: str
         while True:
             data = await websocket.receive_json()
             response = await ws_manager.handle_client_message(websocket, simulation_id, data)
-            await websocket.send_json(response)
+            await send_bounded(websocket, response)
     except (WebSocketDisconnect, RuntimeError):
         await ws_manager.disconnect(websocket, channel=simulation_id)
     except Exception:
@@ -85,7 +85,7 @@ async def websocket_telemetry_endpoint(websocket: WebSocket):
         while True:
             data = await websocket.receive_json()
             response = await ws_manager.handle_client_message(websocket, "telemetry", data)
-            await websocket.send_json(response)
+            await send_bounded(websocket, response)
     except (WebSocketDisconnect, RuntimeError):
         await ws_manager.disconnect(websocket, channel="telemetry")
     except Exception:

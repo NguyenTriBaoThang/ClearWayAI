@@ -123,7 +123,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             gap: '4px',
             backgroundColor: isRunning ? 'rgba(239, 71, 111, 0.2)' : 'rgba(6, 214, 160, 0.2)',
             border: `1px solid ${isRunning ? '#ef476f' : '#06d6a0'}`,
-            color: isRunning ? '#ef476f' : '#06d6a0',
+            color: isRunning ? 'var(--text-alert)' : '#06d6a0',
             borderRadius: '4px',
             padding: '4px 8px',
             cursor: 'pointer',
@@ -147,7 +147,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             gap: '3px',
             backgroundColor: isRunning ? 'rgba(30, 41, 59, 0.4)' : 'rgba(0, 229, 255, 0.15)',
             border: `1px solid ${isRunning ? '#334155' : '#00e5ff'}`,
-            color: isRunning ? '#64748b' : '#00e5ff',
+            color: isRunning ? 'var(--text-dim)' : '#00e5ff',
             borderRadius: '4px',
             padding: '4px 7px',
             cursor: isRunning ? 'not-allowed' : 'pointer',
@@ -220,15 +220,16 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
           }}
         >
           <Clock size={12} color="#00e5ff" />
-          <span style={{ color: '#64748b', fontSize: '0.62rem' }}>{tr('SIM:')}</span>
+          <span style={{ color: 'var(--text-dim)', fontSize: '0.62rem' }}>{tr('SIM:')}</span>
           <span style={{ color: '#00f5d4', fontWeight: 700, fontSize: '0.78rem' }}>{tr(timeFormatted)}</span>
-          <span style={{ color: '#64748b', fontSize: '0.58rem' }}>{blocked ? tr('Blocked') : tr('Demo')}</span>
+          <span style={{ color: 'var(--text-dim)', fontSize: '0.58rem' }}>{blocked ? tr('Blocked') : tr('Demo')}</span>
         </div>
 
         {/* Scenario Selector Dropdown */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span style={{ fontSize: '0.64rem', color: '#64748b' }}>{tr('Scenario:')}</span>
+          <span style={{ fontSize: '0.64rem', color: 'var(--text-dim)' }}>{tr('Scenario:')}</span>
           <select
+            aria-label={tr('Scenario:')}
             value={scenario}
             onChange={handleScenarioChange}
             style={{
@@ -284,7 +285,7 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({
             gap: '4px',
             backgroundColor: 'rgba(239, 71, 111, 0.18)',
             border: '1px solid #ef476f',
-            color: '#ef476f',
+            color: 'var(--text-alert)',
             borderRadius: '4px',
             padding: '4px 8px',
             cursor: 'pointer',

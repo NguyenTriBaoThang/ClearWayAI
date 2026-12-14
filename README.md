@@ -7,6 +7,8 @@
 [![CI](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml)
 [Tiến độ V2](docs/v2/COMPLETION_MATRIX.md) · [Thay đổi](CHANGELOG.md) · [Giới hạn vận hành](docs/v2/safety.md) · [MIT](LICENSE)
 
+**Kiểm thử hệ thống T106** — [Báo cáo, ảnh và số đo](docs/v2/task-reports/T106.md). Các hành trình mô phỏng trên trình duyệt đã qua. Phát hành **BLOCKED** do còn lỗi P0, hiệu năng 3D dưới ngưỡng và cảnh báo phụ thuộc.
+
 **Đánh giá cuối T105** — [Kết quả so sánh B0–B6](docs/v2/task-reports/T105.md) trên cùng nhu cầu, tuyến và seed SUMO. Báo cáo tách riêng các ca đổi tuyến và giới hạn đối chiếu với dữ liệu thực địa.
 
 **PPO có ràng buộc T104** — [Báo cáo, đường học và hướng dẫn chạy lại](docs/v2/task-reports/T104.md). Ba mô hình được huấn luyện trên CPU từ các nhánh SUMO đã kiểm tra. PPO bằng điểm T94 trên tám ca kiểm thử. Dự án giữ bộ tối ưu hiện tại.

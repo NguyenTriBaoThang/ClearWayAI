@@ -49,4 +49,5 @@
 | **T103** | READ-ONLY EXTERNAL ADAPTERS & SHADOW PILOT | G | T88, T98, T99, T102 | **PASS** (contracts, capability checks and mock integration), field pilot **BLOCKED_EXTERNAL** | [T103.md](task-reports/T103.md) |
 | **T104** | CONSTRAINED PPO IN SUMO | G | T91, T94, T97, T98 | **PASS** (CPU training, safety masks, resume and held-out comparison), joint optimizer retained | [T104.md](task-reports/T104.md) |
 | **T105** | FINAL PAIRED BENCHMARK & SIM-TO-REAL VALIDATION | G | T83, T90, T91, T94, T95, T97, T104 | **PASS** (paired B0–B6 in SUMO), field comparison **BLOCKED_EXTERNAL** | [T105.md](task-reports/T105.md) |
-| **T106–T110** | Digital Twin, QA & Final Release | G–H | See task plan | PENDING | — |
+| **T106** | FULL SYSTEM QA | G | T98, T100, T101, T102, T103, T105 | **FAIL** · E2E passed, release **BLOCKED** by open P0s, rendering and dependency findings | [T106.md](task-reports/T106.md) |
+| **T107–T110** | Integrated Demo & Final Release | H | See task plan | PENDING | — |

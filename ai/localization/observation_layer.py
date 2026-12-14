@@ -34,7 +34,7 @@ def ground_layer(
         if obs.captured_at and obs.captured_at.tzinfo
         else None
     )
-    layer = {
+    layer: dict = {
         "status": "BLOCKED_DATA",
         "clock_s": stamp,
         "tracks": [],
@@ -85,8 +85,8 @@ def ground_layer(
     for track in obs.trajectories or []:
         if not track.points or track.points[-1][0] != stamp:
             continue
-        contacts = []
-        times = []
+        contacts: list[np.ndarray] = []
+        times: list[float] = []
         for time, u, v in reversed(track.points):
             if (
                 not all(math.isfinite(value) for value in (time, u, v))
@@ -95,7 +95,7 @@ def ground_layer(
                 or (times and not 0 < times[-1] - time <= 0.200001)
             ):
                 break
-            pixel = np.clip([u, v] * size - 0.5, 0, size - 1)
+            pixel = np.clip(np.asarray([u, v]) * size - 0.5, 0, size - 1)
             if not _visible(mask, contacts[-1] if contacts else pixel, pixel):
                 break
             contacts.append(pixel)

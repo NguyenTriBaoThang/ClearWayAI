@@ -121,6 +121,10 @@ def retry_delay(value: str | None) -> float:
 
 
 def decode_image(data: bytes, fmt: str) -> Image.Image:
+    # Reject unrelated formats before third-party Pillow hooks try optional codecs.
+    signatures = {"JPEG": b"\xff\xd8\xff", "PNG": b"\x89PNG\r\n\x1a\n"}
+    if fmt not in signatures or not data.startswith(signatures[fmt]):
+        raise SourceError("INVALID_IMAGE")
     try:
         with Image.open(io.BytesIO(data), formats=[fmt]) as image:
             if image.width * image.height > 4_194_304:
@@ -128,7 +132,7 @@ def decode_image(data: bytes, fmt: str) -> Image.Image:
             image.verify()
         with Image.open(io.BytesIO(data), formats=[fmt]) as image:
             return image.convert("RGB")
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
+    except (OSError, SyntaxError, ValueError, ImportError, Image.DecompressionBombError) as exc:
         raise SourceError("INVALID_IMAGE") from exc
 
 

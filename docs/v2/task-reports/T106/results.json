@@ -1,0 +1,480 @@
+{
+  "regression": {
+    "regression-final": {
+      "total": 912,
+      "passed": 911,
+      "skipped": 0,
+      "failed": [
+        "test_markdown_relative_links_integrity"
+      ]
+    },
+    "regression-targeted": {
+      "total": 140,
+      "passed": 140,
+      "skipped": 0,
+      "failed": []
+    },
+    "regression": {
+      "total": 907,
+      "passed": 904,
+      "skipped": 0,
+      "failed": [
+        "test_invalid_or_unavailable_source[200-invalid-image/jpeg-INVALID_IMAGE]",
+        "test_ruff_linter_zero_errors",
+        "test_gate_1_topbar_global_navigation"
+      ]
+    }
+  },
+  "dashboard": {
+    "width": 1254,
+    "height": 1254,
+    "changed_percent": 100.0,
+    "rgb_mae": 49.908
+  },
+  "browser": {
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-7200U CPU @ 2.50GHz",
+    "logicalCpus": 4,
+    "ramGiB": 11.9,
+    "browser": "158.0.8127.108",
+    "playwright": "1.65.1",
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "canvasWidth": 1366,
+        "canvasHeight": 438,
+        "lang": "vi"
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "overflow": 0,
+        "canvasWidth": 1846,
+        "canvasHeight": 522,
+        "lang": "vi"
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "canvasWidth": 316,
+        "canvasHeight": 422,
+        "lang": "vi"
+      },
+      {
+        "width": 1254,
+        "height": 1254,
+        "overflow": 0,
+        "canvasWidth": 1180,
+        "canvasHeight": 438,
+        "lang": "vi"
+      }
+    ],
+    "api": {
+      "/health": {
+        "samples_ms": [
+          11.25,
+          34.57,
+          16.63,
+          32.66,
+          9.04,
+          7.09,
+          14.88,
+          23.77,
+          17.21,
+          13.09,
+          15.07,
+          4.59,
+          10.43,
+          4.59,
+          12.09,
+          14.78,
+          17.96,
+          6.36,
+          7.53,
+          18.85,
+          13.94,
+          5.15,
+          11.27,
+          13.69,
+          16.15,
+          14.57,
+          6.31,
+          8.87,
+          16.04,
+          14.67
+        ],
+        "p95_ms": 32.66
+      },
+      "/api/v2/dispatch/console?mode=OBSERVE": {
+        "samples_ms": [
+          15.22,
+          14.96,
+          16.92,
+          15.89,
+          18.56,
+          11.72,
+          16.71,
+          14.44,
+          13.42,
+          7.92,
+          8.78,
+          14.99,
+          15.62,
+          16.83,
+          15.24,
+          5.3,
+          9.08,
+          15.26,
+          16.72,
+          28.51,
+          11.14,
+          9.66,
+          5.18,
+          6.88,
+          25.72,
+          13.03,
+          17.56,
+          8.9,
+          14.29,
+          19.82
+        ],
+        "p95_ms": 25.72
+      },
+      "/api/v2/cameras": {
+        "samples_ms": [
+          20.65,
+          15.13,
+          17.62,
+          9.71,
+          22.55,
+          14.37,
+          16.07,
+          15.67,
+          19.83,
+          11.15,
+          16.02,
+          14.37,
+          16.02,
+          7.07,
+          6.74,
+          7.59,
+          8.57,
+          21.61,
+          9.35,
+          17.32,
+          14.03,
+          16.77,
+          7.8,
+          24.51,
+          14.05,
+          17.77,
+          18.91,
+          16.6,
+          12.39,
+          5.81
+        ],
+        "p95_ms": 22.55
+      },
+      "/api/v2/shadow/status": {
+        "samples_ms": [
+          18.01,
+          14.23,
+          15.98,
+          16.52,
+          4.26,
+          12.22,
+          17.96,
+          13.12,
+          14.38,
+          5.31,
+          11.54,
+          15.69,
+          22.11,
+          5.23,
+          14.66,
+          18.42,
+          5.49,
+          9.85,
+          15.55,
+          5.16,
+          3.97,
+          4.05,
+          18.84,
+          4.04,
+          10.45,
+          16.05,
+          15.66,
+          18.66,
+          4.38,
+          7.34
+        ],
+        "p95_ms": 18.84
+      }
+    },
+    "render": {
+      "renderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "seconds": 10.006100000023842,
+      "frames": 150,
+      "fps": 14.99,
+      "samples": [
+        {
+          "cpuRenderMs": 26.2,
+          "calls": 720,
+          "triangles": 26494
+        },
+        {
+          "cpuRenderMs": 27.3,
+          "calls": 714,
+          "triangles": 26506
+        },
+        {
+          "cpuRenderMs": 27.2,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 25.8,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 24.6,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 41,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 24.5,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 120.3,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 30.9,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 21.7,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 30.4,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 32.9,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 21.9,
+          "calls": 710,
+          "triangles": 26224
+        },
+        {
+          "cpuRenderMs": 35.3,
+          "calls": 713,
+          "triangles": 26504
+        },
+        {
+          "cpuRenderMs": 25.2,
+          "calls": 713,
+          "triangles": 26504
+        }
+      ]
+    },
+    "accessibility": {
+      "version": "4.10.3",
+      "passes": 29,
+      "manual": 1,
+      "violations": []
+    },
+    "staleCamera": "UNKNOWN_WITHOUT_PREVIEW"
+  },
+  "render_checks": {
+    "limits": {
+      "target_fps": 60,
+      "min_acceptable_fps": 55,
+      "max_frame_render_ms": 8.0,
+      "max_draw_calls": 60,
+      "max_triangles": 25000
+    },
+    "measured": {
+      "min_acceptable_fps": 14.99,
+      "max_frame_render_ms": 120.3,
+      "max_draw_calls": 720,
+      "max_triangles": 26506
+    },
+    "failed": [
+      "min_acceptable_fps",
+      "max_frame_render_ms",
+      "max_draw_calls",
+      "max_triangles"
+    ]
+  },
+  "journey": {
+    "multiEV": true,
+    "reroute": true,
+    "scene": true,
+    "hospital": true,
+    "recovery": true,
+    "cancelled": true,
+    "errors": []
+  },
+  "api_process": {
+    "scope": "uvicorn PID only, 100% = one logical CPU",
+    "samples": 113,
+    "seconds": 31.26,
+    "cpu_percent": 3.9,
+    "peak_rss_mib": 207.83
+  },
+  "pnpm": {
+    "info": 0,
+    "low": 1,
+    "moderate": 10,
+    "high": 2,
+    "critical": 0
+  },
+  "advisories": [
+    {
+      "module_name": "esbuild",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-67mh-4wv8-2f99",
+      "patched_versions": ">=0.25.0",
+      "versions": [
+        "0.21.5"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-4w7w-66w2-5vf9",
+      "patched_versions": ">=6.4.2",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-v6wh-96g9-6wx3",
+      "patched_versions": ">=6.4.3",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "react-router",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-wrjc-x8rr-h8h6",
+      "patched_versions": ">=7.18.0",
+      "versions": [
+        "6.30.6"
+      ]
+    },
+    {
+      "module_name": "react-router",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-337j-9hxr-rhxg",
+      "patched_versions": ">=7.18.0",
+      "versions": [
+        "6.30.6"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-698v-4r3x-3vcv",
+      "patched_versions": ">=6.4.4",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-r825-w8mm-5pxw",
+      "patched_versions": ">=6.4.4",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "high",
+      "github_advisory_id": "GHSA-587h-7wmj-h5pm",
+      "patched_versions": ">=6.4.4",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "low",
+      "github_advisory_id": "GHSA-9jrq-w75r-8gcw",
+      "patched_versions": ">=6.4.4",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-rq7h-c2jc-7f22",
+      "patched_versions": ">=6.4.4",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-fx2h-pf6j-xcff",
+      "patched_versions": ">=6.4.3",
+      "versions": [
+        "5.4.21"
+      ]
+    },
+    {
+      "module_name": "react-router",
+      "severity": "moderate",
+      "github_advisory_id": "GHSA-7m2v-44vx-v55w",
+      "patched_versions": ">=7.18.3",
+      "versions": [
+        "6.30.6"
+      ]
+    },
+    {
+      "module_name": "react-router",
+      "severity": "high",
+      "github_advisory_id": "GHSA-x8j4-g9rr-8j87",
+      "patched_versions": ">=7.18.3",
+      "versions": [
+        "6.30.6"
+      ]
+    }
+  ],
+  "pip_audit": {
+    "checked": 52,
+    "findings": 0
+  },
+  "secret_scan": {
+    "text_files": 778,
+    "findings": []
+  }
+}

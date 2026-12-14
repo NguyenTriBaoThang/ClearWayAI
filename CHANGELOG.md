@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [T106 system QA](docs/v2/task-reports/T106.md) with local browser scenarios, accessibility results, dependency findings and rendering measurements. Fixed camera decoding, subscription filters, slow WebSocket clients and dashboard contrast. V1 file replay now accepts only JSONL filenames under `.clearway/replays/`. Release remains blocked.
+
 - Added the [T105 paired SUMO benchmark](docs/v2/task-reports/T105.md) with frozen PPO, motorcycle demand, blocked exits, missing camera evidence, multiple EVs and separate compliance and rerouting analyses. Includes per-leg records, paired intervals and effect sizes. Field validation remains blocked.
 
 - Added [T104 masked PPO](docs/v2/task-reports/T104.md) with audited SUMO branches, Gymnasium replay, resumable CPU training and held-out comparisons. Corrected the actor and entropy gradients in the shared NumPy trainer. The joint optimizer remains the reference controller.

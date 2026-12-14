@@ -286,9 +286,9 @@ def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> 
             if time.monotonic() - started >= 5 or now < state.valid_until <= time.time():
                 raise TimeoutError("Late planner result")
         except (TimeoutError, OSError) as exc:
-            reason = "MODEL_TIMEOUT" if isinstance(exc, TimeoutError) else "SOLVER_UNAVAILABLE"
-            withdraw(mid, reason, now)
-            raise HTTPException(503, reason) from exc
+            failure = "MODEL_TIMEOUT" if isinstance(exc, TimeoutError) else "SOLVER_UNAVAILABLE"
+            withdraw(mid, failure, now)
+            raise HTTPException(503, failure) from exc
         gps = mission.current_gps
         fresh = (
             gps
@@ -314,7 +314,10 @@ def refresh_plan(mission: DispatchMissionV2, event: PlanEvent | None = None) -> 
             elif event and event.event_seq > previous:
                 faults.pop(mid, None)
         elif (
-            fresh and gps.timestamp >= mission.reconciled_at and faults.get(mid) == "SERVER_RESTART"
+            gps is not None
+            and fresh
+            and gps.timestamp >= mission.reconciled_at
+            and faults.get(mid) == "SERVER_RESTART"
         ):
             faults.pop(mid, None)
         if mission.inactive_leg_reason(now) in {"CLOSED", "CANCELLED"}:
