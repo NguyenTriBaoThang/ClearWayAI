@@ -96,3 +96,6 @@ summary.xml
 queue.xml
 simulation/output/*
 !simulation/output/.gitkeep
+
+# Local mission journal (contains simulation coordinates and operator audit history)
+.clearway/

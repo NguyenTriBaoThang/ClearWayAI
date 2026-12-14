@@ -1,4 +1,13 @@
 {
+  "Priority suspended": "Tạm ngừng ưu tiên",
+  "Select the current junction and check position before continuing.": "Chọn nút giao hiện tại rồi nhấn Kiểm tra vị trí để tiếp tục.",
+  "SERVER_RESTART": "Máy chủ đã khởi động lại",
+  "WS_DISCONNECTED": "Đã ngắt kết nối luồng nhiệm vụ",
+  "WRITE_ABORTED": "Không lưu được cập nhật nhiệm vụ",
+  "MODEL_TIMEOUT": "Dự báo quá thời gian chờ",
+  "SOLVER_UNAVAILABLE": "Bộ tối ưu không khả dụng",
+  "SENSOR_INCONSISTENCY": "Dữ liệu cảm biến mâu thuẫn",
+  "CAMERA_STALE": "Ảnh camera đã cũ hoặc không khả dụng",
   "SINGLE": "MỘT NÚT",
   "GRAPH_FREE_FLOW": "Ước tính theo tuyến thông thoáng",
   "GRAPH_FREE_FLOW+GPS_SPEED": "Tuyến thông thoáng và tốc độ GPS",

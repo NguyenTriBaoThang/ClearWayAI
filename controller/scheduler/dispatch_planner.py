@@ -43,6 +43,7 @@ class SideQueue(Record):
 
 
 class PlanEvent(ForecastRequest):
+    issued_at: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
     feeder_studies: dict[str, FeederStudy] = Field(default_factory=dict, max_length=100)
     readiness: dict[str, SegmentObservation] = Field(default_factory=dict, max_length=100)
     advisory_alternatives: dict[str, AlternativeObservation] = Field(
@@ -54,6 +55,24 @@ class PlanEvent(ForecastRequest):
     ttl_s: Annotated[float, Field(gt=0, le=30)] = 10
     side_queues: dict[str, SideQueue] = Field(default_factory=dict, max_length=100)
     downstream: dict[str, ExitWindow] = Field(default_factory=dict, max_length=100)
+
+    def predates(self, cutoff: float) -> bool:
+        """A newly signed envelope cannot make pre-restart observations fresh again."""
+
+        def stale(sample):
+            if isinstance(sample, dict):
+                return any(
+                    (
+                        key in {"observed_at", "timestamp", "service_start_at"}
+                        and isinstance(value, (int, float))
+                        and value < cutoff
+                    )
+                    or stale(value)
+                    for key, value in sample.items()
+                )
+            return isinstance(sample, list) and any(stale(value) for value in sample)
+
+        return cutoff > 0 and stale(self.model_dump())
 
 
 @dataclass
@@ -150,6 +169,7 @@ class DispatchPlanner:
                         roles[eid].append(role)
         plan = MissionPlan(
             route_id=route_id,
+            passed=mission.passed_edges.copy() if mission.checkpoint_route == route_id else set(),
             version=version,
             path=list(path),
             roles=roles,
@@ -333,7 +353,16 @@ class DispatchPlanner:
         control_enabled: bool = True,
     ) -> dict:
         with self.lock:
-            return self._refresh(mission, reservation, now, event, camera_read, control_enabled)
+            result = self._refresh(mission, reservation, now, event, camera_read, control_enabled)
+            state = self.plans[mission.mission_id]
+            if state.route_id:
+                if mission.checkpoint_route != state.route_id:
+                    mission.checkpoint_route = state.route_id
+                    mission.last_event_seq = 0
+                if state.event:
+                    mission.last_event_seq = state.event.event_seq
+                mission.passed_edges = state.passed.copy()
+            return result
 
     def _refresh(self, mission, reservation, now, event, camera_read, control_enabled):
         mid = mission.mission_id
@@ -372,6 +401,18 @@ class DispatchPlanner:
                 raise DispatchConflictError("Server mode is read-only")
         valid_until = state.valid_until
         if event:
+            if event.issued_at is not None and not (
+                mission.reconciled_at <= event.issued_at <= now < event.issued_at + event.ttl_s
+            ):
+                raise DispatchConflictError("Planner event outside its validity window")
+            if event.predates(mission.reconciled_at):
+                raise DispatchConflictError("Planner evidence predates server recovery")
+            if (
+                mission.checkpoint_route == state.route_id
+                and not state.event
+                and event.event_seq <= mission.last_event_seq
+            ):
+                raise DispatchConflictError("Obsolete planner event after recovery")
             next_edges = dict(zip(state.path, state.path[1:], strict=False))
             if any(sample.observed_at > now for sample in event.readiness.values()):
                 raise DispatchValidationError("Readiness evidence cannot be observed in the future")
@@ -403,7 +444,8 @@ class DispatchPlanner:
                 raise DispatchConflictError("Obsolete or conflicting planner event")
             if not state.event or event.event_seq > state.event.event_seq:
                 accepted = event.model_copy(deep=True)
-                valid_until = now + event.ttl_s
+                issued = now if event.issued_at is None else event.issued_at
+                valid_until = min(mission.expires_at, issued + event.ttl_s)
                 if reservation and reservation.route_id == state.route_id:
                     valid_until = min(valid_until, reservation.created_at + reservation.ttl_sec)
 
@@ -537,7 +579,13 @@ class DispatchPlanner:
             ),
             "inflow_gate": gate,
             "gate_history": list(self.inflow_gate.history.get(mid, ())),
-            "event_seq": state.event.event_seq if state.event else None,
+            "event_seq": state.event.event_seq
+            if state.event
+            else (
+                mission.last_event_seq or None
+                if mission.checkpoint_route == state.route_id
+                else None
+            ),
             "evidence_source": state.event.source if state.event else None,
             "gps_observed_at": mission.current_gps.timestamp if mission.current_gps else None,
             "status": stopped or "TRACKING",

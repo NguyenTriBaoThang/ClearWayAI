@@ -2,6 +2,8 @@
 
 ## V2 scope
 
+[Dispatch recovery](../docs/v2/task-reports/T98.md) keeps the mission, active route identity, original deadline, released segments and accepted sequence on disk. The in-memory planner rebuilds its view after a restart. A fresh position and new evidence are required for priority. The [watchdog replay](../simulation/experiments/evaluate_watchdog.py) checks the already reviewed signal program and side queues in isolated SUMO.
+
 ### Multi-vehicle arbitration (T97)
 
 [The scheduler](scheduler/mission_arbitration.py) enumerates complete orders at SUMO node A and books the incoming segment, crossing and exit together. It excludes cancelled and expired requests. Each admitted vehicle must start within the wait cap and finish its window by expiry. Within each operator tier, it minimizes the longest wait first. The local gateway reviews the protected durations, then the simulator checks the generated program against the network conflict matrix. Only the signed approval starts a run.

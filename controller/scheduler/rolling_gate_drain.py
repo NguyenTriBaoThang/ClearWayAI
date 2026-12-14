@@ -116,15 +116,17 @@ def decide(
                 row["rejected"] = "UNVERIFIED_SHORTER_PROGRAM"
             else:
                 feasible[plan] = worst
-        except TimeoutError:
+        except (TimeoutError, OSError) as exc:
             timeout = True
-            row["rejected"] = "TIMEOUT"
+            row["rejected"] = "TIMEOUT" if isinstance(exc, TimeoutError) else "SOLVER_UNAVAILABLE"
         except UnsafeProgram as exc:
             row["rejected"] = str(exc)
     if feasible and clock() >= deadline:
         timeout = True
     chosen = None
     reason = "TIMEOUT" if timeout else "INFEASIBLE"
+    if any(row["rejected"] == "SOLVER_UNAVAILABLE" for row in rows):
+        reason = "SOLVER_UNAVAILABLE"
     if feasible and not timeout:
         chosen = min(feasible, key=feasible.__getitem__)
         reason = "LOWEST_WORST_SCORE" if policy == "rolling" else "BASELINE"

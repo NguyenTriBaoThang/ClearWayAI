@@ -4,6 +4,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from apps.api.src.config import settings
+from apps.api.src.dispatch_runtime import dispatch_lifespan
 from apps.api.src.routers import (
     audit_router,
     clearance_router,
@@ -23,6 +24,7 @@ from apps.api.src.schemas import HealthResponse, ModuleStatus, SystemStatusRespo
 from apps.api.src.websocket import ws_manager
 
 app = FastAPI(
+    lifespan=dispatch_lifespan,
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description="ClearWayAI Backend API: 3D Digital Twin, Multi-Intersection Pre-clearance, and Traffic Optimization System",

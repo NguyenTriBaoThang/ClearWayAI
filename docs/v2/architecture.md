@@ -58,12 +58,12 @@ For readability the diagram omits repeated failure edges. Every nonterminal stat
 
 ## Dispatch console (T82)
 
-The [command center](../../apps/web/src/features/dispatch/CommandCenter.tsx) at `/dispatch` starts in OBSERVE. Its camera inspector respects the existing catalog permissions and preview redaction. REPLAY opens the isolated T81 trace. SIMULATION uses [signed commands](../../apps/api/src/routers/command_center.py) and a single API worker with in-memory missions, reservations and operator credentials.
+The [command center](../../apps/web/src/features/dispatch/CommandCenter.tsx) at `/dispatch` starts in OBSERVE. Its camera inspector respects the existing catalog permissions and preview redaction. REPLAY opens the isolated T81 trace. SIMULATION uses [signed commands](../../apps/api/src/routers/command_center.py) and a single API worker. The [SQLite journal](../../controller/mission/journal.py) records mission progress before a successful response. Credentials and live signal grants stay outside the journal.
 
 - `GET /api/v2/dispatch/console?mode=…` validates the selected mode and returns the demo graph, its attribution, timestamp and vehicle registry. The selector cannot change server capabilities.
 - Signed `POST /api/v2/dispatch/console/missions` accepts the demo points with an idempotency key. A signed GET by ID resumes the current snapshot. Each POST to `/missions/{id}/{action}` under this prefix binds the command to the current audit revision, route ID and version under the planner lock. The client never supplies the evidence for a verified green.
 - `/ws/v2/dispatch/{id}` accepts a first-frame operator signature for method `WS`, the subscription path and an empty body. The existing T78 verifier checks the boot ID, time, rate and nonce. The socket only sends data after authentication. It accepts no dispatch mutations.
-- Each connection starts at sequence 1 with a version 1 snapshot. Further frames carry the full plan and mission audit history at approximately one-second intervals. A changed revision yields a mission event. Other frames refresh the plan. The client drops old revisions, hides stale metrics on disconnect or four seconds of silence and reconnects for a fresh snapshot after a gap. Restarting the API clears its in-memory missions.
+- Each connection starts at sequence 1 with a version 1 snapshot. Further frames carry the full plan and mission audit history at approximately one-second intervals. A changed revision yields a mission event. Other frames refresh the plan. The client drops old revisions, hides stale metrics on disconnect or four seconds of silence and reconnects for a fresh snapshot after a gap. [Restart reconciliation](api.md#dispatch-recovery) restores the mission and original route deadlines, clears temporary evidence and rotates the server instance ID.
 
 See [T82 verification](task-reports/T82.md) for the two-leg scenario and limitations.
 

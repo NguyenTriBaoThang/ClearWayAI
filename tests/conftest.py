@@ -9,6 +9,11 @@ from fastapi.testclient import TestClient
 from apps.api.src import dispatch_access
 
 
+@pytest.fixture(autouse=True)
+def isolated_mission_store(monkeypatch, tmp_path):
+    monkeypatch.setenv("CLEARWAY_DISPATCH_JOURNAL", str(tmp_path / "dispatch.sqlite3"))
+
+
 @pytest.fixture
 def operator_client(monkeypatch):
     from apps.api.src.main import app

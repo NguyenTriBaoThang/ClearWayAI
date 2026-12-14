@@ -10,7 +10,7 @@ Use one local FastAPI worker on 127.0.0.1:8000. The [interactive reference](http
 | GET /dispatch/security/audit | Signed. Recent in-memory access decisions |
 | GET /dispatch/console | Required mode query, OBSERVE, REPLAY or SIMULATION. Returns graph, vehicles and operator availability |
 | POST /dispatch/console/missions | Signed. Create a simulation with an Idempotency-Key and a feasible route |
-| GET /dispatch/console/missions/{mission_id} | Signed. Resume a complete snapshot during this worker session |
+| GET /dispatch/console/missions/{mission_id} | Signed. Resume the latest mission, including after a restart with the same journal |
 | POST /dispatch/console/missions/{mission_id}/{action} | Signed. Use the latest revision, route_id and route_version |
 | POST /dispatch/console/arbitration/review | Signed SIMULATION. Propose an atomic schedule for two or three requests |
 | POST /dispatch/console/arbitration/approve | Signed SIMULATION. Consume one proposal and run the reviewed SUMO scenario |
@@ -152,6 +152,18 @@ Use the [console signature](../../scripts/dispatch_request.py) for both calls. T
 Use distinct IDs from the example, one of WEST, EAST, SOUTH or NORTH, a priority from 1 to 3 and an expiry from 0 to 300 simulation seconds. A request with `cancelled: true` or zero expiry receives no slot. The service start limit is 0–60 seconds. A review supersedes the previous proposal for that worker, including when the new result is BLOCKED or RELEASED. Cancellation before execution requires a fresh review.
 
 Only AWAITING_APPROVAL returns a `proposal_id`. Submit that ID and `mode` to approve within 30 wall-clock seconds. The server checks the generated schedule again and consumes the token once. A stale proposal or verification failure returns 409. Missing local tools return 503. COMPLETED includes per-vehicle staging and SUMO time loss, delay spread and checked signal steps. This [isolated exercise](task-reports/T97.md) leaves individual dispatch missions unchanged. Their own readiness snapshots can return BLOCKED with `MISSION_CONFLICT` while another handover has a valid claim.
+
+## Dispatch recovery
+
+The local API runs with one worker and lifespan enabled. `CLEARWAY_DISPATCH_JOURNAL` selects the SQLite file. The default is `.clearway/dispatch.sqlite3` relative to the API working directory. Use local private storage. A second writer, a corrupt latest checkpoint or an incompatible graph prevents startup. Keep a consistent backup with the worker stopped. The append-only journal contains simulated positions and operator audit events in clear text and has no automatic retention policy.
+
+Retry creation with the same signed `Idempotency-Key` and request data. Use a fresh nonce and signature per retry. A console mutation binds to the current revision and route. An old revision receives HTTP 409. For GPS submissions include `observed_at` in Unix seconds to deduplicate identical observations. A conflicting fix at the same timestamp is rejected. A plan event includes `event_seq` per route and `ttl_s` up to 30 seconds. Optional `issued_at` starts that TTL at the sender. Legacy clients start it at receipt. Repetition cannot extend the deadline.
+
+After restart, obtain the new instance ID, authenticate again and resume by ID. Check the current junction with `check` or refresh a scene stop with `locate`. An expired lock still needs a new review. Sequence watermarks and passed segments survive. Old observations, GPS, handovers, VMS notices and proposals do not authorize action. The last signed subscriber disconnecting invalidates active plan evidence. Resume from a full snapshot and submit new observations with a higher sequence.
+
+The plan's `watchdog` reports the fault, fallback, GPS, evidence and per-camera provenance. Authorized read-only observations can be `OBSERVED`. A recorded clip is `REPLAY`. Demo locations and SUMO events are `SIMULATED`. Missing or stale inputs are `UNKNOWN`. The fallback field describes the isolated simulation policy. A failed simulator has no verified result.
+
+For the emulator only, use a signed POST to `/api/v1/hardware/command` with `{"command":"EMERGENCY_STOP"}`. The emulator defaults to red on every lamp with the strobe off. It ignores normal output changes until a signed `RESET_FAULTS`. The latch survives API restart with the same journal. [Fault matrix and limitations](task-reports/T98.md)
 
 ## Realtime subscription
 

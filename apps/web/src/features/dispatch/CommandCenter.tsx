@@ -165,6 +165,8 @@ function Simulation({ config }: { config: Catalog }) {
   const pendingApproval =
     review?.pending && m?.audit_trail[m.audit_trail.length - 1]?.event_type === 'AWAITING_OPERATOR_CONFIRMATION';
   const leg = m?.status === 'PLANNED' || m?.status === 'PASSING';
+  const fault = data?.plan.watchdog?.fault;
+  const needsFix = leg && !m?.current_gps && !m?.hospital_unavailable;
   const zone = data?.plan.scene_zone;
   const atScene = m?.status === 'ON_SCENE';
   const canChange = m?.hospital && (atScene || (leg && m.current_leg === 'SCENE_TO_HOSPITAL'));
@@ -240,6 +242,7 @@ function Simulation({ config }: { config: Catalog }) {
         busy ||
         stale ||
         data?.plan.status === 'MISSION_EXPIRED' ||
+        needsFix ||
         (action === 'pickup' && (m?.hospital_unavailable || zone?.fix !== 'STOPPED' || !zone.egress.length)) ||
         (leg && action !== 'approve' && (Boolean(blocked) || data?.plan.status !== 'TRACKING'))
       }
@@ -365,6 +368,12 @@ function Simulation({ config }: { config: Catalog }) {
                   {tr('Waiting for a fresh snapshot.')} <button onClick={stream.reconnect}>{tr('Reconnect')}</button>
                 </div>
               )}
+              {fault && !terminal && (
+                <p className="dc-warn" role="status">
+                  {tr('Priority suspended')} · {tr(fault)}
+                  {needsFix && <><br />{tr('Select the current junction and check position before continuing.')}</>}
+                </p>
+              )}
               {m.status === 'PLANNED' && primary('depart', 'Start simulated leg')}
               {m.status === 'PASSING' &&
                 primary(
@@ -422,7 +431,7 @@ function Simulation({ config }: { config: Catalog }) {
                 </p>
               )}
               {leg && !m.hospital_unavailable && (
-                <details className="dc-reroute" open={Boolean(review)}>
+                <details className="dc-reroute" open={Boolean(review) || needsFix}>
                   <summary>{tr('Review reroute')}</summary>
                   <label>
                     {tr('Simulated GPS fix')}

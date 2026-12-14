@@ -41,4 +41,5 @@
 | **T95** | FEEDER MONITORING & DIVERSION IMPACT | F | T76, T93, T94 | **PASS** (15 SUMO runs, advisory expiry and web replay), field validation **BLOCKED_EXTERNAL** | [T95.md](task-reports/T95.md) |
 | **T96** | SCENE ZONE & TWO-LEG DISPATCH | F | T62, T64, T93, T94 | **PASS** (signed simulation, protected access, hospital changes and browser E2E), field validation **BLOCKED_EXTERNAL** | [T96.md](task-reports/T96.md) |
 | **T97** | MULTI-EMERGENCY MISSIONS & CONFLICT ARBITRATION | F | T78, T94, T96 | **PASS** (isolated SUMO, signed approval, concurrent handover checks), field validation **BLOCKED_EXTERNAL** | [T97.md](task-reports/T97.md) |
-| **T98–T110** | Recovery, QA & Final Release | F–H | T78, T94, T97 | PENDING | — |
+| **T98** | FAULT TOLERANCE, RECOVERY & WATCHDOG | G | T78, T94, T97 | **PASS** (single-worker recovery, SUMO and LED emulator), physical validation **BLOCKED_EXTERNAL** | [T98.md](task-reports/T98.md) |
+| **T99–T110** | Advisory, QA & Final Release | G–H | See task plan | PENDING | — |

@@ -61,6 +61,41 @@ def readiness_event(plan, now, seq):
     )
 
 
+def test_watchdog_conflicting_green_and_all_red(scene, operator_client):
+    from apps.api.src.dispatch_runtime import planner
+
+    _, _, scheduler, now = scene
+    target = scheduler.graph.nodes[scheduler.graph.edges["e_3t2_1"].to_node]
+    with operator_client() as client:
+        base = "/api/v2/dispatch/missions"
+        m = client.post(
+            base,
+            json={
+                "origin": ORIGIN.to_dict(),
+                "scene": {"lat": target.lat, "lon": target.lon},
+            },
+        ).json()
+        body = readiness_event(m["plan"], now, 1).model_dump()
+        body["inflow_gate"] = {
+            "program_id": PROGRAM,
+            "observed_at": now,
+            "service_start_at": now,
+            "phase": "WEST_ALL_RED",
+            "all_red_elapsed_s": 3,
+            "oldest_wait_s": 2,
+            "arrivals_upper": 1,
+            "service_vps_lower": 0.5,
+            "pedestrian_clear": True,
+            "other_priority_clear": True,
+            "alternate_access_open": True,
+            "egress_open": True,
+        }
+        result = client.post(f"{base}/{m['mission_id']}/plan", json=body).json()
+        assert result["watchdog"]["fault"] == "SENSOR_INCONSISTENCY"
+        assert result["readiness"]["handover"] is None
+        assert not planner.claims and not planner.handover_nodes
+
+
 def test_readiness_handover_arrival_expiry_and_cancel_via_api(scene, monkeypatch, operator_client):
     import time
 

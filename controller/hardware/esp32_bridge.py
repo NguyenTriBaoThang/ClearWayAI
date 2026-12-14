@@ -16,6 +16,7 @@ import json
 import time
 from dataclasses import asdict, dataclass, field
 from enum import Enum
+from threading import RLock
 from typing import Any
 
 
@@ -38,6 +39,7 @@ class HardwareMode(str, Enum):
     AUTONOMOUS_FALLBACK = "AUTONOMOUS_FALLBACK"
     LAMP_TEST = "LAMP_TEST"
     MMU_TRIP_LATCHED = "MMU_TRIP_LATCHED"
+    EMERGENCY_STOP = "EMERGENCY_STOP"
 
 
 class HardwareFaultCode(str, Enum):
@@ -71,6 +73,7 @@ class HardwareBridgeConfig:
     watchdog_threshold_sec: float = 2.0
     heartbeat_interval_sec: float = 0.5
     simulation_mode: bool = True
+    stop_color: SignalLEDColor = SignalLEDColor.RED
     corridor_nodes: list[str] = field(
         default_factory=lambda: ["node_a", "node_b", "node_c", "node_d"]
     )
@@ -83,7 +86,12 @@ class VirtualESP32Emulator:
         self,
         node_ids: list[str] | None = None,
         watchdog_threshold_sec: float = 2.0,
+        stop_color: SignalLEDColor = SignalLEDColor.RED,
     ) -> None:
+        if stop_color not in {SignalLEDColor.RED, SignalLEDColor.OFF}:
+            raise ValueError("Emergency stop must be all red or powered off")
+        self.stop_color = SignalLEDColor(stop_color)
+        self.lock = RLock()
         self.node_ids = node_ids or ["node_a", "node_b", "node_c", "node_d"]
         self.watchdog_threshold_sec = watchdog_threshold_sec
 
@@ -106,6 +114,10 @@ class VirtualESP32Emulator:
         self._last_fallback_tick: float = time.monotonic()
 
     def process_incoming_frame(self, frame_json_str: str) -> str:
+        with self.lock:
+            return self._process(frame_json_str)
+
+    def _process(self, frame_json_str: str) -> str:
         """Parse raw UART JSON packet, update hardware registers, and return ACK."""
         self.total_frames_received += 1
         current_time = time.monotonic()
@@ -124,7 +136,29 @@ class VirtualESP32Emulator:
 
         cmd = packet.get("cmd", "")
         seq = packet.get("seq", 0)
+        stamp = packet.get("timestamp_ms")
+        if (
+            type(seq) is not int
+            or seq <= self.packet_seq
+            or (
+                cmd != "HEARTBEAT"
+                and (
+                    type(stamp) is not int
+                    or not 0 <= int(time.time() * 1000) - stamp < self.watchdog_threshold_sec * 1000
+                )
+            )
+        ):
+            return json.dumps({"ack": "ERROR", "status": "STALE_FRAME"})
         self.packet_seq = seq
+        if cmd == "EMERGENCY_STOP":
+            self.mode = HardwareMode.EMERGENCY_STOP
+            self.emergency_strobe_active = False
+            for node in self.nodes.values():
+                node.ew_color = node.ns_color = node.ped_color = self.stop_color
+                node.emergency_strobe = False
+            return json.dumps({"ack": cmd, "status": "OK", "mode": self.mode.value})
+        if self.mode == HardwareMode.EMERGENCY_STOP and cmd != "RESET_FAULTS":
+            return json.dumps({"ack": "ERROR", "status": "EMERGENCY_STOP"})
 
         # Any valid packet refreshes the watchdog
         self.last_heartbeat_timestamp = current_time
@@ -238,6 +272,11 @@ class VirtualESP32Emulator:
         return json.dumps({"ack": "UNKNOWN_CMD", "cmd": cmd})
 
     def tick(self, now: float | None = None) -> None:
+        with self.lock:
+            if self.mode != HardwareMode.EMERGENCY_STOP:
+                self._tick(now)
+
+    def _tick(self, now: float | None = None) -> None:
         """Microcontroller hardware loop tick: check watchdog and run fallback if needed."""
         current_time = now if now is not None else time.monotonic()
         watchdog_age = max(0.0, current_time - self.last_heartbeat_timestamp)
@@ -308,6 +347,7 @@ class ESP32HardwareBridge:
         self.emulator: VirtualESP32Emulator | None = None
         self._serial_handle: Any = None
         self._seq_counter: int = 0
+        self.frame_lock = RLock()
         self._last_sync_time: float = 0.0
 
     def connect(self) -> bool:
@@ -316,6 +356,7 @@ class ESP32HardwareBridge:
             self.emulator = VirtualESP32Emulator(
                 node_ids=self.config.corridor_nodes,
                 watchdog_threshold_sec=self.config.watchdog_threshold_sec,
+                stop_color=self.config.stop_color,
             )
             self.is_open = True
             return True
@@ -353,6 +394,10 @@ class ESP32HardwareBridge:
         return self.is_open
 
     def send_frame(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self.frame_lock:
+            return self._send_frame(payload)
+
+    def _send_frame(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Send a JSON command frame to the hardware and receive ACK."""
         if not self.is_open:
             return {

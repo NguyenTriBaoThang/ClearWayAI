@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
@@ -10,14 +14,17 @@ import { checkLanguages } from './language.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const key = randomBytes(32).toString('hex');
-const api = spawn('python', ['-m', 'uvicorn', 'apps.api.src.main:app', '--host', '127.0.0.1', '--port', '8000'], {
-  windowsHide: true,
-  cwd: fileURLToPath(new URL('../../../', import.meta.url)),
-  env: { ...process.env, V2_CAMERA_INGESTION_ENABLED: 'false', CAMERA_POLICY_JSON: '{}',
-    CAMERA_GRANTS_FILE: '', CLEARWAY_DEMO_OPERATOR_KEY: key, SIMULATION_ONLY: 'true', SAFETY_MODE: 'SIMULATION' },
-});
-let browser, server;
-try {
+const scratch = await mkdtemp(join(tmpdir(), 'clearway-browser-'));
+let browser, server, api;
+
+async function startApi() {
+  api = spawn('python', ['-m', 'uvicorn', 'apps.api.src.main:app', '--host', '127.0.0.1', '--port', '8000'], {
+    windowsHide: true,
+    cwd: fileURLToPath(new URL('../../../', import.meta.url)),
+    env: { ...process.env, V2_CAMERA_INGESTION_ENABLED: 'false', CAMERA_POLICY_JSON: '{}',
+      CLEARWAY_DISPATCH_JOURNAL: join(scratch, 'dispatch.sqlite3'),
+      CAMERA_GRANTS_FILE: '', CLEARWAY_DEMO_OPERATOR_KEY: key, SIMULATION_ONLY: 'true', SAFETY_MODE: 'SIMULATION' },
+  });
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('API startup timed out')), 60000);
     api.on('error', reject);
@@ -26,6 +33,17 @@ try {
       if (part.toString().includes('Uvicorn running')) { clearTimeout(timer); resolve(); }
     });
   });
+}
+
+async function stopApi() {
+  if (!api?.pid || api.exitCode !== null || api.signalCode !== null) return;
+  const closed = once(api, 'exit');
+  api.kill();
+  await closed;
+}
+
+try {
+  await startApi();
   server = await preview({ root, preview: { host: '127.0.0.1', port: 3000, strictPort: true } });
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -38,12 +56,46 @@ try {
     return route.continue();
   });
   if (process.argv.includes('--language')) await checkLanguages(page, key);
+  else if (process.argv.includes('--recovery')) await checkRecovery(page);
   else await checkRouting(page);
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
   server?.httpServer.close();
-  api.kill();
+  await stopApi();
+  await rm(scratch, { recursive: true, force: true });
+}
+
+async function checkRecovery(page) {
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  async function login() {
+    await page.goto('http://127.0.0.1:3000/dispatch');
+    await click('MÔ PHỎNG');
+    await page.getByLabel('Khóa điều phối viên mô phỏng').fill(key);
+  }
+  await login();
+  await click('Điều xe');
+  const mission = page.locator('.dc-form > b');
+  const id = await mission.innerText();
+  await page.goto('about:blank');
+  await stopApi();
+  await startApi();
+  await login();
+  await page.getByText('Tiếp tục bằng mã nhiệm vụ', { exact: true }).click();
+  await page.getByLabel('Mã nhiệm vụ', { exact: true }).fill(id);
+  await click('Tiếp tục nhiệm vụ');
+  assert.equal(await mission.innerText(), id);
+  const start = page.getByRole('button', { name: 'Bắt đầu chặng mô phỏng' });
+  await page.locator('.dc-form').getByText(/Tạm ngừng ưu tiên/).waitFor();
+  assert.ok(await start.isDisabled());
+  await page.locator('.dc-form').screenshot({
+    path: fileURLToPath(new URL('../../../docs/v2/task-reports/T98-recovery.png', import.meta.url)),
+  });
+  await click('Kiểm tra vị trí');
+  await start.click();
+  await page.locator('.dc-form').getByText(/ĐANG ĐI QUA|ĐANG DI CHUYỂN/i).first().waitFor();
+  assert.equal(await mission.innerText(), id);
+  console.log('T98 recovered the original mission in Chrome and required fresh GPS before departure.');
 }
 
 async function checkRouting(page) {

@@ -12,6 +12,7 @@ from apps.api.src.dispatch_access import require_operator
 from apps.api.src.dispatch_runtime import (
     dispatch_manager_v2,
     hcmc_graph,
+    mission_write,
     planner,
     refresh_plan,
     reservation_manager,
@@ -163,7 +164,7 @@ def map_match_gps_point(req: MapMatchRequestV2) -> dict[str, Any]:
 def evaluate_hysteresis_reroute(req: RerouteRequestV2) -> dict[str, Any]:
     """Evaluate hysteresis reroute with operator confirmation and safe reservation release."""
     try:
-        with planner.lock:
+        with mission_write(req.mission_id):
             mission = (
                 dispatch_manager_v2.get_mission(req.mission_id)
                 if req.mission_id in planner.plans

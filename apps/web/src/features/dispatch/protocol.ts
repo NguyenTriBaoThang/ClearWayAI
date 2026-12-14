@@ -53,6 +53,12 @@ export type Snapshot = {
   source: string;
   lock_until: number | null;
   plan: {
+    watchdog?: {
+      fault: string | null;
+      gps: 'SIMULATED' | 'UNKNOWN';
+      evidence: 'SIMULATED' | 'UNKNOWN';
+      cameras: Record<string, 'OBSERVED' | 'REPLAY' | 'UNKNOWN'>;
+    };
     scene_zone: {
       node_id: string;
       hospital_node: string | null;

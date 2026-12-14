@@ -255,6 +255,11 @@ class DispatchMissionV2:
     hospital_unavailable: bool = False
     unavailable_nodes: set[str] = field(default_factory=set)
     traffic: dict[str, EdgeTraffic] = field(default_factory=dict)
+    # Durable progress only. Evidence, signal grants and approvals are boot-local.
+    checkpoint_route: str | None = None
+    last_event_seq: int = 0
+    passed_edges: set[str] = field(default_factory=set)
+    reconciled_at: float = 0.0
 
     def stop_check(self, target: GeoCoordinate, now: float) -> str:
         from controller.routing.gis_router import haversine_meters
@@ -374,7 +379,7 @@ class DispatchMissionManagerV2:
         if idempotency_key and idempotency_key in self._idempotency_index:
             existing_id = self._idempotency_index[idempotency_key]
             existing = self._missions[existing_id]
-            if existing.payload_hash != payload_hash:
+            if existing.payload_hash != payload_hash or existing.mode != mode:
                 raise DispatchConflictError(
                     f"Idempotency key '{idempotency_key}' already used with a different payload."
                 )
@@ -604,6 +609,8 @@ class DispatchMissionManagerV2:
         heading_deg: float = 0.0,
         source: str = "SIMULATED_GPS",
         observed_at: float | None = None,
+        *,
+        strict_timestamp: bool = False,
     ) -> DispatchMissionV2:
         """Update simulated or authorized GPS telemetry on an active mission."""
         mission = self.get_mission(mission_id)
@@ -616,9 +623,32 @@ class DispatchMissionManagerV2:
             raise DispatchValidationError(
                 "GPS observation time must be a valid past Unix timestamp."
             )
+        if stamp < mission.reconciled_at:
+            raise DispatchConflictError("GPS observation predates server recovery.")
+        if (
+            observed_at is not None
+            and mission.current_gps
+            and mission.current_gps.source != "SIMULATED_DISPATCH"
+            and stamp == mission.current_gps.timestamp
+        ):
+            fix = mission.current_gps
+            if (lat, lon, speed_kmh, heading_deg % 360.0, source) == (
+                fix.lat,
+                fix.lon,
+                fix.speed_kmh,
+                fix.heading_deg,
+                fix.source,
+            ):
+                return mission
+            # Offline counterfactuals can compare several positions on a frozen clock.
+            if strict_timestamp:
+                raise DispatchConflictError("Conflicting GPS observations at the same time.")
         if (
             mission.current_gps
-            and mission.current_gps.source == "SIMULATED_GPS"
+            and (
+                mission.current_gps.source == "SIMULATED_GPS"
+                or (strict_timestamp and mission.current_gps.source != "SIMULATED_DISPATCH")
+            )
             and stamp < mission.current_gps.timestamp
         ):
             raise DispatchConflictError("GPS observation precedes the most recent fix.")

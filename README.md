@@ -9,6 +9,8 @@
 
 **Ngôn ngữ giao diện** — ClearWay AI mặc định dùng tiếng Việt. Chọn **EN** trên thanh đầu trang để xem giao diện tiếng Anh theo các hướng dẫn bên dưới. Chọn **VI** để quay lại tiếng Việt. Bạn cũng có thể đổi trong **Cài đặt và chẩn đoán** hoặc ngay khi xem demo ngoại tuyến. Trình duyệt ghi nhớ lựa chọn khi cho phép lưu dữ liệu.
 
+**Khôi phục điều phối sau khi khởi động lại** — Lưu mã `disp-…` khi điều xe. Mở lại **Điều phối → Mô phỏng**, nhập khóa điều phối viên và chọn **Tiếp tục bằng mã nhiệm vụ**. Nếu đang di chuyển, chọn nút giao hiện tại và nhấn **Kiểm tra vị trí**. Với xe đang đón người, xác nhận lại điểm dừng. Nhật ký SQLite mặc định nằm tại `.clearway/dispatch.sqlite3` trong thư mục chạy API. Dùng một tiến trình API và giữ nguyên đường dẫn khi khởi động lại. Chỉ dùng dữ liệu mô phỏng. [Bảng kiểm tra lỗi T98](docs/v2/task-reports/T98.md).
+
 Thử [điều phối 2–3 xe T97](docs/v2/task-reports/T97.md) tại **Dispatch → SIMULATION → Multi-vehicle arbitration**. Chọn hướng, mức ưu tiên và giới hạn chờ. Nhấn **Review schedule** để xem các đoạn đường dùng chung và thứ tự đề xuất. Chọn **Approve and run SUMO** trong 30 giây để xem độ trễ từng xe. Máy chạy API cần có `sumo` và `netconvert`. Kịch bản này dùng riêng nút A của mạng mô phỏng.
 
 Thử [nhiệm vụ hai chặng T96](docs/v2/task-reports/T96.md) trong **Dispatch → SIMULATION**. Tạo nhiệm vụ mặc định, bắt đầu chặng một và chọn **Simulate scene arrival**. Thử **Simulate hospital unavailable**, chọn điểm tiếp nhận mô phỏng khác rồi nhấn **Confirm destination**. Nếu GPS đã cũ, chọn vị trí hiện trường và nhấn **Refresh stop position**. Chỉ **Confirm pickup** mới mở chặng hai. Bảng **Scene stop** hiển thị thời gian từng chặng và thời gian chờ xác nhận.

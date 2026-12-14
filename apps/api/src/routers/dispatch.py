@@ -15,6 +15,7 @@ from apps.api.src.dispatch_runtime import (
     camera_read,
     dispatch_manager_v2,
     hcmc_graph,
+    mission_write,
     planner,
     refresh_plan,
     reservation_manager,
@@ -116,6 +117,8 @@ class GPSUpdateRequestV2(BaseModel):
 
 
 def _handle_domain_error(exc: Exception) -> HTTPException:
+    if isinstance(exc, HTTPException):
+        return exc
     if isinstance(exc, DispatchPermissionError):
         return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
     if isinstance(exc, DispatchNotFoundError):
@@ -143,7 +146,7 @@ def create_dispatch_mission(
             if req.hospital
             else None
         )
-        with planner.lock:
+        with mission_write():
             mission, created = dispatch_manager_v2.create_mission(
                 vehicle_id=req.vehicle_id,
                 origin=origin,
@@ -166,14 +169,16 @@ def create_dispatch_mission(
 @router.get("/missions", dependencies=[Depends(require_operator)])
 def list_dispatch_missions() -> list[dict[str, Any]]:
     """List all V2 dispatch missions."""
-    return [m.to_dict() for m in dispatch_manager_v2.list_missions()]
+    with planner.lock:
+        return [m.to_dict() for m in dispatch_manager_v2.list_missions()]
 
 
 @router.get("/missions/{mission_id}", dependencies=[Depends(require_operator)])
 def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
     """Retrieve a V2 dispatch mission and its full audit history."""
     try:
-        return dispatch_manager_v2.get_mission(mission_id).to_dict()
+        with planner.lock:
+            return dispatch_manager_v2.get_mission(mission_id).to_dict()
     except Exception as exc:
         raise _handle_domain_error(exc) from exc
 
@@ -182,7 +187,20 @@ def get_dispatch_mission(mission_id: str) -> dict[str, Any]:
 def transition_dispatch_mission(mission_id: str, req: TransitionRequestV2) -> dict[str, Any]:
     """Transition a V2 mission through its validated state machine."""
     try:
-        with planner.lock:
+        with mission_write(mission_id):
+            current = dispatch_manager_v2.get_mission(mission_id)
+            if (
+                current.reconciled_at
+                and not current.current_gps
+                and req.target_status
+                not in {
+                    DispatchMissionStatus.CANCELLED,
+                    DispatchMissionStatus.CLOSED,
+                    DispatchMissionStatus.RECOVERY,
+                    DispatchMissionStatus.BLOCKED,
+                }
+            ):
+                raise DispatchConflictError("Check position again after server restart")
             if req.target_status == DispatchMissionStatus.ON_SCENE:
                 require_scene_access(refresh_plan(dispatch_manager_v2.get_mission(mission_id)))
             mission = dispatch_manager_v2.transition_status(
@@ -207,7 +225,7 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
             if req.hospital
             else None
         )
-        with planner.lock:
+        with mission_write(mission_id):
             current = dispatch_manager_v2.get_mission(mission_id)
             target = hospital or current.hospital
             if current.status == DispatchMissionStatus.ON_SCENE and target:
@@ -235,7 +253,7 @@ def confirm_patient_pickup(mission_id: str, req: ConfirmPickupRequestV2) -> dict
 def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, Any]:
     """Cancel a V2 dispatch mission with audit reason."""
     try:
-        with planner.lock:
+        with mission_write(mission_id):
             mission = dispatch_manager_v2.cancel_mission(
                 mission_id=mission_id,
                 actor="demo-operator",
@@ -250,7 +268,7 @@ def cancel_dispatch_mission(mission_id: str, req: CancelRequestV2) -> dict[str, 
 def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, Any]:
     """Ingest simulated/authorized GPS coordinates for an active V2 mission."""
     try:
-        with planner.lock:
+        with mission_write(mission_id):
             mission = dispatch_manager_v2.update_gps(
                 mission_id=mission_id,
                 lat=req.lat,
@@ -259,6 +277,7 @@ def update_dispatch_gps(mission_id: str, req: GPSUpdateRequestV2) -> dict[str, A
                 heading_deg=req.heading_deg,
                 source=req.source,
                 observed_at=req.observed_at,
+                strict_timestamp=True,
             )
             return mission.to_dict() | {"plan": refresh_plan(mission)}
     except Exception as exc:
@@ -306,7 +325,8 @@ def get_dispatch_plan(mission_id: str) -> dict:
 @router.post("/missions/{mission_id}/plan", dependencies=[Depends(require_operator)])
 def update_dispatch_plan(mission_id: str, event: PlanEvent) -> dict:
     try:
-        return refresh_plan(dispatch_manager_v2.get_mission(mission_id), event)
+        with mission_write(mission_id):
+            return refresh_plan(dispatch_manager_v2.get_mission(mission_id), event)
     except (DispatchConflictError, DispatchValidationError, DispatchNotFoundError) as exc:
         raise _handle_domain_error(exc) from exc
 

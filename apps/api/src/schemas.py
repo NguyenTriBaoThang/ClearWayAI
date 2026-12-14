@@ -627,7 +627,7 @@ class ESP32BridgeStatusResponse(BaseModel):
 class ESP32CommandRequest(BaseModel):
     """Command payload sent to physical ESP32 or emulator."""
 
-    command: Literal["LAMP_TEST", "RESET_FAULTS", "HEARTBEAT"]
+    command: Literal["LAMP_TEST", "RESET_FAULTS", "HEARTBEAT", "EMERGENCY_STOP"]
     params: dict[str, Any] = Field(default_factory=dict)
 
 

@@ -28,8 +28,11 @@ from apps.api.src.dispatch_runtime import (
     hcmc_graph as graph,
 )
 from apps.api.src.dispatch_runtime import (
+    mission_write,
     planner,
     refresh_plan,
+    subscribers,
+    withdraw,
 )
 from apps.api.src.dispatch_runtime import (
     reservation_manager as reservations,
@@ -145,7 +148,7 @@ def _snapshot(m: DispatchMissionV2):
 @router.post(BASE + "/missions", dependencies=[Depends(require_operator)], status_code=201)
 def dispatch(req: Create, key: str = Header(alias="Idempotency-Key", min_length=1, max_length=96)):
     try:
-        with planner.lock:
+        with mission_write():
             origin, scene = _point(req.origin), _point(req.scene)
             hospital = _point(req.hospital) if req.hospital else None
             first = _route(origin, scene, 1)
@@ -333,6 +336,8 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
         raise HTTPException(409, "Mission or route changed. Review the latest snapshot")
     if m.is_expired:
         raise HTTPException(409, "Mission expired")
+    if m.reconciled_at and not m.current_gps and action in {"depart", "arrive", "approve"}:
+        raise HTTPException(409, "Check position again after server restart")
     target = m.scene if m.current_leg == MissionLeg.DISPATCH_TO_SCENE else m.hospital
     if action != "check" and cmd.traffic is not None:
         raise HTTPException(422, "Traffic snapshots are accepted only on position checks")
@@ -400,7 +405,7 @@ def _apply(m: DispatchMissionV2, action: Action, cmd: Command):
 @router.post(BASE + "/missions/{mission_id}/{action}", dependencies=[Depends(require_operator)])
 def command(mission_id: str, action: Action, req: Command):
     try:
-        with planner.lock:
+        with mission_write(mission_id):
             return _apply(manager.get_mission(mission_id), action, req)
     except RouteUnavailableError as exc:
         raise HTTPException(422, "No feasible route on the demo graph") from exc
@@ -432,12 +437,16 @@ def resume(mission_id: str, response: Response):
 async def mission_stream(socket: WebSocket, mission_id: str):
     """One signed subscription. Each stream starts with a complete snapshot at sequence 1."""
     await socket.accept()
+    subscribed = False
     try:
         auth = await asyncio.wait_for(socket.receive_json(), timeout=5)
         if not isinstance(auth, dict) or not all(isinstance(v, str) for v in auth.values()):
             raise HTTPException(401)
         authority = dispatch_access.access
         authority.verify_fields("WS", socket.url.path, auth, b"")
+        with planner.lock:
+            subscribers[mission_id] = subscribers.get(mission_id, 0) + 1
+            subscribed = True
         sequence = 0
         previous = None
         while authority is dispatch_access.access:
@@ -456,3 +465,12 @@ async def mission_stream(socket: WebSocket, mission_id: str):
         await socket.close(4404)
     except (ValueError, HTTPException, asyncio.TimeoutError):
         await socket.close(4403)
+    finally:
+        if subscribed:
+            with planner.lock:
+                subscribers[mission_id] -= 1
+                if not subscribers[mission_id]:
+                    del subscribers[mission_id]
+                    state = planner.plans.get(mission_id)
+                    if state and state.valid_until > 0:
+                        withdraw(mission_id, "WS_DISCONNECTED", time.time())

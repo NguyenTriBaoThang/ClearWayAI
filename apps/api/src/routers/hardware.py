@@ -10,6 +10,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from apps.api.src import dispatch_runtime
 from apps.api.src.dispatch_access import require_operator, require_simulation
 from apps.api.src.schemas import (
     ESP32BridgeStatusResponse,
@@ -64,10 +65,21 @@ def send_hardware_command(cmd_req: ESP32CommandRequest) -> dict[str, Any]:
     """Execute a manual control command on the physical testbench (e.g. LAMP_TEST, RESET_FAULTS)."""
     require_emulator()
     try:
+        if cmd_req.command == "EMERGENCY_STOP":
+            with hardware_bridge.frame_lock:
+                result = hardware_bridge.send_frame({"cmd": "EMERGENCY_STOP"})
+                with dispatch_runtime.planner.lock:
+                    if dispatch_runtime.journal:
+                        dispatch_runtime.journal.stop_bench(True)
+                return result
         if cmd_req.command == "LAMP_TEST":
             return hardware_bridge.trigger_lamp_test()
         elif cmd_req.command == "RESET_FAULTS":
-            return hardware_bridge.reset_faults()
+            with hardware_bridge.frame_lock:
+                with dispatch_runtime.planner.lock:
+                    if dispatch_runtime.journal:
+                        dispatch_runtime.journal.stop_bench(False)
+                return hardware_bridge.reset_faults()
         elif cmd_req.command == "HEARTBEAT":
             return hardware_bridge.send_heartbeat()
         else:

@@ -1,0 +1,23 @@
+{
+  "mode": "ISOLATED_SUMO",
+  "seed": 98,
+  "version": "Eclipse SUMO sumo 1.29.0",
+  "faults": {
+    "TIMEOUT": "KEEP_REVIEWED_PROGRAM",
+    "SOLVER_UNAVAILABLE": "KEEP_REVIEWED_PROGRAM"
+  },
+  "fault_at_s": 46,
+  "gate_start_s": 43,
+  "gate_end_s": 49.0,
+  "verified_signal_steps": 2880,
+  "completed": 40,
+  "collisions": 0,
+  "measured": {
+    "ev_delay_s": 31.89,
+    "civilian_delay_vehicle_s": 3578.43,
+    "side_p95_wait_s": 25.0,
+    "spillback_lane_s": 0.0,
+    "transitions": 167,
+    "recovery_s": 14.0
+  }
+}

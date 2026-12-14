@@ -43,6 +43,16 @@ const messages = new Map(Object.entries(vi));
 const normalize = (key: string) => key.toLowerCase().replace(/_/g, ' ');
 const normalized = new Map([...messages].map(([key, value]) => [normalize(key), value]));
 const english = new Map([
+  ['SERVER_RESTART', 'Server restarted'],
+  ['WS_DISCONNECTED', 'Mission stream disconnected'],
+  ['WRITE_ABORTED', 'Mission update could not be saved'],
+  ['MAX_HOLD_REACHED', 'Maximum hold reached'],
+  ['MODEL_TIMEOUT', 'Prediction timed out'],
+  ['SOLVER_UNAVAILABLE', 'Optimizer unavailable'],
+  ['GPS_LOST', 'GPS unavailable'],
+  ['SENSOR_INCONSISTENCY', 'Conflicting sensor data'],
+  ['CAMERA_STALE', 'Camera observation unavailable or stale'],
+  ['EVENT_EXPIRED', 'Event expired'],
   ['Cân nhắc đường', 'Consider taking'],
   ['Có xe ưu tiên. Tuân thủ đèn tín hiệu và hướng dẫn của lực lượng chức năng.', 'Priority vehicle approaching. Follow traffic signals and instructions from officials.'],
 ]);
