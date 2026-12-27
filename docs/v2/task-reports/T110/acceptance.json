@@ -587,7 +587,7 @@
       "local_tests": "PASS",
       "sha256_lf": {
         "controller/scheduler/dispatch_planner.py": "7666e2052c4bc84e5514f9e36eaa3c0ebcaacbf85ef9cb94c414874651b01fc4",
-        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "tests/test_dispatch_planner_v2.py": "b1737abe2da3590f557288a747f26a0932b946676573fcfd6c933464dbe29d35",
         "docs/v2/task-reports/T72.md": "107e07fdfb44a066d58c71b72771b59f6f7b867f21387757ab2b3c20eb522602"
       }
     },
@@ -603,7 +603,7 @@
       "local_tests": "PASS",
       "sha256_lf": {
         "controller/mission/scene_zone.py": "75e1f7a2d6d64faf2c96e3bbb3186e62cf4c79c5b612fad2b6c4c0ba3884e13a",
-        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "tests/test_dispatch_planner_v2.py": "b1737abe2da3590f557288a747f26a0932b946676573fcfd6c933464dbe29d35",
         "docs/v2/task-reports/T64.md": "61a533588b8b9e0f570b33c68eda88fb6647fb667e0118bff26f0c8b1d7e66cd"
       }
     },
@@ -627,7 +627,7 @@
       "local_tests": "PASS",
       "sha256_lf": {
         "controller/scheduler/corridor_readiness.py": "a361af58d044a4a6044991b8a81b6cea94a83f96d85487fd08be1dfca78203a6",
-        "tests/test_dispatch_planner_v2.py": "1d54cbdb16ab779e7990ee5389c2ce8bcc009044175ab92a399de40b5acb0469",
+        "tests/test_dispatch_planner_v2.py": "b1737abe2da3590f557288a747f26a0932b946676573fcfd6c933464dbe29d35",
         "docs/v2/task-reports/T77.md": "bcde137559dd3da50c39de0f37bad60ca8b40844d64b0f44cd5a051bb4475ef1"
       }
     },
@@ -642,7 +642,7 @@
     "sumo": {
       "local_tests": "PASS",
       "sha256_lf": {
-        "simulation/experiments/hcmc_corridor.py": "97b2e6bc32563fcce95d2a0bd0d4b0c2c34030b3c6f535a12c0b86ea64d1c02d",
+        "simulation/experiments/hcmc_corridor.py": "d4241a26a8cb7f5d50c4021a42bd359de656c02d966613d7fa36e10ce66de984",
         "tests/test_hcmc_corridor_v2.py": "7c4b20d8fae34e430f00bbe3f851e08a13f8eab3dcec87b6bd3f1b826f7c4b6e",
         "docs/v2/task-reports/T79.md": "1b5eb284e3c208e953bbce4f4b6e706bafff33016b38cd9e57dfc2ffe28275c4"
       }
@@ -690,8 +690,8 @@
     "forecast": {
       "local_tests": "PASS",
       "sha256_lf": {
-        "controller/mission/dispatch_forecast.py": "8eb4ef40c428ce10d3b28ca0d8a2f244a1b0e40aa1412c5f9787df5d2fbdfa5b",
-        "tests/test_dispatch_forecast_v2.py": "3516b4461406a6d3c873702f01656e5ddfc3c63b26119adcd852827d18cef8e6",
+        "controller/mission/dispatch_forecast.py": "473e026c964049213baef44a54d9dd4b95b40bf4750b778172cdae05eaf49f5d",
+        "tests/test_dispatch_forecast_v2.py": "d306e5bca90d8e4fd510108efae91de3ce85b8b40da9e1fa360c17ea4daf145a",
         "docs/v2/task-reports/T92.md": "8488b490a7614abab9ef3e965c7ee9daed7198c533de54c09a18c3cadeb46c6f"
       }
     },
@@ -739,7 +739,7 @@
       "local_tests": "PASS",
       "sha256_lf": {
         "controller/mission/journal.py": "0a334d71a40ef168ddfa6b3fd2f0266a3443b193d83b7de39d4d616c469e9128",
-        "tests/test_watchdog_v2.py": "cc901e05c41e627d61524ad660f9f905689dd3e8bf93f12b9fcafce80eefa597",
+        "tests/test_watchdog_v2.py": "07d3fdb513f2c6d7d7eaeaece9547f56ef00cba39a160da94137b2f918a00787",
         "docs/v2/task-reports/T98.md": "ec4e10fd86d25559735f6701718213a709882f401617f0b57c6b1a4c8fbb18ad"
       }
     },
@@ -755,7 +755,7 @@
       "local_tests": "PASS",
       "sha256_lf": {
         "apps/web/src/features/digital-twin/HcmcTwin.tsx": "145ff9fbdb67e3828d7d377bdcea2e1cc739857a3611b3bb0922977407f90252",
-        "tests/test_hcmc_twin_v2.py": "a2c8129f8c9adc913cedada8d9ef5ac65865ebedfb4fc07c0a6074240763a73e",
+        "tests/test_hcmc_twin_v2.py": "c1d2485f0f694d7c9aef7ec9861326c28325370b8c2d946c5ee17c9b564e4d4f",
         "docs/v2/task-reports/T100.md": "81702f393d980cec440ba49f575c669748a0889c0b2209870c07d06c5b2d2412"
       }
     },
