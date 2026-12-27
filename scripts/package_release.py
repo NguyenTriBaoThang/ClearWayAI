@@ -205,7 +205,22 @@ def deliverable_bytes(path: Path) -> bytes:
     """Hash and archive Git LF text consistently across Windows and Linux."""
     data = path.read_bytes()
     if (
-        path.suffix in {".py", ".js", ".mjs", ".css", ".html", ".md", ".json", ".csv"}
+        path.suffix
+        in {
+            ".py",
+            ".js",
+            ".mjs",
+            ".css",
+            ".html",
+            ".md",
+            ".json",
+            ".jsonl",
+            ".csv",
+            ".txt",
+            ".svg",
+            ".lock",
+            ".sha256",
+        }
         or path.name == "LICENSE"
     ):
         return data.replace(b"\r\n", b"\n")

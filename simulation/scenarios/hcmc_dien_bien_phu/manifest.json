@@ -9,7 +9,7 @@
     "license": "ODbL 1.0",
     "copyright": "https://www.openstreetmap.org/copyright",
     "extract": "corridor.osm.xml",
-    "sha256": "9893427d40c7be2635ebc4c735711425da4c5f9db667a329320ec1e4d24dc0b2",
+    "sha256": "3fc35261c1b82622452b3fa5c50b8b35ba0d1c60d5741f3085c3a19a6e7e8cb1",
     "scope": "Selected road centerlines clipped at existing nodes. Local access alleys, buildings and boundary intersections omitted. No restriction relation applies to the selected through movement.",
     "crs": "WGS84",
     "main_way": "408246393",

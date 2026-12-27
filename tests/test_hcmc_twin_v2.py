@@ -32,9 +32,24 @@ def test_longitudinal_distance_is_not_a_chord():
 
 
 def test_clip_and_sumo_are_independent_time_bases():
+    import base64
+    import io
+
+    from PIL import Image
+
     twin = read("hcmc.json")
     camera = twin["camera"]
-    assert camera == json.loads(json.dumps(observation()))
+    expected = json.loads(json.dumps(observation()))
+    assert {k: v for k, v in camera.items() if k != "frames"} == {
+        k: v for k, v in expected.items() if k != "frames"
+    }
+    assert len(camera["frames"]) == len(expected["frames"])
+    for got_b64, exp_b64 in zip(camera["frames"], expected["frames"], strict=True):
+        got_img = Image.open(io.BytesIO(base64.b64decode(got_b64)))
+        exp_img = Image.open(io.BytesIO(base64.b64decode(exp_b64)))
+        assert got_img.size == exp_img.size
+        assert got_img.mode == exp_img.mode
+        assert got_img.tobytes() == exp_img.tobytes()
     assert camera["mode"] == "DEMO_FIXTURE" and twin["mode"] == "ISOLATED_SUMO"
     assert len(set(camera["frames"])) > 1
     assert camera["edge"] != twin["anchor"]

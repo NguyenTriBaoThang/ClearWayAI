@@ -4,8 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import math
-from datetime import UTC, datetime
+import sys
+from datetime import datetime, timezone
 from typing import Annotated, Literal
+
+if sys.version_info >= (3, 11):
+    from datetime import UTC
+else:
+    UTC = timezone.utc
 
 from pydantic import Field, model_validator
 

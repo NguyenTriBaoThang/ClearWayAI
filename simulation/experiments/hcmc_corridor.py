@@ -25,7 +25,10 @@ def write_xml(root, path):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data = path.read_bytes()
+    if path.suffix in {".xml", ".json", ".txt", ".csv"}:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def prepare_map(spec, path):

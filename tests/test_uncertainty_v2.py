@@ -31,6 +31,17 @@ def dataset():
     return json.loads(gate.EPISODES.read_bytes())
 
 
+def _assert_close_nested(actual, expected):
+    if isinstance(expected, dict):
+        assert actual.keys() == expected.keys()
+        for key in expected:
+            _assert_close_nested(actual[key], expected[key])
+    elif isinstance(expected, float):
+        assert actual == pytest.approx(expected, rel=1e-12, abs=1e-12)
+    else:
+        assert actual == expected
+
+
 def test_calibration_reproducible_and_evaluation_independent(dataset):
     old = json.loads(gate.pm.DATA.read_bytes())
     frozen = json.loads((gate.FOLDER / "calibration.json").read_bytes())
@@ -39,7 +50,7 @@ def test_calibration_reproducible_and_evaluation_independent(dataset):
     report = json.loads((gate.FOLDER / "evaluation.json").read_bytes())
     assert report["episodes_sha256"] == gate.pm.digest(gate.EPISODES)
     assert report["calibration_sha256"] == gate.pm.digest(gate.FOLDER / "calibration.json")
-    assert fit.evaluate(dataset, 90) == report["by_target"]["90"]
+    _assert_close_nested(fit.evaluate(dataset, 90), report["by_target"]["90"])
     y = dataset["scenarios"][-1]["plans"][-1]["outcome"]
     y["observed_s"] = y["clearance_s"] = 19.5
     assert fit.calibrate(old, dataset) == frozen

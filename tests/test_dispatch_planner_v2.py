@@ -214,7 +214,7 @@ def test_readiness_revokes_segment_on_incomplete_or_unsafe_evidence(scene, fault
 
 
 def test_readiness_cannot_promote_camera_snapshot_or_missing_camera(scene):
-    from datetime import UTC, datetime
+    from datetime import datetime, timezone
 
     _, mission, planner, now = scene
     plan = planner.refresh(mission, None, now)
@@ -224,7 +224,7 @@ def test_readiness_cannot_promote_camera_snapshot_or_missing_camera(scene):
         "traffic_observation": {
             "quality": "USABLE",
             "edge_id": EDGE,
-            "captured_at": datetime.fromtimestamp(now, UTC),
+            "captured_at": datetime.fromtimestamp(now, timezone.utc),
         },
         "congestion": {"freshness": "FRESH", "occupancy_proxy": 0, "queue_length_m": 0},
     }
