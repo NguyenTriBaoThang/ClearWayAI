@@ -21,8 +21,8 @@
   <a href="https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml"><img src="https://github.com/NguyenTriBaoThang/ClearWayAI/actions/workflows/ci.yml/badge.svg" alt="CI ClearWay AI" /></a>
   <a href="https://github.com/NguyenTriBaoThang/ClearWayAI"><img src="https://img.shields.io/badge/GitHub-NguyenTriBaoThang%2FClearWayAI-0f766e?logo=github" alt="Kho mã ClearWayAI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-15803d" alt="MIT" /></a>
-  <a href="./docs/v2/task-reports/T110.md"><img src="https://img.shields.io/badge/T110-929_Python_%2B_27_Web-15803d?logo=pytest" alt="Verified tại T110 · 929 kiểm thử Python và 27 kiểm thử web" /></a>
-  <a href="./docs/v2/RELEASE-NOTES.md"><img src="https://img.shields.io/badge/Release-BLOCKED-b45309" alt="Chưa đủ điều kiện phát hành" /></a>
+  <a href="./docs/v2/task-reports/T110.md"><img src="https://img.shields.io/badge/Tests-929_Python_%2B_27_Web-15803d?logo=pytest" alt="Verified · 929 kiểm thử Python và 27 kiểm thử web" /></a>
+  <a href="./docs/v2/RELEASE-NOTES.md"><img src="https://img.shields.io/badge/Release-BLOCKED-b45309" alt="Chưa đủ điều kiện phát hành thực địa" /></a>
   <br/>
   <img src="https://img.shields.io/badge/Python-3.13-3776ab?logo=python&amp;logoColor=white" alt="Python 3.13" />
   <img src="https://img.shields.io/badge/FastAPI-0.162.0-009688?logo=fastapi&amp;logoColor=white" alt="FastAPI 0.162.0" />
@@ -32,12 +32,12 @@
 </p>
 
 <p align="center">
-  <a href="./docs/v2/T107-operator.md"><strong>Demo 5 phút</strong></a> ·
+  <a href="./docs/v2/T107-operator.md"><strong>Chạy bản trình diễn ngoại tuyến</strong></a> ·
   <a href="./docs/v2/local-deployment.md"><strong>Cài đặt</strong></a> ·
   <a href="./docs/v2/dossier.md"><strong>Kiến trúc</strong></a> ·
   <a href="./docs/v2/api.md"><strong>API</strong></a> ·
-  <a href="./docs/v2/task-reports/T105.md"><strong>Benchmark</strong></a> ·
-  <a href="./docs/v2/task-reports/T110.md"><strong>Nghiệm thu</strong></a> ·
+  <a href="./docs/v2/task-reports/T105.md"><strong>Đánh giá hiệu năng</strong></a> ·
+  <a href="./docs/v2/task-reports/T110.md"><strong>Báo cáo nghiệm thu</strong></a> ·
   <a href="./docs/v2/operations.md"><strong>English guide</strong></a>
 </p>
 
@@ -61,7 +61,7 @@ Xe cấp cứu đến nút A khi đèn đã xanh, nhưng hàng xe ở nút B v�
 
 Hệ thống lập tuyến **điểm xuất phát → hiện trường → bệnh viện**, ước lượng thời gian xe tới từng nút và kiểm tra khoảng trống phía trước. Người điều phối có thể xem lý do đề xuất, xác nhận đón người và đổi nơi tiếp nhận. Sau mỗi lượt, hệ thống ghi riêng thời gian hai chặng, thời gian dừng đón và ảnh hưởng lên xe thường.
 
-> **Phạm vi hiện tại** · Có thể chạy mô phỏng và xem lại bản ghi tại máy. Camera trong demo dùng clip tổng hợp. Đèn LED dùng bộ giả lập ESP32. ClearWay AI chưa được nghiệm thu cho giao thông thực địa.
+> **Phạm vi hiện tại** · Có thể chạy mô phỏng và xem lại bản ghi tại máy. Camera trong bản trình diễn dùng clip tổng hợp. Đèn LED dùng bộ giả lập ESP32. ClearWay AI chưa được nghiệm thu cho giao thông thực địa.
 
 ---
 
@@ -106,8 +106,8 @@ Chọn ảnh để xem bản gốc. Các ảnh dưới đây được chụp tro
 
 ### 1. Bản sao số 3D và định tuyến GIS
 
-- Trong [Bản sao số 3D](http://127.0.0.1:3000/digital-twin), chọn **TP.HCM · SUMO** để xem pha đèn, quỹ đạo xe và hình học tuyến Điện Biên Phủ. Thử dừng ở nút Trương Định theo [hướng dẫn T100](./docs/v2/task-reports/T100.md).
-- [Bộ định tuyến](./docs/v2/task-reports/T93.md) so sánh ETA khi đổi đường. Đồ thị định tuyến mẫu và hành lang 3D có phạm vi, mã cạnh và độ dài khác nhau.
+- Trong [Bản sao số 3D](http://127.0.0.1:3000/digital-twin), chọn **TP.HCM · SUMO** để xem pha đèn, quỹ đạo xe và hình học tuyến Điện Biên Phủ. Thử dừng ở nút Trương Định theo [hướng dẫn bản sao số 3D hành lang TP.HCM](./docs/v2/task-reports/T100.md).
+- [Bộ định tuyến GIS](./docs/v2/task-reports/T93.md) so sánh thời gian dự kiến đến nơi (ETA) khi đổi đường. Đồ thị định tuyến mẫu và hành lang 3D có phạm vi, mã cạnh và độ dài khác nhau.
 
 ### 2. Nhiệm vụ hai chặng và phục hồi
 
@@ -116,27 +116,29 @@ Chọn ảnh để xem bản gốc. Các ảnh dưới đây được chụp tro
 
 ### 3. Xả hạ lưu, kiểm soát dòng rẽ và an toàn
 
-- [Bộ lập lịch](./docs/v2/task-reports/T94.md) xét thời gian xe tới, hàng chờ và sức chứa đường ra trước khi đề xuất kéo dài pha xả hoặc hoãn rẽ.
-- Signal Safety Gateway kiểm tra các ràng buộc INV-01 đến INV-06. [Trạng thái READY](./docs/v2/task-reports/T77.md) chỉ có giá trị tại vị trí và thời điểm đã xét.
+- [Bộ lập lịch xả hàng đợi và hoãn rẽ](./docs/v2/task-reports/T94.md) xét thời gian xe tới, hàng chờ và sức chứa đường ra trước khi đề xuất kéo dài pha xả hoặc hoãn rẽ.
+- Signal Safety Gateway kiểm tra các ràng buộc an toàn INV-01 đến INV-06. [Trạng thái sẵn sàng (READY)](./docs/v2/task-reports/T77.md) chỉ có giá trị tại vị trí và thời điểm đã xét.
 
 ### 4. Phân xử nhiều xe ưu tiên
 
-- [Kịch bản T97](./docs/v2/task-reports/T97.md) cho phép thử hai hoặc ba xe tại nút A. Xem các đoạn dùng chung, thứ tự phục vụ và thời gian chờ trước khi duyệt.
+- [Kịch bản phân xử nhiều xe](./docs/v2/task-reports/T97.md) cho phép thử hai hoặc ba xe tại nút A. Xem các đoạn dùng chung, thứ tự phục vụ và thời gian chờ trước khi duyệt.
 - Thử hủy yêu cầu hoặc đặt giới hạn chờ thấp để kiểm tra trường hợp không thể cấp lịch.
 
 ### 5. Camera, vùng quan sát và cảnh báo
 
-- [Bảng camera](http://127.0.0.1:3000/cameras) hiển thị quyền truy cập, độ mới và vùng quan sát. Mở [clip tổng hợp](./docs/v2/task-reports/T102.md) để kiểm tra mà không cần nguồn trực tuyến.
+- [Bảng camera](http://127.0.0.1:3000/cameras) hiển thị quyền truy cập, độ mới và vùng quan sát. Mở [bảng camera với clip tổng hợp](./docs/v2/task-reports/T102.md) để kiểm tra mà không cần nguồn trực tuyến.
 - [Cảnh báo VMS và V2X](./docs/v2/task-reports/T99.md) có phạm vi, thời hạn và cơ chế hủy. Các bản tin chỉ hoạt động trong môi trường thử.
 
 ### 6. Thí nghiệm và phát lại
 
 - Tại [Thí nghiệm](http://127.0.0.1:3000/experiments), so sánh phương án đèn hoặc thay đổi tỷ lệ xe tuân thủ [khuyến nghị chuyển hướng](./docs/v2/task-reports/T95.md).
-- Trong demo ngoại tuyến, tua tới **02:15**. Ở giây 54,5 của SUMO, đèn B bên V1 vàng, bên V2 xanh. [Bản ghi seed 84](./docs/v2/task-reports/T107.md) cho thấy cả lợi ích khi xe đến sớm và chi phí chờ ở nhánh.
+- Trong bản trình diễn ngoại tuyến, tua tới **02:15**. Ở giây 54,5 của SUMO, đèn B bên phương án V1 vàng, bên phương án V2 xanh. [Bản ghi so sánh song song](./docs/v2/task-reports/T107.md) cho thấy cả lợi ích khi xe đến sớm và chi phí chờ ở nhánh.
 
 ---
 
 ## 🏛️ Kiến trúc hệ thống
+
+[![Architecture diagram of nguyentribaothang/clearwayai](https://gitdiagram.com/nguyentribaothang/clearwayai/diagram.png)](https://gitdiagram.com/nguyentribaothang/clearwayai?utm_source=readme&utm_medium=picture)
 
 ```mermaid
 flowchart TD
@@ -168,7 +170,7 @@ flowchart TD
     Export --> LED["ESP32 giả lập"]
 ```
 
-**OBSERVE** chỉ đọc dữ liệu được phép. **REPLAY** dùng đồng hồ của bản ghi. **SIMULATION** yêu cầu khóa điều phối cho thao tác ghi. Demo ngoại tuyến đọc tệp có sẵn và chạy độc lập với API. Xem [hồ sơ kỹ thuật](./docs/v2/dossier.md), [hợp đồng V1/V2](./docs/v2/contracts.md) và [quyết định tách nguồn thời gian](./docs/adr/0007-source-clocks.md).
+**OBSERVE** chỉ đọc dữ liệu được phép. **REPLAY** dùng đồng hồ của bản ghi. **SIMULATION** yêu cầu khóa điều phối cho thao tác ghi. Trình phát ngoại tuyến đọc tệp có sẵn và chạy độc lập với API. Xem [hồ sơ kỹ thuật](./docs/v2/dossier.md), [hợp đồng V1/V2](./docs/v2/contracts.md) và [quyết định tách nguồn thời gian](./docs/adr/0007-source-clocks.md).
 
 ---
 
@@ -208,14 +210,14 @@ flowchart LR
 
 ### Trạng thái mô hình và dữ liệu
 
-| Mô hình | Bằng chứng | Cách sử dụng |
+| Mô hình | Báo cáo chi tiết | Cách sử dụng |
 | --- | --- | --- |
-| YOLO11s | [T89](./models/T89-model-card.md) và [T90](./models/T90-model-card.md) | Dùng trọng số huấn luyện sẵn. Chưa có ảnh đủ điều kiện để huấn luyện bổ sung trên tập địa phương. |
-| Dự báo giải phóng | [T71](./docs/v2/task-reports/T71.md) và [T91](./models/clearance/plan_v2/MODEL_CARD.md) | Điều phối giữ mô hình T71. T91 so sánh bốn phương án đèn trên 56 kịch bản SUMO. |
-| Khoảng dự báo | [T92](./docs/v2/task-reports/T92.md) | Hiệu chỉnh riêng theo phương án. Từ chối dự báo khi dữ liệu hoặc điều kiện áp dụng không phù hợp. |
-| PPO có ràng buộc | [T104](./docs/v2/task-reports/T104.md) | PPO và bộ tối ưu T94 có cùng chi phí trên 8 ca kiểm thử. Dự án giữ T94. |
+| YOLO11s | [Thẻ mô hình kiểm định nguồn](./models/T89-model-card.md) và [thẻ mô hình đánh giá nhận dạng](./models/T90-model-card.md) | Dùng trọng số huấn luyện sẵn. Chưa có ảnh đủ điều kiện để huấn luyện bổ sung trên tập địa phương. |
+| Dự báo giải phóng hàng đợi | [Báo cáo mô hình dự báo cơ sở](./docs/v2/task-reports/T71.md) và [thẻ mô hình so sánh đa phương án](./models/clearance/plan_v2/MODEL_CARD.md) | Điều phối giữ mô hình cơ sở. Báo cáo đa phương án so sánh bốn cấu hình đèn trên 56 kịch bản SUMO. |
+| Khoảng tin cậy dự báo | [Báo cáo hiệu chỉnh khoảng dự báo](./docs/v2/task-reports/T92.md) | Hiệu chỉnh riêng theo phương án. Từ chối dự báo khi dữ liệu hoặc điều kiện áp dụng không phù hợp. |
+| PPO có ràng buộc | [Báo cáo huấn luyện và đánh giá PPO](./docs/v2/task-reports/T104.md) | PPO và bộ tối ưu quy tắc có cùng chi phí trên 8 ca kiểm thử, nên dự án giữ bộ tối ưu quy tắc. |
 
-Trong demo T107, YOLO11s không phát hiện xe trên 12 khung tổng hợp. Ba nhãn tay `FREE` được hiển thị riêng. Kết quả tự động giữ `UNKNOWN` và không điều khiển pha đèn.
+Trong bản trình diễn ngoại tuyến, YOLO11s không phát hiện xe trên 12 khung tổng hợp. Ba nhãn thủ công `FREE` được hiển thị riêng. Kết quả tự động giữ `UNKNOWN` và không điều khiển pha đèn.
 
 [Thẻ tập ảnh](./data/pilots/yolo_v2/DATASET_CARD.md) · [Đăng ký trọng số](./models/weights_manifest.json) · [Huấn luyện, xuất mô hình và tái lập](./docs/v2/reproduction.md)
 
@@ -223,23 +225,23 @@ Trong demo T107, YOLO11s không phát hiện xe trên 12 khung tổng hợp. Ba 
 
 ## 🚦 Trạng thái kiểm thử và kết quả đo
 
-### Nghiệm thu T110
+### Báo cáo nghiệm thu cục bộ (phiên bản đề xuất v0.2.0)
 
 | Hạng mục | Phạm vi | Kết quả | Bằng chứng |
 | --- | --- | --- | --- |
-| Python | Hồi quy toàn dự án, chạy riêng sau cài đặt | **PASS** · 929/929, 7 cảnh báo | [Kết quả từng nhóm](./docs/v2/task-reports/T110/acceptance.json) |
-| Web | Kiểm thử Node, build TypeScript và Vite | **PASS** · 27/27 | [Biên bản T110](./docs/v2/task-reports/T110.md) |
+| Python | Hồi quy toàn dự án, chạy riêng sau cài đặt | **PASS** · 929/929, 7 cảnh báo | [Dữ liệu nghiệm thu chi tiết](./docs/v2/task-reports/T110/acceptance.json) |
+| Web | Kiểm thử Node, build TypeScript và Vite | **PASS** · 27/27 | [Biên bản nghiệm thu](./docs/v2/task-reports/T110.md) |
 | Trình duyệt | Ba xe, đổi tuyến, đón người, đổi viện, phục hồi, hủy | **PASS** · lượt thứ ba | [Hành trình Chrome](./docs/v2/task-reports/T110/journey.json) |
-| Cài đặt CPU | Windows, ba chế độ, sao lưu và khôi phục | **PASS** khi chạy lại | [Các bước kiểm tra](./docs/v2/task-reports/T110/reproduce.md) |
+| Cài đặt CPU | Windows, ba chế độ, sao lưu và khôi phục | **PASS** khi chạy lại | [Các bước tái lập](./docs/v2/task-reports/T110/reproduce.md) |
 | Cổng tài liệu | 14 trang V2, tìm kiếm và hiển thị trên điện thoại | **PASS** | [Ảnh cổng tài liệu](./docs/v2/task-reports/T109-portal.png) |
-| Hiệu năng 3D | Dashboard 1440 × 900, mục tiêu tối thiểu 55 FPS | **FAIL** · 14,59 FPS ở lượt E2E thành công | [Số đo trình duyệt](./docs/v2/task-reports/T110/browser.json) |
+| Hiệu năng 3D | Dashboard 1440 × 900, mục tiêu tối thiểu 55 FPS | **FAIL** · 14,59 FPS ở lượt kiểm thử trình duyệt thành công | [Số đo trình duyệt](./docs/v2/task-reports/T110/browser.json) |
 | Tích hợp thực địa | Camera TP.HCM, ESP32 vật lý và thí điểm | **BLOCKED_EXTERNAL** | [Hạng mục chờ xác nhận](./docs/v2/task-reports/T110/review.json) |
 
-Các số trên thuộc đợt nghiệm thu T110. [Lịch sử chạy thử](./docs/v2/task-reports/T110/attempts.json) giữ cả 9 lỗi của lượt hồi quy đầu và hai lượt E2E chưa hoàn tất.
+Các số trên thuộc đợt nghiệm thu cục bộ của phiên bản đề xuất v0.2.0. [Lịch sử chạy thử](./docs/v2/task-reports/T110/attempts.json) giữ cả 9 lỗi của lượt hồi quy đầu và hai lượt kiểm thử trình duyệt chưa hoàn tất.
 
-### So sánh B0–B6 trong SUMO
+### So sánh các chính sách điều khiển B0–B6 trong SUMO
 
-[T105](./docs/v2/task-reports/T105.md) ghi **840 dòng đánh giá** từ 12 tình huống × 10 seed × 7 chính sách. Một số phương án tạo cùng lịch, nên chỉ có 372 kết quả mô phỏng riêng trong 120 khối ghép cặp. Bảng dưới lấy trung bình từ [90 dòng của mỗi chính sách](./docs/v2/task-reports/T105/runs.csv) trong 9 nhóm chính.
+[Báo cáo đánh giá chuẩn B0–B6](./docs/v2/task-reports/T105.md) ghi **840 dòng đánh giá** từ 12 tình huống × 10 seed × 7 chính sách. Một số phương án tạo cùng lịch, nên chỉ có 372 kết quả mô phỏng riêng trong 120 khối ghép cặp. Bảng dưới lấy trung bình từ [90 dòng của mỗi chính sách](./docs/v2/task-reports/T105/runs.csv) trong 9 nhóm chính.
 
 | Chính sách | Đến hiện trường (giây) | Từ sau đón đến viện (giây) | P95 chờ nhánh (giây) |
 | --- | ---: | ---: | ---: |
@@ -253,13 +255,13 @@ Các số trên thuộc đợt nghiệm thu T110. [Lịch sử chạy thử](./d
 
 **B3 và B4 cùng đạt trung bình 37,96 giây đến hiện trường.** B4 làm tăng thời gian chờ nhánh thêm **3,27 giây** so với B3. Cột cuối lấy trung bình P95 từng lượt. Chênh lệch được tính trên các cặp trước khi làm tròn. Kết quả chỉ áp dụng cho kịch bản mô phỏng đã đo.
 
-[Bảng tổng hợp](./docs/v2/task-reports/T105/summary.csv) · [Khoảng tin cậy ghép cặp](./docs/v2/task-reports/T105/paired.csv) · [Đối chiếu đợt T83](./docs/v2/task-reports/T83.md)
+[Bảng tổng hợp](./docs/v2/task-reports/T105/summary.csv) · [Khoảng tin cậy ghép cặp](./docs/v2/task-reports/T105/paired.csv) · [Đối chiếu đợt đánh giá trước](./docs/v2/task-reports/T83.md)
 
 ---
 
 ## 🚀 Hướng dẫn chạy nhanh
 
-### Cách A · Xem demo 5 phút
+### Cách A · Chạy bản trình diễn ngoại tuyến (không cần backend)
 
 Mở trực tiếp [`apps/web/public/demo/index.html`](./apps/web/public/demo/index.html) trên máy sau khi tải đủ sáu tệp trong cùng thư mục. Cách này chỉ cần trình duyệt. Nếu đã cài Node.js, bạn cũng có thể chạy từ thư mục gốc.
 
@@ -267,9 +269,9 @@ Mở trực tiếp [`apps/web/public/demo/index.html`](./apps/web/public/demo/in
 npm run demo
 ```
 
-Mở [trình phát tại cổng 4174](http://127.0.0.1:4174/), chọn **VI** hoặc **EN** rồi bấm **Phát**. Xem [kịch bản và phiếu kiểm tra](./docs/v2/T107-operator.md) hoặc [video MP4 qua Git LFS](./docs/v2/task-reports/T107/demo.mp4).
+Mở [trình phát tại cổng 4174](http://127.0.0.1:4174/), chọn **VI** hoặc **EN** rồi bấm **Phát**. Xem [kịch bản hướng dẫn vận hành](./docs/v2/T107-operator.md) hoặc [video MP4 qua Git LFS](./docs/v2/task-reports/T107/demo.mp4).
 
-Để chuyển demo sang máy khác, tạo gói ZIP và kiểm tra nội dung trước khi sao chép.
+Để chuyển bản trình diễn sang máy khác, tạo gói ZIP và kiểm tra nội dung trước khi sao chép.
 
 ```bash
 python -X utf8 scripts/package_release.py --offline-demo
@@ -322,7 +324,7 @@ python -m scripts.final_acceptance
 python -X utf8 scripts/package_release.py --verify-only
 ```
 
-Chạy `npm --prefix docs-site run dev` để mở [cổng tài liệu](http://localhost:3001/ClearWayAI/). Xem [quy trình T110](./docs/v2/task-reports/T110/reproduce.md) để chạy lại toàn bộ pytest và E2E. Lệnh `python -m scripts.final_acceptance --strict` trả mã 1 khi điều kiện phát hành chưa đạt.
+Chạy `npm --prefix docs-site run dev` để mở [cổng tài liệu](http://localhost:3001/ClearWayAI/). Xem [hướng dẫn tái lập kiểm thử](./docs/v2/task-reports/T110/reproduce.md) để chạy lại toàn bộ pytest và E2E. Lệnh `python -m scripts.final_acceptance --strict` trả mã 1 khi điều kiện phát hành chưa đạt.
 
 ---
 
@@ -355,11 +357,11 @@ ClearWayAI/
 
 ## ⚠️ Giới hạn hiện tại
 
-[Biên bản T110](./docs/v2/task-reports/T110.md) ghi hai quyết định độc lập. Phiên bản **v0.2.0** đang ở trạng thái đề xuất.
+[Biên bản nghiệm thu](./docs/v2/task-reports/T110.md) ghi hai quyết định độc lập. Phiên bản **v0.2.0** đang ở trạng thái đề xuất.
 
-- **`PRODUCT_RELEASE_READY = false`** · Dashboard chưa đạt ngân sách dựng hình. Còn hai cảnh báo phụ thuộc mức cao từ [T106](./docs/v2/task-reports/T106.md), việc duyệt giao diện và ký nhận độc lập. Linux chưa được kiểm tra cài mới đầy đủ.
-- **`LIVE_INTEGRATION_READY = false`** · Chưa đủ quyền camera TP.HCM, dữ liệu huấn luyện thực địa và bằng chứng thí điểm. [ESP32](./hardware/README.md) mới được kiểm tra bằng bộ giả lập trong demo.
-- **Dữ liệu minh họa** · Khoảng cách trên sơ đồ demo đã được nén. Không dùng thời gian SUMO để xác nhận ETA đường thật, hoặc dùng nhãn tay của clip thay cho kết quả mô hình.
+- **`PRODUCT_RELEASE_READY = false`** · Dashboard chưa đạt ngân sách dựng hình. Còn hai cảnh báo phụ thuộc mức cao từ [đợt kiểm tra bảo mật phụ thuộc](./docs/v2/task-reports/T106.md), việc duyệt giao diện và ký nhận độc lập. Linux chưa được kiểm tra cài mới đầy đủ.
+- **`LIVE_INTEGRATION_READY = false`** · Chưa đủ quyền camera TP.HCM, dữ liệu huấn luyện thực địa và bằng chứng thí điểm. [ESP32](./hardware/README.md) mới được kiểm tra bằng bộ giả lập trong bản trình diễn.
+- **Dữ liệu minh họa** · Khoảng cách trên sơ đồ trình diễn đã được nén. Không dùng thời gian SUMO để xác nhận ETA đường thật, hoặc dùng nhãn tay của clip thay cho kết quả mô hình.
 
 ---
 
@@ -368,19 +370,19 @@ ClearWayAI/
 ### Đã kiểm tra tại máy
 
 - Điều phối hai chặng, phân xử nhiều xe, phục hồi trạng thái và xem lý do đề xuất.
-- Phát lại 3D, thử cảnh báo, so sánh B0–B6 và đóng gói demo ngoại tuyến.
+- Phát lại 3D, thử cảnh báo, so sánh B0–B6 và đóng gói bản trình diễn ngoại tuyến.
 
 ### Ưu tiên trước khi phát hành
 
 - Nhóm web tối ưu khung hình, giảm số lệnh vẽ, xử lý phụ thuộc và đo lại trên cùng cấu hình.
-- Nhóm vận hành kiểm tra khởi động nguội, cài Linux và khôi phục dữ liệu. Người duyệt độc lập kiểm tra gói demo.
+- Nhóm vận hành kiểm tra khởi động nguội, cài Linux và khôi phục dữ liệu. Người duyệt độc lập kiểm tra gói trình diễn.
 
 ### Cần quyền và thiết bị
 
 - Xác nhận quyền theo từng nguồn, đánh giá mô hình bằng dữ liệu tách riêng và thực hiện [thí điểm chỉ quan sát](./docs/v2/shadow-pilot.md).
 - Đối chiếu đèn, mất tín hiệu và cơ chế phục hồi trên sa bàn LED cách ly.
 
-[Tiến độ T61–T110](./docs/v2/COMPLETION_MATRIX.md) · [Đối chiếu T01–T86](./docs/v2/completion-matrix.md) · [Phân công đề xuất](./docs/v2/task-reports/T110/review.json) · [Changelog](./CHANGELOG.md)
+[Ma trận tiến độ phát triển](./docs/v2/COMPLETION_MATRIX.md) · [Bảng đối chiếu hạng mục ban đầu](./docs/v2/completion-matrix.md) · [Phân công rà soát](./docs/v2/task-reports/T110/review.json) · [Changelog](./CHANGELOG.md)
 
 ---
 
